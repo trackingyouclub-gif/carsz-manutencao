@@ -157,6 +157,7 @@ input.xl{font-size:26px;font-weight:600;text-align:center;letter-spacing:2px;pad
 .mx-seg button{flex:1;border:0;background:none;color:var(--muted);font:700 14px "IBM Plex Sans";padding:11px 6px;border-radius:9px;min-height:44px;cursor:pointer}
 .mx-seg button.on{background:var(--brand);color:var(--brand-ink)}
 .mx-seg b{background:var(--bad);color:#fff;border-radius:99px;padding:1px 7px;font-size:12px;margin-left:4px}
+.atd{border-radius:50%;vertical-align:middle;margin-right:5px;flex:none}
 .mx-fil{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
 .mx-chip{flex:none;white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:8px 13px;font:700 13px "IBM Plex Sans";cursor:pointer;min-height:38px}
 .mx-chip.bad{border-color:var(--bad);color:var(--bad)} .mx-chip.warn{border-color:var(--warn)}
@@ -550,6 +551,7 @@ function diaUtilAnterior(dataIso){
 }
 const agoraIso = () => new Date().toISOString();
 const idade = v => new Date().getFullYear() - (parseInt(v.ano)||new Date().getFullYear());
+const ATD_AV='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImdBIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2I4MmY2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWQ0ZWQ4Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxjaXJjbGUgY3g9IjEwMCIgY3k9IjEwMCIgcj0iMTAwIiBmaWxsPSJ1cmwoI2dBKSIvPgo8Y2lyY2xlIGN4PSIxMDAiIGN5PSIxMDgiIHI9IjQwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMTAiLz4KICAgIDxjaXJjbGUgY3g9IjEwMCIgY3k9IjEwOCIgcj0iOC44IiBmaWxsPSIjZmZmIi8+CiAgICA8cGF0aCBkPSJNNjUuMCAxMDggTDkxLjIgMTA4IE0xMDguOCAxMDggTDEzNS4wIDEwOCBNMTAwIDExNi44IEwxMDAgMTQzLjAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI5LjAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cGF0aCBkPSJNNDQgMTEyIEM0NCA2MiA3MCA0MCAxMDAgNDAgQzEzMCA0MCAxNTYgNjIgMTU2IDExMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZiODAwIiBzdHJva2Utd2lkdGg9IjEyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHJlY3QgeD0iMzQiIHk9Ijk2IiB3aWR0aD0iMjIiIGhlaWdodD0iNDAiIHJ4PSIxMSIgZmlsbD0iI2ZmYjgwMCIvPjxyZWN0IHg9IjE0NCIgeT0iOTYiIHdpZHRoPSIyMiIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjZmZiODAwIi8+CjxwYXRoIGQ9Ik0xNTUgMTMwIEMxNTUgMTU2IDEzOCAxNjQgMTEyIDE2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZiODAwIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8Y2lyY2xlIGN4PSIxMDgiIGN5PSIxNjQiIHI9IjgiIGZpbGw9IiNmZmI4MDAiLz48L3N2Zz4='; const atdImg=px=>`<img class="atd" src="${ATD_AV}" alt="" width="${px||22}" height="${px||22}">`; // avatar genérico do Atendente Carsz (nunca foto nem nome de quem responde)
 const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast = m => { const t=document.getElementById('toast'); t.textContent=m; t.style.display='block'; setTimeout(()=>t.style.display='none',2400); };
 const val = id => (document.getElementById(id)||{value:''}).value.trim();
@@ -3622,7 +3624,10 @@ const motMsgsAuto = x => x.tipo==='promessa'||x.tipo==='agendamento'; // já con
 const motNaoLidas = id => S.motMsgs.filter(x=>x.motoristaId===id&&x.de==='motorista'&&!x.lidaEquipe&&!motMsgsAuto(x)).length;
 const motPromPend = id => S.motPromessas.filter(x=>(!id||x.motoristaId===id)&&x.status==='pendente').length;
 const motCompPend = id => S.motComp.filter(x=>(!id||x.motoristaId===id)&&x.status==='pendente').length;
-const motAgPend = id => S.motAgend.filter(x=>(!id||x.motoristaId===id)&&x.status==='solicitado').length;
+// "Agendar depois": o pedido sai da fila "Fazer agora" até a hora escolhida (adiarAte) e volta sozinho; o motorista continua vendo o pedido como aguardando
+const motAgAdiado = g => !!g.adiarAte&&Date.parse(g.adiarAte)>Date.now();
+const motAgPend = id => S.motAgend.filter(x=>(!id||x.motoristaId===id)&&x.status==='solicitado'&&!motAgAdiado(x)).length;
+const motAgAdiados = id => S.motAgend.filter(x=>(!id||x.motoristaId===id)&&x.status==='solicitado'&&motAgAdiado(x)).length;
 const motAgReal = id => S.motAgend.filter(x=>(!id||x.motoristaId===id)&&x.status==='confirmado').sort((a,b)=>(a.dataConfirmada||'').localeCompare(b.dataConfirmada||'')||(a.horaConfirmada||'').localeCompare(b.horaConfirmada||''));
 const motAgQuando = g => fmtD(g.dataConfirmada)+(g.horaConfirmada?' às '+g.horaConfirmada:'');
 const motAgSit = g => { const h=motDiaSP(agoraIso()), d=g.dataConfirmada||''; return d<h?'atrasada':d===h?'hoje':'futura'; };
@@ -3645,6 +3650,7 @@ const MOT_FILTROS=[
   ['fotoconf','📷 Fotos para conferir','warn',x=>x.ativo!==false&&motFotosPend(x.id).length>0,1],
   // acompanhamento
   ['ped','🛠 Pedidos de manutenção','',x=>motAgPend(x.id)>0,2],
+  ['adiado','⏰ Agendar depois','',x=>motAgAdiados(x.id)>0,2],
   ['arealizar','🔧 Manutenção a realizar','',x=>motAgReal(x.id).length>0,2],
   ['oleo','🛢 Troca de óleo (faltam ≤ 500 km)','warn',x=>{ const i=motOleoInfo(x); return !!(i&&i.base&&i.faltam<=500&&i.faltam>0); },2],
   ['oleovenc','🛢 Óleo vencido','bad',x=>{ const i=motOleoInfo(x); return !!(i&&i.base&&i.faltam<=0); },2],
@@ -3682,7 +3688,7 @@ function motTarefas(id){
     const sem=motMsgsSemResposta(i); if(sem.length){ const sens=sem.some(m=>MOT_ASSUNTOS_SENS.includes(motAssuntoMsg(m))); T.push({k:'msg',pr:sens?2:4,sens,x,em:sem[0].em,n:sem.length,m:sem[sem.length-1]}); }
     for(const p of S.motPromessas.filter(t=>t.motoristaId===i&&t.status==='pendente')) T.push({k:'prom',pr:3,x,em:p.criadoEm,p});
     for(const c of S.motComp.filter(t=>t.motoristaId===i&&t.status==='pendente')) T.push({k:'comp',pr:3,x,em:c.em,c});
-    for(const g of S.motAgend.filter(t=>t.motoristaId===i&&t.status==='solicitado')) T.push({k:'ag',pr:6,x,em:g.criadoEm,g});
+    for(const g of S.motAgend.filter(t=>t.motoristaId===i&&t.status==='solicitado'&&!motAgAdiado(t))) T.push({k:'ag',pr:6,x,em:g.criadoEm,g});
     for(const g of motAgReal(i)) if(motAgSit(g)!=='futura') T.push({k:'real',pr:6,x,em:g.dataConfirmada+'T'+(g.horaConfirmada||'00:00')+':00-03:00',g});
     const nf=motFotosPend(i); if(nf.length) T.push({k:'foto',pr:5,x,em:nf.map(f=>f.em||'').sort()[0]||'',n:nf.length});
     if(motCheckTarefa(x)) T.push({k:'check',pr:7,x,em:''});
@@ -3725,7 +3731,7 @@ function motTaskHtml(t,ficha){
   else if(t.k==='msg'){ tit='💬 Mensagem sem resposta'+(t.n>1?' · '+t.n+' mensagens':''); q=esc(String(t.m.texto||'').slice(0,160)); bt=`<button class="pri" onclick="motResponder('${x.id}')">Responder</button>${bWa}`; }
   else if(t.k==='prom'){ const p=t.p; tit='🤝 Promessa para responder'; q='Até <b>'+fmtD(p.dataPrometida)+'</b>'+(p.valor?' · '+fmtBRL(p.valor):'')+(p.obs?' · '+esc(p.obs):''); bt=`<button class="pri" onclick="motRespPromessa('${p.id}','aceita')">Aceitar</button><button class="sec" onclick="motRespPromessa('${p.id}','recusada')">Recusar</button>`; }
   else if(t.k==='comp'){ const c=t.c; tit='🧾 Comprovante para conferir'; q=(c.valor?fmtBRL(c.valor)+' · ':'')+(c.tipo==='pdf'?'PDF':'foto')+(c.obs?' · '+esc(c.obs):''); bt=`<button class="pri" onclick="motVerComp('${c.id}')">Ver e dar baixa</button>`; }
-  else if(t.k==='ag'){ const g=t.g; tit='🛠 Pedido de manutenção · '+fmtD(g.dataDesejada); q=esc(g.descricao||'')+(g.km?' <span class="muted">('+fmtKm(g.km)+')</span>':''); bt=`<button class="pri" onclick="motRespAgend('${g.id}','confirmado')">Confirmar</button><button class="sec" onclick="motRespAgend('${g.id}','recusado')">Recusar</button><button class="sec" onclick="motDispensarAg('${g.id}')">Dispensar (já foi feita)</button>`; }
+  else if(t.k==='ag'){ const g=t.g; tit='🛠 Pedido de manutenção · '+fmtD(g.dataDesejada); q=esc(g.descricao||'')+(g.km?' <span class="muted">('+fmtKm(g.km)+')</span>':''); bt=`<button class="pri" onclick="motRespAgend('${g.id}','confirmado')">Confirmar</button><button class="sec" onclick="motRespAgend('${g.id}','recusado')">Recusar</button><button class="sec" data-adiar="${g.id}" onclick="motAgAdiar('${g.id}')">⏰ Agendar depois</button><button class="sec" onclick="motDispensarAg('${g.id}')">Dispensar (já foi feita)</button>`; }
   else if(t.k==='real'){ const g=t.g, at=motAgSit(g)==='atrasada'; cls=at?' r':''; tit='🔧 Manutenção '+(at?'passou da data':'é hoje')+' · '+motAgQuando(g); q=esc(g.descricao||'')+(g.localConfirmado?'<div>📍 '+esc(g.localConfirmado)+'</div>':'')+(at?'<div class="muted">Já foi feita? Dê baixa para sair o aviso do app do motorista.</div>':''); bt=`<button class="pri" onclick="motBaixaManut('${g.id}')">✔ Dar baixa</button><button class="sec" onclick="motDispensarAg('${g.id}')">Dispensar</button>${bWa}`; }
   else if(t.k==='foto'){ tit='📷 '+t.n+' foto'+(t.n>1?'s':'')+' para conferir'; if(ficha) bt=`<button class="pri" onclick="motAbrirFicha('${x.id}','mais','fotos')">Abrir fotos</button>`; else { q=motFotoPainelHtml(x.id); bt=`<button class="sec" onclick="motAbrirFicha('${x.id}','mais','fotos')">Ver ficha completa</button>`; } }
   else if(t.k==='check'){ const v=motVerifHoje(x.id), falta=[['agua','água'],['oleo','óleo'],['lanternas','lanternas'],['farois','faróis']].filter(z=>!v[z[0]]).map(z=>z[1]); tit='✋ Checklist de hoje pendente'; q='Falta: '+falta.join(', '); bt=`<button class="pri" onclick="motCobrarChecklist('${x.id}')">Cobrar agora</button>${bWa}`; }
@@ -3790,7 +3796,7 @@ function motFiltrar(k){
 }
 function motRowHtml(x){
   const b=MOT_BLOQ[(x.bloqueio||{}).status]||MOT_BLOQ.normal; const nl=motNaoLidas(x.id), pp=motPromPend(x.id), pa=motAgPend(x.id);
-  const core=`${nl?`<span class="tag warn">💬 ${nl}</span>`:''}${pp?`<span class="tag warn">🤝 promessa</span>`:''}${pa?`<span class="tag warn">🛠 pedido</span>`:''}${motAgReal(x.id).slice(0,1).map(g=>`<span class="tag ${motAgSit(g)==='atrasada'?'bad':motAgSit(g)==='hoje'?'warn':'ok'}" data-real="${x.id}">🔧 ${motAgSit(g)==='atrasada'?'manutenção passou da data':'manutenção '+motAgQuando(g)}${motAgReal(x.id).length>1?' (+'+(motAgReal(x.id).length-1)+')':''}</span>`).join('')}${motCompPend(x.id)?`<span class="tag warn">🧾 comprovante</span>`:''}${motFotosPend(x.id).length?`<span class="tag warn">📷 ${motFotosPend(x.id).length} p/ conferir</span>`:''}`;
+  const core=`${nl?`<span class="tag warn">💬 ${nl}</span>`:''}${pp?`<span class="tag warn">🤝 promessa</span>`:''}${pa?`<span class="tag warn">🛠 pedido</span>`:''}${motAgAdiados(x.id)?`<span class="tag neu" data-adiado="${x.id}">⏰ agendar depois</span>`:''}${motAgReal(x.id).slice(0,1).map(g=>`<span class="tag ${motAgSit(g)==='atrasada'?'bad':motAgSit(g)==='hoje'?'warn':'ok'}" data-real="${x.id}">🔧 ${motAgSit(g)==='atrasada'?'manutenção passou da data':'manutenção '+motAgQuando(g)}${motAgReal(x.id).length>1?' (+'+(motAgReal(x.id).length-1)+')':''}</span>`).join('')}${motCompPend(x.id)?`<span class="tag warn">🧾 comprovante</span>`:''}${motFotosPend(x.id).length?`<span class="tag warn">📷 ${motFotosPend(x.id).length} p/ conferir</span>`:''}`;
   const sub=`${x.reserva&&x.reserva.veiculoId?`<span class="tag neu">🚗 reserva ${esc(x.reserva.placa||'')}</span>`:''}${motWaPend(x.id)?`<span class="tag warn">💬 WhatsApp a enviar</span>`:''}${(S.motRank||[])[0]&&S.motRank[0].id===x.id?'<span class="tag ok">🏆 1º</span>':''}${motSemVerifHoje(x)?`<span class="tag warn">💧 sem verificação hoje</span>`:''}${motOleoTag(x)}<span class="tag ${motPresenca(x).cls}" data-presenca="${x.id}">${motPresenca(x).ico} ${esc(motPresenca(x).txt)}</span>${motPedagioAtraso(x)?'<span class="tag warn">🛣 pedágio sem conferir</span>':''}${{atrasada:'<span class="tag bad">📷 fotos atrasadas</span>',pendente:'<span class="tag warn">📷 fotos hoje</span>',refazer:'<span class="tag warn">📷 foto recusada</span>'}[motFotoStatus(x)]||''}`;
   return `<div class="osrow mx-row" onclick="motAbrirFicha('${x.id}','pend')"><span class="plate lg">${esc(x.placa||'—')}</span><div style="flex:1;min-width:0"><b>${esc(x.nome||'')}</b>${x.ativo===false?' <span class="tag neu">desativado</span>':''}<div class="muted">${esc(x.telefone||'')}</div></div><span class="tag ${b[1]}">${b[0]}</span>${core?`<div class="mx-tags">${core}</div>`:''}<div class="mx-sub">${sub}</div>${x.ativo===false?'':motBtnAcesso(x)}</div>`;
 }
@@ -3876,7 +3882,7 @@ function motDetalhe(m){
     ${tabsNav}<div class="mtab${tb==='pend'?' on':''}" data-t="pend">${precisa}</div><div class="mtab${tb==='conv'?' on':''}" data-t="conv">
     <div class="step${pend.msg?' hot':''}" id="sec_chat"><h3>💬 Conversa${pend.msg?` <span class="tag warn">${pend.msg} sem resposta</span>`:''}</h3>
       ${msgs.length?`<div id="mot_chat_filtro" style="margin:2px 0 4px">${[['todos','Todos',msgs.length]].concat(Object.keys(MOT_ASSUNTOS).filter(k=>k!=='reserva').map(k=>[k,MOT_ASSUNTOS[k][0],msgs.filter(t=>{const a=motAssuntoMsg(t);return a===k||(k==='outros'&&(!a||a==='reserva'));}).length])).filter(([k,l,n])=>k==='todos'||n>0||S.motChatFiltro===k).map(([k,l,n])=>`<button type="button" class="${(S.motChatFiltro||'todos')===k?'pri':'sec'}" style="padding:2px 10px;font-size:12px;margin:0 4px 4px 0" onclick="motChatFiltrar('${k}')">${l} (${n})</button>`).join('')}</div>`:''}
-      <div id="mot_chat" style="max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px 0">${msgsVis.length?msgsVis.map(t=>{ const as=motAssuntoMsg(t); return `<div style="align-self:${t.de==='equipe'?'flex-end':'flex-start'};max-width:85%;padding:7px 11px;border-radius:12px;background:${t.de==='equipe'?'var(--brand)':'var(--soft)'};color:${t.de==='equipe'?'#fff':'var(--ink)'};white-space:pre-wrap;word-wrap:break-word"><div style="font-size:11px;opacity:.85">${as?`<b data-assunto="${as}" style="background:rgba(0,0,0,.18);border-radius:5px;padding:0 5px;margin-right:4px">${esc(MOT_ASSUNTOS[as][0])}</b>`:''}${esc(t.autor||'')}${t.de==='equipe'&&t.setor?' <span style="opacity:.8">('+esc(MOT_SETORES[t.setor]||t.setor)+')</span>':''} · ${esc(motHora(t.em))}${t.de==='equipe'&&t.lidaMotorista?' · ✓ lida':''}</div>${esc(t.texto)}</div>`; }).join(''):'<div class="muted">Nenhuma mensagem'+(msgs.length?' neste assunto':' ainda')+'.</div>'}</div>
+      <div id="mot_chat" style="max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px 0">${msgsVis.length?msgsVis.map(t=>{ const as=motAssuntoMsg(t); return `<div style="align-self:${t.de==='equipe'?'flex-end':'flex-start'};max-width:85%;padding:7px 11px;border-radius:12px;background:${t.de==='equipe'?'var(--brand)':'var(--soft)'};color:${t.de==='equipe'?'#fff':'var(--ink)'};white-space:pre-wrap;word-wrap:break-word"><div style="font-size:11px;opacity:.85">${as?`<b data-assunto="${as}" style="background:rgba(0,0,0,.18);border-radius:5px;padding:0 5px;margin-right:4px">${esc(MOT_ASSUNTOS[as][0])}</b>`:''}${t.de==='equipe'?atdImg(16):''}${esc(t.autor||'')}${t.de==='equipe'&&t.setor?' <span style="opacity:.8">('+esc(MOT_SETORES[t.setor]||t.setor)+')</span>':''} · ${esc(motHora(t.em))}${t.de==='equipe'&&t.lidaMotorista?' · ✓ lida':''}</div>${esc(t.texto)}</div>`; }).join(''):'<div class="muted">Nenhuma mensagem'+(msgs.length?' neste assunto':' ainda')+'.</div>'}</div>
       <div style="margin-top:6px"><button class="sec" style="padding:2px 10px;font-size:12px" onclick="motRespostaRapida('${x.id}')">✔ Recebido, já estamos analisando</button></div>
       <div class="row" style="margin-top:8px;align-items:center"><span class="muted">Assunto</span><select id="mot_ass" style="width:auto" onchange="motAliasPrev('${x.id}')">${Object.keys(MOT_ASSUNTOS).filter(k=>k!=='reserva').map(k=>`<option value="${k}"${k===motAssuntoPadrao(x.id)?' selected':''}>${MOT_ASSUNTOS[k][0]}</option>`).join('')}</select><span class="muted" id="mot_alias_prev" style="font-size:13px">Será enviado como: <b>${esc(motAlias(x.id,motAssuntoPadrao(x.id)))}</b> · ${esc(MOT_SETORES[MOT_SETOR_DE[motAssuntoPadrao(x.id)]||'operacoes'])}</span></div>
       <div class="row mx-chat-comp" style="margin-top:6px;align-items:flex-end"><textarea id="mot_txt" placeholder="Escreva para o motorista…" style="flex:1;min-height:46px" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();motEnviarMsg('${x.id}')}"></textarea><button class="pri" onclick="motEnviarMsg('${x.id}')">Enviar</button></div></div>
@@ -3896,7 +3902,7 @@ function motDetalhe(m){
     </div><div class="mtab${tb==='veic'?' on':''}" data-t="veic">
     ${motVeiculoHtml(x)}
     ${motOleoHtml(x)}
-    <div class="step${motAgPend(x.id)?' hot':''}" id="sec_ped"${ags.length?'':' style="padding:10px 16px"'}><h3${ags.length?'':' style="margin:0;font-size:15px"'}>🛠 Pedidos de manutenção${ags.length?'':' <span class="muted" style="font-weight:400">· nenhum</span>'}</h3>${ags.length?ags.map(g=>{ const s=MOT_AGEND[g.status]||['—','neu']; return `<div class="osrow" style="cursor:default;flex-wrap:wrap"><div><b>${fmtD(g.dataDesejada)}</b> <span class="tag ${s[1]}">${s[0]}${g.status==='confirmado'&&g.dataConfirmada?' · '+fmtD(g.dataConfirmada)+(g.horaConfirmada?' às '+esc(g.horaConfirmada):''):''}</span><div>${esc(g.descricao||'')}${g.km?` <span class="muted">(${fmtKm(g.km)})</span>`:''}</div>${g.status==='confirmado'&&g.localConfirmado?`<div>📍 ${esc(g.localConfirmado)}</div>`:''}${g.resposta?`<div class="muted">Resposta: ${esc(g.resposta)}</div>`:''}${g.status==='concluido'?`<div class="muted">✔ Baixa em ${esc(motHora(g.baixaEm))}${g.baixaPor?' por '+esc(g.baixaPor):''}${g.baixaObs?' — '+esc(g.baixaObs):''}</div>`:''}</div><span class="sp"></span>${g.status==='solicitado'?`<div class="row"><button class="pri" onclick="motRespAgend('${g.id}','confirmado')">Confirmar</button><button class="ghost danger" onclick="motRespAgend('${g.id}','recusado')">Recusar</button></div>`:''}${g.status==='confirmado'?`<button class="pri" data-baixa="${g.id}" onclick="motBaixaManut('${g.id}')">✔ Dar baixa</button>`:''}</div>`; }).join(''):''}</div>
+    <div class="step${motAgPend(x.id)?' hot':''}" id="sec_ped"${ags.length?'':' style="padding:10px 16px"'}><h3${ags.length?'':' style="margin:0;font-size:15px"'}>🛠 Pedidos de manutenção${ags.length?'':' <span class="muted" style="font-weight:400">· nenhum</span>'}</h3>${ags.length?ags.map(g=>{ const s=MOT_AGEND[g.status]||['—','neu']; return `<div class="osrow" style="cursor:default;flex-wrap:wrap"><div><b>${fmtD(g.dataDesejada)}</b> <span class="tag ${s[1]}">${s[0]}${g.status==='confirmado'&&g.dataConfirmada?' · '+fmtD(g.dataConfirmada)+(g.horaConfirmada?' às '+esc(g.horaConfirmada):''):''}</span><div>${esc(g.descricao||'')}${g.km?` <span class="muted">(${fmtKm(g.km)})</span>`:''}</div>${g.status==='confirmado'&&g.localConfirmado?`<div>📍 ${esc(g.localConfirmado)}</div>`:''}${g.status==='solicitado'&&motAgAdiado(g)?`<div class="muted" data-adiado-ficha="${g.id}">⏰ Agendar depois — volta para a fila em ${esc(motHora(g.adiarAte))} · <a href="#" style="color:var(--brand);font-weight:700" onclick="motAgAdiarOk('${g.id}','');return false">voltar à fila agora</a></div>`:''}${g.resposta?`<div class="muted">Resposta: ${esc(g.resposta)}</div>`:''}${g.status==='concluido'?`<div class="muted">✔ Baixa em ${esc(motHora(g.baixaEm))}${g.baixaPor?' por '+esc(g.baixaPor):''}${g.baixaObs?' — '+esc(g.baixaObs):''}</div>`:''}</div><span class="sp"></span>${g.status==='solicitado'?`<div class="row"><button class="pri" onclick="motRespAgend('${g.id}','confirmado')">Confirmar</button><button class="sec" onclick="motAgAdiar('${g.id}')">⏰ Agendar depois</button><button class="ghost danger" onclick="motRespAgend('${g.id}','recusado')">Recusar</button></div>`:''}${g.status==='confirmado'?`<button class="pri" data-baixa="${g.id}" onclick="motBaixaManut('${g.id}')">✔ Dar baixa</button>`:''}</div>`; }).join(''):''}</div>
     </div><div class="mtab${tb==='mais'?' on':''}" data-t="mais">
     ${motUsoHtml(x)}
     ${motPontosHtml(x)}
@@ -4036,6 +4042,22 @@ function motRespAgend(gid,status){
     <label>Mensagem para o motorista (opcional)</label><textarea id="ag_resp" placeholder="${status==='confirmado'?'Ex.: Pode vir às 9h.':'Ex.: Nessa data não temos vaga, sugiro outra.'}"></textarea>
     <div class="act"><button class="sec" onclick="fechar()">Cancelar</button><button class="pri" onclick="motConfirmarAgend('${gid}','${status}')">Confirmar</button></div>`);
 }
+function motAgAdiar(gid){
+  const g=S.motAgend.find(y=>y.id===gid); if(!g) return;
+  const ms=h=>{ const d=new Date(); d.setHours(h,0,0,0); return d.getTime(); }; const amanha=(()=>{ const d=new Date(); d.setDate(d.getDate()+1); d.setHours(9,0,0,0); return d.getTime(); })();
+  const op=[['Em 1 hora',Date.now()+3600e3],['Em 3 horas',Date.now()+3*3600e3]].concat(ms(17)>Date.now()+1800e3?[['Hoje às 17h',ms(17)]]:[],[['Amanhã às 9h',amanha]]);
+  abrir(`<h3>⏰ Agendar depois</h3><p class="muted">${esc(g.motoristaNome||'')} · ${esc(g.placa||'')}: ${esc(g.descricao||'')}<br>O pedido sai de "Fazer agora" e volta sozinho na hora escolhida. O motorista continua vendo como aguardando confirmação.</p>
+    <div class="row" style="flex-wrap:wrap;gap:8px">${op.map(([r,t])=>`<button class="sec" data-adiar-op onclick="motAgAdiarOk('${gid}','${new Date(t).toISOString()}')">${r}</button>`).join('')}</div>
+    <label>Outro dia e hora</label><input id="ag_adiar_dt" type="datetime-local">
+    <div class="act"><button class="sec" onclick="fechar()">Cancelar</button><button class="pri" id="ag_adiar_ok" onclick="motAgAdiarData('${gid}')">Agendar para essa data</button></div>`);
+}
+function motAgAdiarData(gid){ const v=val('ag_adiar_dt'); const t=v?new Date(v).getTime():NaN; if(!(t>Date.now())){ toast('Escolha uma data e hora futuras'); return; } motAgAdiarOk(gid,new Date(t).toISOString()); }
+async function motAgAdiarOk(gid,iso){
+  const g=S.motAgend.find(y=>y.id===gid); if(!g) return;
+  try{ const d={adiarAte:iso,adiadoEm:iso?agoraIso():''}; await S.db.doc('mot_agendamentos/'+gid).update(d); Object.assign(g,d);
+    fechar(); toast(iso?'Pedido adiado — volta para a fila em '+motHora(iso):'Pedido de volta na fila'); render(); motRecarregar();
+  }catch(e){ erroSalvar('adiar o pedido de manutenção',e); }
+}
 // dispensar: a manutenção já foi feita (ou não é mais necessária) — sai da fila e do app do motorista, sem mandar mensagem e sem recusa
 async function motDispensarAg(gid){
   const g=S.motAgend.find(y=>y.id===gid); if(!g) return;
@@ -4092,7 +4114,7 @@ async function motSalvarAviso(motId){
 async function motApagarAviso(id){ if(!confirm('Apagar este aviso?')) return; try{ await S.db.doc('mot_avisos/'+id).delete(); motRecarregar(); }catch(e){ erroSalvar('apagar o aviso',e); } }
 
 // ===== Área do Cliente: candidatos a motorista (chat "Equipe Carsz" + documentos para análise de locação) =====
-const CAND_REG={zona_leste:'Zona Leste',zona_norte:'Zona Norte',zona_sul:'Zona Sul',zona_oeste:'Zona Oeste',abc:'ABC'};
+const CAND_REG={zona_leste:'Zona Leste',zona_norte:'Zona Norte',guarulhos:'Guarulhos',zona_sul:'Zona Sul',zona_oeste:'Zona Oeste',abc:'ABC'};   // novos: só Leste, Norte e Guarulhos; Sul/Oeste/ABC ficam só para cadastros antigos
 const CAND_APP={uber:'Uber','99':'99',indrive:'inDrive',mais_de_um:'Mais de um app',outro:'Outro'};
 const CAND_ST={novo:['Novo','warn'],analise:['Em análise','neu'],aprovado:['Aprovado','ok'],recusado:['Recusado','bad'],virou:['Virou motorista','ok']};
 const CAND_DOC={cnh:['🪪','CNH ou RG'],residencia:['🏠','Conta no nome do candidato'],perfil_app:['📱','Print do perfil no app'],aval_doc:['🪪','RG ou CNH do avalista'],aval_conta:['🏠','Conta no nome do avalista'],complementar:['📄','Documentação complementar']};
@@ -4141,7 +4163,7 @@ function candAbrir(id){ S.motAba='cand'; S.candAtual=id; S.motAtual=null; if(S.v
 function candFiltrar(f){ S.candFiltro=f; render(); }
 function candListaHtml(){
   const f=S.candFiltro||'ativos', fl=S.candFlt||[];
-  const grupos=[['ativos','Em andamento',c=>['novo','analise','aprovado'].includes(c.status)],['novo','Novos',c=>c.status==='novo'],['recusado','Recusados',c=>c.status==='recusado'],['virou','Viraram motorista',c=>c.status==='virou'],['todos','Todos',()=>true]];
+  const grupos=[['ativos','Em andamento',c=>['novo','analise','aprovado'].includes(c.status)],['novo','Novos',c=>c.status==='novo'],['recusado','Recusados',c=>c.status==='recusado'],['virou','Viraram motorista',c=>c.status==='virou'],['todos','Todos',c=>c.status!=='recusado']];
   const chips=`<div class="mx-fil" id="cand_filtros">${grupos.map(([k,r,fn])=>{ const n=(S.cands||[]).filter(fn).length; return `<button type="button" class="mx-chip${f===k?' on':''}" aria-pressed="${f===k}" onclick="candFiltrar('${k}')">${r} <b>${n}</b></button>`; }).join('')}</div>`;
   const g=grupos.find(x=>x[0]===f)||grupos[0];
   const base=(S.cands||[]).filter(g[2]);
@@ -4157,7 +4179,7 @@ function candDetalhe(m){
   const c=(S.cands||[]).find(y=>y.id===S.candAtual); if(!c){ S.candAtual=null; return render(); }
   const st=CAND_ST[c.status]||CAND_ST.novo, ms=candMsgsDe(c.id), ds=candDocsDe(c.id);
   const old=document.getElementById('cand_txt'); const keep=old?{v:old.value,f:document.activeElement===old}:null;
-  const bol=t=>{ const eq=t.de==='equipe'; return `<div style="align-self:${eq?'flex-end':'flex-start'};max-width:85%;padding:7px 11px;border-radius:12px;background:${eq?'var(--brand)':'var(--soft)'};color:${eq?'#fff':'var(--ink)'};white-space:pre-wrap;word-wrap:break-word"><div style="font-size:11px;opacity:.85">${eq?'Equipe Carsz':esc((c.nome||'').split(' ')[0])} · ${esc(motDiaHoraSP(t.em))}${t.auto?' · automática':''}</div>${esc(t.texto||'')}</div>`; };
+  const bol=t=>{ const eq=t.de==='equipe'; return `<div style="align-self:${eq?'flex-end':'flex-start'};max-width:85%;padding:7px 11px;border-radius:12px;background:${eq?'var(--brand)':'var(--soft)'};color:${eq?'#fff':'var(--ink)'};white-space:pre-wrap;word-wrap:break-word"><div style="font-size:11px;opacity:.85">${eq?atdImg(16)+'Equipe Carsz':esc((c.nome||'').split(' ')[0])} · ${esc(motDiaHoraSP(t.em))}${t.auto?' · automática':''}</div>${esc(t.texto||'')}</div>`; };
   const docs=ds.length?ds.map(d=>{ const k=CAND_DOC[d.tipo]||['📄',d.tipo]; return `<div class="osrow" style="cursor:default" data-doc="${d.id}"><span style="font-size:20px">${k[0]}</span><div style="flex:1;min-width:0"><b>${esc(k[1])}</b>${d.nome?` <span class="muted">${esc(d.nome)}</span>`:''}<div class="muted">${esc(motDiaHoraSP(d.em))}${d.visto?'':' · <b style="color:var(--warn)">novo</b>'}</div></div><button class="sec" onclick="candVerDoc('${d.id}')">Ver</button></div>`; }).join(''):'<div class="muted">Nenhum documento enviado ainda.</div>';
   const rapidas=['Recebemos seus documentos e já estamos analisando.','Pode reenviar a CNH (frente e verso) com mais nitidez?','Falta o print do seu perfil no aplicativo (nota, tempo de cadastro e ganhos).'];
   const pode=c.status!=='virou';
@@ -4229,12 +4251,14 @@ function candRecusar(id){
 }
 async function candRecusarOk(id){
   const motivo=val('cr_motivo').trim(); if(!motivo){ toast('Informe o motivo'); return; }
-  const avisar=document.getElementById('cr_avisar').checked, msg=val('cr_msg').trim(); const em=agoraIso();
-  try{
-    if(avisar&&msg){ const ref=await S.db.collection('mot_cand_msgs').add({candidatoId:id,de:'equipe',autor:'Equipe Carsz',por:(S.perfil&&S.perfil.nome)||'',texto:msg,em}); S.candMsgs=(S.candMsgs||[]).concat([{id:ref.id,candidatoId:id,de:'equipe',texto:msg,em,por:(S.perfil&&S.perfil.nome)||''}]); }
-    await candAtualizar(id,{status:'recusado',motivoRecusa:motivo,recusadoEm:em,recusadoPor:(S.perfil&&S.perfil.nome)||'',ultRespEquipe:em});
-    fechar(); toast('Candidato recusado'); render(); motRecarregar();
-  }catch(e){ erroSalvar('recusar o candidato',e); }
+  const avisar=document.getElementById('cr_avisar').checked, msg=val('cr_msg').trim(); const em=agoraIso(); const me=(S.perfil&&S.perfil.nome)||'';
+  try{ await candAtualizar(id,{status:'recusado',motivoRecusa:motivo,recusadoEm:em,recusadoPor:me,ultRespEquipe:em}); }
+  catch(e){ erroSalvar('recusar o candidato',e); return; }
+  let avisoFalhou=false;
+  if(avisar&&msg){ try{ const ref=await S.db.collection('mot_cand_msgs').add({candidatoId:id,de:'equipe',autor:'Equipe Carsz',por:me,texto:msg,em}); S.candMsgs=(S.candMsgs||[]).concat([{id:ref.id,candidatoId:id,de:'equipe',autor:'Equipe Carsz',texto:msg,em,por:me}]); }catch(e){ avisoFalhou=true; console.warn(e); } }
+  S.candAtual=null;   // sai da ficha e volta para a lista: o recusado some de "Em andamento"/"Novos"/"Todos" e fica só em "Recusados"
+  fechar(); toast(avisoFalhou?'Candidato recusado e removido da lista, mas o aviso no chat não foi enviado':'Candidato recusado e removido da lista'); render();
+  try{ await motRecarregar(); }catch(e){ console.warn(e); }
 }
 async function candVerDoc(did){
   const d=(S.candDocs||[]).find(y=>y.id===did); if(!d) return; const k=CAND_DOC[d.tipo]||['📄','Documento']; const t=k[1]+' — '+(((S.cands||[]).find(y=>y.id===d.candidatoId)||{}).nome||'');
@@ -4580,7 +4604,7 @@ if('serviceWorker' in navigator){
 </script>
 <script>
 /* selo de versão (canto da tela) — serve só para conferir qual versão está no ar */
-(function(){ var v='Painel v18.12-B'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='Painel v18.14-B'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 </script>

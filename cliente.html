@@ -32,6 +32,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 header{background:var(--head);border-bottom:1px solid var(--line);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
 header h1{margin:0;font-size:19px;flex:1;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+header h1.at::before{display:none}
 header h1::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--brand);flex:none}
 header .ic{background:rgba(255,255,255,.1);border:0;border-radius:10px;color:#fff;font-size:20px;width:40px;height:40px}
 main{flex:1;padding:14px 16px 24px;max-width:640px;width:100%;margin:0 auto}
@@ -75,6 +76,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--brand);border-co
 .msg{max-width:85%;padding:9px 12px;border-radius:16px;font-size:14px;white-space:pre-wrap;word-wrap:break-word}
 .msg .h{font-size:12px;opacity:.75;margin-top:3px}
 .msg.eu{align-self:flex-end;background:var(--mine);color:var(--mine-ink);border-bottom-right-radius:4px}
+.atd{border-radius:50%;vertical-align:middle;margin-right:5px;flex:none}
 .msg.eq{align-self:flex-start;background:var(--theirs);border-bottom-left-radius:4px}
 .composer{position:sticky;bottom:calc(58px + env(safe-area-inset-bottom));background:var(--bg);padding:8px 0 0;display:flex;gap:8px;align-items:flex-end}
 .composer textarea{min-height:46px;max-height:120px;flex:1;margin:0;padding:11px}
@@ -188,8 +190,10 @@ const SUPABASE_ANON_KEY = 'sb_publishable_Ffa53jlirD451vuribGEiw_O9D_cMH2';
 // o cliente (candidato a motorista) não tem login: o banco devolve um token que fica guardado só neste aparelho
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession:false, autoRefreshToken:false, detectSessionInUrl:false } });
 const LS = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }, del(k){ try{ localStorage.removeItem(k); }catch(e){} } };
+const ATD_AV='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImdBIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2I4MmY2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWQ0ZWQ4Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxjaXJjbGUgY3g9IjEwMCIgY3k9IjEwMCIgcj0iMTAwIiBmaWxsPSJ1cmwoI2dBKSIvPgo8Y2lyY2xlIGN4PSIxMDAiIGN5PSIxMDgiIHI9IjQwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMTAiLz4KICAgIDxjaXJjbGUgY3g9IjEwMCIgY3k9IjEwOCIgcj0iOC44IiBmaWxsPSIjZmZmIi8+CiAgICA8cGF0aCBkPSJNNjUuMCAxMDggTDkxLjIgMTA4IE0xMDguOCAxMDggTDEzNS4wIDEwOCBNMTAwIDExNi44IEwxMDAgMTQzLjAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI5LjAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cGF0aCBkPSJNNDQgMTEyIEM0NCA2MiA3MCA0MCAxMDAgNDAgQzEzMCA0MCAxNTYgNjIgMTU2IDExMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZiODAwIiBzdHJva2Utd2lkdGg9IjEyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHJlY3QgeD0iMzQiIHk9Ijk2IiB3aWR0aD0iMjIiIGhlaWdodD0iNDAiIHJ4PSIxMSIgZmlsbD0iI2ZmYjgwMCIvPjxyZWN0IHg9IjE0NCIgeT0iOTYiIHdpZHRoPSIyMiIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjZmZiODAwIi8+CjxwYXRoIGQ9Ik0xNTUgMTMwIEMxNTUgMTU2IDEzOCAxNjQgMTEyIDE2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZiODAwIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8Y2lyY2xlIGN4PSIxMDgiIGN5PSIxNjQiIHI9IjgiIGZpbGw9IiNmZmI4MDAiLz48L3N2Zz4='; const atdImg=px=>`<img class="atd" src="${ATD_AV}" alt="" width="${px||22}" height="${px||22}">`; // avatar genérico do Atendente Carsz (nunca foto nem nome de quem responde)
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const REG = {zona_leste:'Zona Leste',zona_norte:'Zona Norte',zona_sul:'Zona Sul',zona_oeste:'Zona Oeste',abc:'ABC'};
+// regiões atendidas para motoristas novos (cadastros antigos podem ter outras e continuam aparecendo na equipe)
+const REG = {zona_leste:'Zona Leste',zona_norte:'Zona Norte',guarulhos:'Guarulhos'};
 const APPS = {uber:'Uber','99':'99',indrive:'inDrive',mais_de_um:'Mais de um aplicativo',outro:'Outro'};
 const LGPD_VERSAO = '2026-11-19-v1';
 const DOCS = {
@@ -284,7 +288,7 @@ function telaForm(){
     <label for="c_email">E-mail</label>
     <input id="c_email" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" value="${esc(f.email)}" oninput="S.f.email=this.value">
     <div class="muted sm" style="margin-top:4px">Usamos só para falar sobre a sua locação.</div>
-    <label>Região onde você atua <span class="muted sm">(somente São Paulo)</span></label>
+    <label>Região onde você atua</label>
     <div class="opts" id="o_reg">${opts(REG,'reg','w3')}</div>
     <label for="c_app">Aplicativo em que você trabalha</label>
     <select id="c_app" onchange="S.f.app=this.value"><option value="">Escolha…</option>${Object.entries(APPS).map(([k,v])=>`<option value="${k}"${f.app===k?' selected':''}>${esc(v)}</option>`).join('')}</select>
@@ -478,10 +482,10 @@ function telaChat(){
   const d=S.dados; if(!d) return `<header><h1>Equipe Carsz</h1></header><main><div class="empty">Carregando…</div></main>`;
   const t=d.tri, c=docsInfo(); const obrig=docsObrig(t); const feitos=obrig.filter(k=>c[k]).length;
   const aprovado=d.candidato.status==='aprovado'||d.candidato.status==='virou';
-  const msgs=(d.msgs||[]).map(m=>`<div class="msg ${m.de==='candidato'?'eu':'eq'}">${m.de==='candidato'?'':'<div style="font-size:12px;font-weight:800;color:var(--brand);margin-bottom:2px">Equipe Carsz</div>'}${esc(m.texto)}<div class="h">${esc(hhmm(m.em))}</div></div>`).join('');
+  const msgs=(d.msgs||[]).map(m=>`<div class="msg ${m.de==='candidato'?'eu':'eq'}">${m.de==='candidato'?'':'<div style="font-size:12px;font-weight:800;color:var(--brand);margin-bottom:2px">'+atdImg(20)+'Equipe Carsz</div>'}${esc(m.texto)}<div class="h">${esc(hhmm(m.em))}</div></div>`).join('');
   const aprov=aprovado?`<div class="alert ok"><b class="t">✅ Cadastro aprovado</b><div class="txt" style="margin:0">A equipe vai combinar os próximos passos com você por aqui.</div></div>`:'';
   const podeDocs=t.triagem==='aguardando_docs'||t.triagem==='docs_completos';   // documentos só no fim da triagem
-  return `<header>${aprovado?'':`<button class="ic" aria-label="Voltar" onclick="S.chat=false;render()">←</button>`}<h1>Equipe Carsz</h1><button class="ic" aria-label="Menu" onclick="menu()">⋯</button></header>
+  return `<header>${aprovado?'':`<button class="ic" aria-label="Voltar" onclick="S.chat=false;render()">←</button>`}<h1 class="at">${atdImg(28)}Equipe Carsz</h1><button class="ic" aria-label="Menu" onclick="menu()">⋯</button></header>
   <main><div class="chatbox">
     ${aprov}
     ${podeDocs?`<div class="card" style="padding:11px 13px"><div class="row"><div style="flex:1"><b>📎 Documentos para análise</b><div class="muted sm">${feitos} de ${obrig.length} obrigatórios enviados</div></div><button class="btn sm" onclick="abrirDocs()">${feitos?'Ver / enviar':'Enviar'}</button></div></div>`:''}
@@ -560,7 +564,7 @@ setInterval(()=>{ if(S.token&&document.visibilityState==='visible') carregar(fal
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') carregar(false); });
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(e=>console.warn('service worker não registrado:',e)); }); }
 render(); if(S.token) carregar(true);
-(function(){ var v='Cliente v1.1-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='Cliente v1.3-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 
