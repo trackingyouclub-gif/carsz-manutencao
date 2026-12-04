@@ -125,6 +125,22 @@ body.amarelo{--bg:#1f1808;--card:#2e240a;--line:#6a5516;--brand:#f5b50a;--brand-
 .faixa-av{display:flex;align-items:center;gap:10px;width:100%;border:0;text-align:left;color:#2a1d00;background:#f5b50a;padding:10px 16px;font-weight:800;font-size:14px;letter-spacing:.2px;position:sticky;top:calc(env(safe-area-inset-top) + 60px);z-index:4;animation:piscaAv 2s ease-in-out infinite}
 .faixa-av small{display:block;font-weight:600;font-size:12px}
 .faixa-av.fixa{cursor:default}
+/* relatórios mensais */
+.relat-card{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:linear-gradient(135deg,#1f2a3f,var(--card));border:1px solid var(--line);border-left:4px solid var(--line);border-radius:16px;padding:14px;margin:6px 0 12px;color:var(--ink)}
+.relat-card.novo{border-left-color:var(--brand)}
+.relat-ico{width:46px;height:56px;border-radius:9px;background:#fff;color:#d6322f;font:800 12px Inter,sans-serif;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;position:relative;flex:none}
+.relat-ico:before{content:"";position:absolute;top:0;right:0;border-style:solid;border-width:0 14px 14px 0;border-color:transparent var(--bg) #cfd6e2 transparent}
+.relat-ico.mini{width:36px;height:44px;font-size:10px}.relat-ico.mini:before{border-width:0 11px 11px 0}
+.relat-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.relat-ov{font-size:10px;letter-spacing:1px;color:var(--brand);font-weight:700;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.relat-t{font:700 18px "Space Grotesk",Inter,sans-serif}.relat-t.sm{font-size:16px}
+.relat-d{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}.relat-d b{color:var(--brand)}
+.relat-chev{margin-left:auto;color:var(--brand);font-size:26px;flex:none}
+.relat-pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:800;letter-spacing:.3px;flex:none}
+.relat-pill.new{background:#e5484d;color:#fff}.relat-pill.seen{background:var(--ok-bg);color:var(--ok)}
+.plate.relat-pl{font-size:12px;letter-spacing:1px;padding:1px 7px;border-radius:5px;border:1px solid #111;border-top:5px solid #1b4fb8}
+.relat-item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px;color:var(--ink)}
+.relat-h{margin:0 0 3px;font-size:19px}.relat-top{display:flex;gap:12px;align-items:center;margin-bottom:14px}
 .faixa-av.conf{background:#a97800;color:#fff;animation:none}
 .faixa-av.urg{background:#ff2d32;color:#fff}
 @keyframes piscaAv{0%,100%{background:#f5b50a}50%{background:#c98f00}}
@@ -813,14 +829,18 @@ async function imgsHidratar(){
 function imgAbrir(id){ const s=imgCache[id]; if(!s) return; const d=document.createElement('div'); d.className='lightbox'; d.id='lightbox'; d.onclick=ev=>{ if(ev.target===d) d.remove(); };
   d.innerHTML=`<img src="${s}" alt=""><div class="row2"><a download="imagem-carsz.jpg" href="${s}">⬇ Salvar</a><button type="button" onclick="document.getElementById('lightbox').remove()">Fechar</button></div>`; document.body.appendChild(d); }
 // ---- relatórios mensais em PDF (um por veículo, publicados pela equipe) ----
+function relatMes(x){ return String(x.titulo||'Relatório').replace(/^Relat[óo]rio\s+(de\s+)?/i,'')||'Relatório'; }
+function relatDia(x){ try{ return x.em?new Date(x.em).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',timeZone:'America/Sao_Paulo'}):''; }catch(e){ return ''; } }
+function relatPlaca(x){ return x.placa?`<span class="plate relat-pl">${esc(x.placa)}</span>`:''; }
+function relatSelo(x){ return x.visto?'<span class="relat-pill seen">✓ VISTO</span>':'<span class="relat-pill new">NOVO</span>'; }
 function relatCard(){
   const l=S.relat||[]; if(!l.length) return '';
-  const novos=l.filter(x=>!x.visto).length;
-  return `<button class="btn sec" id="relat_card" style="margin:6px 0 10px;width:100%;text-align:left" onclick="relatLista()">📄 <b>${novos?'Novo relatório: ':'Seus relatórios · '}${esc(l[0].titulo||'')}</b>${novos?` <span class="badge" style="position:static;display:inline-block">${novos}</span>`:''}<br><span class="muted sm">Km rodados, ganho estimado e dicas do mês</span></button>`;
+  const novos=l.filter(x=>!x.visto).length, x=l.find(y=>!y.visto)||l[0];
+  return `<button class="relat-card${novos?' novo':''}" id="relat_card" onclick="relatLista()"><span class="relat-ico">PDF</span><span class="relat-txt"><span class="relat-ov">RELATÓRIO MENSAL ${relatSelo(x)}</span><span class="relat-t">${esc(relatMes(x))}</span><span class="relat-d">${relatPlaca(x)} ${novos>1?`<b>+${novos-1} novo${novos>2?'s':''}</b>`:l.length>1?`· ${l.length} relatórios`:'· km, ganho e dicas'}</span></span><span class="relat-chev">›</span></button>`;
 }
 function relatLista(){
   const l=S.relat||[];
-  sheet(`<h3>📄 Meus relatórios</h3>${l.length?l.map(x=>`<button class="btn sec" data-relat="${esc(x.id)}" style="margin-bottom:8px;width:100%;text-align:left" onclick="relatAbrir('${esc(x.id)}')">📄 ${esc(x.titulo||'Relatório')}${x.placa?` · ${esc(x.placa)}`:''}${x.visto?'':' <b style="color:var(--warn)">novo</b>'}</button>`).join(''):'<div class="muted">Nenhum relatório ainda.</div>'}<button class="btn ghost" onclick="fecharSheet()">Fechar</button>`);
+  sheet(`<h3 class="relat-h">📄 Meus relatórios</h3><div class="muted sm" style="margin-bottom:12px">Um por mês, um por veículo. Toque para abrir.</div>${l.length?l.map(x=>`<button class="relat-item" data-relat="${esc(x.id)}" onclick="relatAbrir('${esc(x.id)}')"><span class="relat-ico mini">PDF</span><span class="relat-txt"><span class="relat-t sm">${esc(relatMes(x))}</span><span class="relat-d">${relatPlaca(x)}${x.em?` · publicado ${relatDia(x)}`:''}</span></span>${relatSelo(x)}</button>`).join(''):'<div class="muted">Nenhum relatório ainda.</div>'}<button class="btn ghost" onclick="fecharSheet()">Fechar</button>`);
 }
 async function relatAbrir(id){
   try{
@@ -828,8 +848,9 @@ async function relatAbrir(id){
     if(!d||!d.arquivo){ toast('Relatório indisponível.'); return; }
     const b64=d.arquivo.split(',')[1]||''; const bin=atob(b64), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
     const url=URL.createObjectURL(new Blob([u],{type:'application/pdf'})); const nome=(d.titulo||'relatorio').replace(/[^\w\-]+/g,'_')+'.pdf';
-    sheet(`<h3>📄 ${esc(d.titulo||'Relatório')}</h3><a class="btn" id="relat_abrir" href="${url}" target="_blank" rel="noopener" style="display:block;text-align:center;margin-bottom:8px;text-decoration:none">📄 Abrir o relatório</a><a class="btn sec" id="relat_baixar" href="${url}" download="${esc(nome)}" style="display:block;text-align:center;margin-bottom:8px;text-decoration:none">⬇ Baixar PDF</a><button class="btn ghost" onclick="relatLista()">‹ Voltar</button>`);
-    const x=(S.relat||[]).find(y=>y.id===id); if(x&&!x.visto&&!S.mestre){ x.visto=true; ultimoRelat=JSON.stringify(S.relat); }
+    const x=(S.relat||[]).find(y=>y.id===id)||{titulo:d.titulo}; const kb=Math.max(1,Math.round(u.length/1024));
+    sheet(`<div class="relat-top"><span class="relat-ico">PDF</span><span class="relat-txt"><span class="relat-ov">RELATÓRIO MENSAL</span><span class="relat-t">${esc(relatMes(x))}</span><span class="relat-d">${relatPlaca(x)} · ${kb} KB</span></span></div><a class="btn" id="relat_abrir" href="${url}" target="_blank" rel="noopener" style="display:block;text-align:center;margin-bottom:8px;text-decoration:none">📄 Abrir o relatório</a><a class="btn sec" id="relat_baixar" href="${url}" download="${esc(nome)}" style="display:block;text-align:center;margin-bottom:8px;text-decoration:none">⬇ Baixar PDF</a><button class="btn ghost" onclick="relatLista()">‹ Voltar à lista</button>`);
+    if(x&&!x.visto&&!S.mestre){ x.visto=true; ultimoRelat=JSON.stringify(S.relat); }
   }catch(e){ erroGenerico(e); }
 }
 function telaChat(r){
@@ -1085,7 +1106,7 @@ if(S.token) atualizar(true);
 </script>
 <script>
 /* selo de versão (canto da tela) — serve só para conferir qual versão está no ar */
-(function(){ var v='App v18.21-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='App v18.22-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 </script>
