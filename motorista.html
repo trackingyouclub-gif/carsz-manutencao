@@ -776,10 +776,10 @@ function telaCobranca(r){
 }
 
 // ---- Chat: conversa única com a Carsz, vários assuntos (cada mensagem leva uma etiqueta) ----
-const ASSUNTOS={pagamento:['Pagamento','warn'],bloqueio:['Bloqueio','bad'],cobranca:['Cobrança','warn'],manutencao:['Manutenção','neu'],sinistro:['Sinistro','bad'],documentos:['Documentos','neu'],atendimento:['Atendimento','neu'],reserva:['Reserva','neu']};
-const ASSUNTOS_ESC=['pagamento','bloqueio','cobranca','manutencao','sinistro','documentos','atendimento'];
+const ASSUNTOS={pagamento:['Pagamento','warn'],bloqueio:['Bloqueio','bad'],cobranca:['Cobrança','warn'],manutencao:['Manutenção','neu'],sinistro:['Sinistro','bad'],documentos:['Documentos','neu'],juridico:['Jurídico','bad'],atendimento:['Atendimento','neu'],reserva:['Reserva','neu']};
+const ASSUNTOS_ESC=['pagamento','bloqueio','cobranca','manutencao','sinistro','documentos','juridico','atendimento'];
 const ASSUNTO_ALIAS={monitoramento:'cobranca',outros:'atendimento'}; const SETOR_ALIAS={monitoramento:'cobranca'};
-const SETORES={cobranca:'Cobrança',bloqueio:'Bloqueio',atendimento:'Atendimento',operacoes:'Operações'};
+const SETORES={cobranca:'Cobrança',bloqueio:'Bloqueio',juridico:'Jurídico',atendimento:'Atendimento',operacoes:'Operações'};
 function assuntoMsg(m){ const al=ASSUNTO_ALIAS[m.assunto]||m.assunto; if(al&&ASSUNTOS[al]) return al; if(m.tipo==='bloqueio') return 'bloqueio'; if(m.tipo==='promessa') return 'pagamento'; if(m.tipo==='agendamento') return 'manutencao'; const x=String(m.texto||''); if(x.startsWith('🧾')) return 'pagamento'; if(x.startsWith('🚗')) return 'reserva'; return ''; }
 function irChat(assunto){ S.chatFiltro=assunto||'todos'; S.chatAssunto=assunto||S.chatAssunto||''; irPara('chat'); }
 function chatFiltrar(f){ S.chatFiltro=f; if(f!=='todos') S.chatAssunto=f; render(true); }
@@ -1049,7 +1049,7 @@ if(S.token) atualizar(true);
 </script>
 <script>
 /* selo de versão (canto da tela) — serve só para conferir qual versão está no ar */
-(function(){ var v='App v18.18-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='App v18.19-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 </script>

@@ -3696,7 +3696,7 @@ function motMsgsSemResposta(id){
   return ms.filter(t=>t.de==='motorista'&&t.tipo!=='bloqueio'&&!motMsgAuto2(t)&&(t.em||'')>ultEq).sort((a,b)=>(a.em||'').localeCompare(b.em||''));
 }
 // tarefas do auxiliar, já na ordem de prioridade (0 roubo · 1 pedido de bloqueio · 2 mensagem · 3 promessa/comprovante · 4 manutenção/fotos)
-const MOT_ASSUNTOS_SENS=['bloqueio','sinistro','pagamento'];
+const MOT_ASSUNTOS_SENS=['bloqueio','sinistro','pagamento','juridico'];
 // níveis: 0 roubo · 1 pedido de bloqueio · 2 mensagem sensível (bloqueio/sinistro/pagamento) · 3 promessa/comprovante · 4 mensagem comum · 5 fotos · 6 manutenção · 7 checklist · 8 candidatos
 // mensagem sensível parada há +15 min vai para o topo; o resto sobe um nível depois de 1 h sem resposta
 function motMinutos(iso){ const t=Date.parse(iso||''); return isNaN(t)?0:Math.max(0,(Date.now()-t)/60000); }
@@ -3994,15 +3994,15 @@ async function motEnviarMsg(id){
   catch(e){ erroSalvar('enviar a mensagem',e); }
 }
 // assuntos do chat do motorista (cada mensagem leva uma etiqueta; mensagens antigas sem etiqueta são deduzidas)
-const MOT_ASSUNTOS={pagamento:['Pagamento','warn'],bloqueio:['Bloqueio','bad'],cobranca:['Cobrança','warn'],manutencao:['Manutenção','neu'],sinistro:['Sinistro','bad'],documentos:['Documentos','neu'],atendimento:['Atendimento','neu'],reserva:['Reserva','neu']};
+const MOT_ASSUNTOS={pagamento:['Pagamento','warn'],bloqueio:['Bloqueio','bad'],cobranca:['Cobrança','warn'],manutencao:['Manutenção','neu'],sinistro:['Sinistro','bad'],documentos:['Documentos','neu'],juridico:['Jurídico','bad'],atendimento:['Atendimento','neu'],reserva:['Reserva','neu']};
 // assuntos antigos viraram: Monitoramento → Cobrança e Outros → Atendimento (mensagens antigas e apps abertos continuam funcionando)
 const MOT_ASSUNTO_ALIAS={monitoramento:'cobranca',outros:'atendimento'};
 function motAssuntoMsg(t){ const al=MOT_ASSUNTO_ALIAS[t.assunto]||t.assunto; if(al&&MOT_ASSUNTOS[al]) return al; if(t.tipo==='bloqueio') return 'bloqueio'; if(t.tipo==='promessa') return 'pagamento'; if(t.tipo==='agendamento') return 'manutencao'; const x=String(t.texto||''); if(x.startsWith('🧾')) return 'pagamento'; if(x.startsWith('🚗')) return 'reserva'; return ''; }
 function motAssuntoPadrao(id){ const ms=(S.motMsgs||[]).filter(t=>t.motoristaId===id&&t.de==='motorista').sort((a,c)=>(c.em||'').localeCompare(a.em||'')); for(const t of ms){ const a=motAssuntoMsg(t); if(a&&a!=='reserva') return a; } return 'atendimento'; }
 // ---- atendentes por setor: o motorista só vê o nome do setor do assunto, não importa quem responde de verdade ----
-const MOT_SETORES={cobranca:'Cobrança',bloqueio:'Bloqueio',atendimento:'Atendimento',operacoes:'Operações'};
-const MOT_SETOR_DE={pagamento:'cobranca',cobranca:'cobranca',bloqueio:'bloqueio',atendimento:'atendimento',manutencao:'operacoes',sinistro:'operacoes',documentos:'operacoes',reserva:'operacoes',monitoramento:'cobranca',outros:'atendimento'};
-const MOT_ATEND_PADRAO={cobranca:['Rafaela'],bloqueio:['Jeferson','Camilo'],atendimento:['Rafaela'],operacoes:['Flávio']};
+const MOT_SETORES={cobranca:'Cobrança',bloqueio:'Bloqueio',juridico:'Jurídico',atendimento:'Atendimento',operacoes:'Operações'};
+const MOT_SETOR_DE={pagamento:'cobranca',cobranca:'cobranca',bloqueio:'bloqueio',atendimento:'atendimento',manutencao:'operacoes',sinistro:'operacoes',documentos:'operacoes',juridico:'juridico',reserva:'operacoes',monitoramento:'cobranca',outros:'atendimento'};
+const MOT_ATEND_PADRAO={cobranca:['Rafaela'],bloqueio:['Jeferson','Camilo'],juridico:['Rodrigo'],atendimento:['Rafaela'],operacoes:['Flávio']};
 function motAtendentes(){ const c=S.motAtendCfg||{}; const o={}; for(const k of Object.keys(MOT_ATEND_PADRAO)){ const l=Array.isArray(c[k])?c[k].map(v=>String(v).trim()).filter(v=>v&&!(k==='cobranca'&&/^deivid$/i.test(v))):[]; o[k]=l.length?l:MOT_ATEND_PADRAO[k]; } return o; }
 function motHash(str){ let h=0; for(let i=0;i<str.length;i++){ h=(h*31+str.charCodeAt(i))>>>0; } return h; }
 function motAlias(id,assunto){ const setor=MOT_SETOR_DE[assunto]||'operacoes'; const l=motAtendentes()[setor]; return l[motHash(id+'|'+motDiaSP(agoraIso())+'|'+setor)%l.length]; }
@@ -4015,7 +4015,7 @@ async function motMsgEquipe(id,texto,assunto,extra){
 }
 function motAtendModal(){
   if(!ehSuperadmin()) return; const a=motAtendentes();
-  abrir(`<h3>👥 Atendentes por setor</h3><p class="muted">O motorista vê só o nome do setor do assunto, não importa quem responde de verdade. Separe os nomes por vírgula; cada motorista fica com um nome por dia. Manutenção, Sinistro, Documentos e Outros usam o setor Operações.</p><div class="grid">
+  abrir(`<h3>👥 Atendentes por setor</h3><p class="muted">O motorista vê só o nome do setor do assunto, não importa quem responde de verdade. Separe os nomes por vírgula; cada motorista fica com um nome por dia. Manutenção, Sinistro e Documentos usam o setor Operações.</p><div class="grid">
     ${Object.keys(MOT_SETORES).map(k=>`<div class="full"><label>${MOT_SETORES[k]}</label><input id="at_${k}" value="${esc(a[k].join(', '))}"></div>`).join('')}</div>
     <div class="act"><button class="sec" onclick="fechar()">Cancelar</button><button class="pri" onclick="motAtendSalvar()">Salvar</button></div>`);
 }
@@ -4709,7 +4709,7 @@ if('serviceWorker' in navigator){
 </script>
 <script>
 /* selo de versão (canto da tela) — serve só para conferir qual versão está no ar */
-(function(){ var v='Painel v18.18-B'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='Painel v18.19-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 </script>
