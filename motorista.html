@@ -77,6 +77,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--brand);border-co
 .msg{max-width:85%;padding:9px 12px;border-radius:16px;font-size:14px;white-space:pre-wrap;word-wrap:break-word}
 .msg .h{font-size:12px;opacity:.75;margin-top:3px}
 .msg.eu{align-self:flex-end;background:var(--mine);color:var(--mine-ink);border-bottom-right-radius:4px}
+.atd{border-radius:50%;vertical-align:middle;margin-right:5px;flex:none}
 .msg.eq{align-self:flex-start;background:var(--theirs);border-bottom-left-radius:4px}
 .composer{position:sticky;bottom:calc(58px + env(safe-area-inset-bottom));background:var(--bg);padding:8px 0 0;display:flex;gap:8px;align-items:flex-end}
 .composer textarea{min-height:46px;max-height:120px;flex:1;margin:0;padding:11px}
@@ -183,6 +184,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_Ffa53jlirD451vuribGEiw_O9D_cMH2';
 // do cliente fica desligada (e não mistura com o login da equipe, que usa o mesmo endereço)
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession:false, autoRefreshToken:false, detectSessionInUrl:false } });
 const LS = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }, del(k){ try{ localStorage.removeItem(k); }catch(e){} } };
+const ATD_AV='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImdBIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2I4MmY2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWQ0ZWQ4Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxjaXJjbGUgY3g9IjEwMCIgY3k9IjEwMCIgcj0iMTAwIiBmaWxsPSJ1cmwoI2dBKSIvPgo8Y2lyY2xlIGN4PSIxMDAiIGN5PSIxMDgiIHI9IjQwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMTAiLz4KICAgIDxjaXJjbGUgY3g9IjEwMCIgY3k9IjEwOCIgcj0iOC44IiBmaWxsPSIjZmZmIi8+CiAgICA8cGF0aCBkPSJNNjUuMCAxMDggTDkxLjIgMTA4IE0xMDguOCAxMDggTDEzNS4wIDEwOCBNMTAwIDExNi44IEwxMDAgMTQzLjAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI5LjAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cGF0aCBkPSJNNDQgMTEyIEM0NCA2MiA3MCA0MCAxMDAgNDAgQzEzMCA0MCAxNTYgNjIgMTU2IDExMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZiODAwIiBzdHJva2Utd2lkdGg9IjEyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHJlY3QgeD0iMzQiIHk9Ijk2IiB3aWR0aD0iMjIiIGhlaWdodD0iNDAiIHJ4PSIxMSIgZmlsbD0iI2ZmYjgwMCIvPjxyZWN0IHg9IjE0NCIgeT0iOTYiIHdpZHRoPSIyMiIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjZmZiODAwIi8+CjxwYXRoIGQ9Ik0xNTUgMTMwIEMxNTUgMTU2IDEzOCAxNjQgMTEyIDE2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZiODAwIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8Y2lyY2xlIGN4PSIxMDgiIGN5PSIxNjQiIHI9IjgiIGZpbGw9IiNmZmI4MDAiLz48L3N2Zz4='; const atdImg=px=>`<img class="atd" src="${ATD_AV}" alt="" width="${px||22}" height="${px||22}">`; // avatar genérico do Atendente Carsz (nunca foto nem nome de quem responde)
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hojeStr = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 const somaDiasData = (d,n) => { const x=new Date(d+'T12:00:00'); x.setDate(x.getDate()+n); return x.toLocaleDateString('sv-SE'); };
@@ -768,23 +770,24 @@ function telaCobranca(r){
 }
 
 // ---- Chat: conversa única com a Carsz, vários assuntos (cada mensagem leva uma etiqueta) ----
-const ASSUNTOS={pagamento:['Pagamento','warn'],bloqueio:['Bloqueio','bad'],monitoramento:['Monitoramento','neu'],manutencao:['Manutenção','neu'],sinistro:['Sinistro','bad'],documentos:['Documentos','neu'],outros:['Outros','neu'],reserva:['Reserva','neu']};
-const ASSUNTOS_ESC=['pagamento','bloqueio','monitoramento','manutencao','sinistro','documentos','outros'];
-const SETORES={cobranca:'Cobrança',bloqueio:'Bloqueio',monitoramento:'Monitoramento',operacoes:'Operações'};
-function assuntoMsg(m){ if(m.assunto&&ASSUNTOS[m.assunto]) return m.assunto; if(m.tipo==='bloqueio') return 'bloqueio'; if(m.tipo==='promessa') return 'pagamento'; if(m.tipo==='agendamento') return 'manutencao'; const x=String(m.texto||''); if(x.startsWith('🧾')) return 'pagamento'; if(x.startsWith('🚗')) return 'reserva'; return ''; }
+const ASSUNTOS={pagamento:['Pagamento','warn'],bloqueio:['Bloqueio','bad'],cobranca:['Cobrança','warn'],manutencao:['Manutenção','neu'],sinistro:['Sinistro','bad'],documentos:['Documentos','neu'],atendimento:['Atendimento','neu'],reserva:['Reserva','neu']};
+const ASSUNTOS_ESC=['pagamento','bloqueio','cobranca','manutencao','sinistro','documentos','atendimento'];
+const ASSUNTO_ALIAS={monitoramento:'cobranca',outros:'atendimento'}; const SETOR_ALIAS={monitoramento:'cobranca'};
+const SETORES={cobranca:'Cobrança',bloqueio:'Bloqueio',atendimento:'Atendimento',operacoes:'Operações'};
+function assuntoMsg(m){ const al=ASSUNTO_ALIAS[m.assunto]||m.assunto; if(al&&ASSUNTOS[al]) return al; if(m.tipo==='bloqueio') return 'bloqueio'; if(m.tipo==='promessa') return 'pagamento'; if(m.tipo==='agendamento') return 'manutencao'; const x=String(m.texto||''); if(x.startsWith('🧾')) return 'pagamento'; if(x.startsWith('🚗')) return 'reserva'; return ''; }
 function irChat(assunto){ S.chatFiltro=assunto||'todos'; S.chatAssunto=assunto||S.chatAssunto||''; irPara('chat'); }
 function chatFiltrar(f){ S.chatFiltro=f; if(f!=='todos') S.chatAssunto=f; render(true); }
 function telaChat(r){
   const ms=S.msgs; const fl=S.chatFiltro||'todos';
   let h=`<div class="t1" style="margin:4px 2px 8px">Chat com a Carsz</div>`;
   if(ms===null) return h+`<div class="empty">Carregando mensagens…</div>`;
-  const noFiltro=m=>{ const a=assuntoMsg(m); return fl==='todos'||a===fl||(fl==='outros'&&(!a||a==='reserva')); };
+  const noFiltro=m=>{ const a=assuntoMsg(m); return fl==='todos'||a===fl||(fl==='atendimento'&&(!a||a==='reserva')); };
   const vis=ms.filter(noFiltro);
   h+=`<div class="chips">${['todos'].concat(ASSUNTOS_ESC).map(k=>`<button type="button" class="chip ${fl===k?'on':''}" onclick="chatFiltrar('${k}')">${k==='todos'?'Todos':ASSUNTOS[k][0]}</button>`).join('')}</div>`;
   let ult=''; const bol=m=>{ const a=assuntoMsg(m); const d=(m.em||'').slice(0,10); const sep=d&&d!==ult?`<div class="muted sm" style="text-align:center;margin:6px 0">— ${fmtD(d)} —</div>`:''; ult=d||ult;
-    if(m.de!=='motorista'&&/^cobranca_(checklist|fotos)$/.test(m.tipo||'')) return sep+`<div class="msg eq auto-card ${(+m.nivel||1)>=2?'r':'y'}"><b class="sm">🤖 Equipe Carsz · mensagem automática</b><br>${esc(m.texto)}${pendFoco(r,m.tipo==='cobranca_fotos'?'fotos':'check').length?`<button class="car-btn" onclick="abrirResolver('${m.tipo==='cobranca_fotos'?'fotos':'check'}')">Resolver agora ›</button>`:'<div class="h">✅ Já resolvido</div>'}<div class="h">${esc(fmtHora(m.em))}</div></div>`;
-    return sep+`<div class="msg ${m.de==='motorista'?'eu':'eq'}">${m.de!=='motorista'?`<b class="sm">${esc(m.setor?(m.autor||'Carsz'):'Carsz')}</b>${m.setor&&SETORES[m.setor]?` <span class="atag" data-setor="${m.setor}">${SETORES[m.setor]}</span>`:''}<br>`:''}${a?`<span class="atag" data-assunto="${a}">${esc(ASSUNTOS[a][0])}</span>`:''}${esc(m.texto)}<div class="h">${esc(fmtHora(m.em))}</div></div>`; };
-  const padrao=S.chatAssunto&&ASSUNTOS_ESC.includes(S.chatAssunto)?S.chatAssunto:(fl!=='todos'&&ASSUNTOS_ESC.includes(fl)?fl:(()=>{ for(let i=ms.length-1;i>=0;i--){ const a=assuntoMsg(ms[i]); if(a&&a!=='reserva') return a; } return 'outros'; })());
+    if(m.de!=='motorista'&&/^cobranca_(checklist|fotos)$/.test(m.tipo||'')) return sep+`<div class="msg eq auto-card ${(+m.nivel||1)>=2?'r':'y'}"><b class="sm">${atdImg(20)}Equipe Carsz · mensagem automática</b><br>${esc(m.texto)}${pendFoco(r,m.tipo==='cobranca_fotos'?'fotos':'check').length?`<button class="car-btn" onclick="abrirResolver('${m.tipo==='cobranca_fotos'?'fotos':'check'}')">Resolver agora ›</button>`:'<div class="h">✅ Já resolvido</div>'}<div class="h">${esc(fmtHora(m.em))}</div></div>`;
+    return sep+`<div class="msg ${m.de==='motorista'?'eu':'eq'}">${m.de!=='motorista'?`<b class="sm">${atdImg(20)}${esc(m.setor?(m.autor||'Carsz'):'Carsz')}</b>${m.setor&&SETORES[SETOR_ALIAS[m.setor]||m.setor]?` <span class="atag" data-setor="${SETOR_ALIAS[m.setor]||m.setor}">${SETORES[SETOR_ALIAS[m.setor]||m.setor]}</span>`:''}<br>`:''}${a?`<span class="atag" data-assunto="${a}">${esc(ASSUNTOS[a][0])}</span>`:''}${esc(m.texto)}<div class="h">${esc(fmtHora(m.em))}</div></div>`; };
+  const padrao=S.chatAssunto&&ASSUNTOS_ESC.includes(S.chatAssunto)?S.chatAssunto:(fl!=='todos'&&ASSUNTOS_ESC.includes(fl)?fl:(()=>{ for(let i=ms.length-1;i>=0;i--){ const a=assuntoMsg(ms[i]); if(a&&a!=='reserva') return a; } return 'atendimento'; })());
   if(padrao==='bloqueio') h+=formBloqueioChat(r);
   h+=`<div class="chat">${vis.length?vis.map(bol).join(''):`<div class="empty">${ms.length?'Nenhuma mensagem neste assunto.':'Nenhuma mensagem ainda. Escolha o assunto e escreva abaixo.'}</div>`}<div id="chat_fim"></div></div>
     <div class="composer" style="flex-wrap:wrap"><select id="chat_ass" aria-label="Assunto" data-keep style="flex:0 0 100%;margin:0 0 6px;padding:8px 10px" onchange="S.chatAssunto=this.value;render(true)">${ASSUNTOS_ESC.map(k=>`<option value="${k}"${k===padrao?' selected':''}>Assunto: ${ASSUNTOS[k][0]}</option>`).join('')}</select>
@@ -816,7 +819,7 @@ async function enviarPedidoBloqueio(){
 let enviando=false;
 async function enviarMsg(){
   if(enviando) return; const t=document.getElementById('chat_txt'); const txt=(t.value||'').trim(); if(!txt) return;
-  const sel=document.getElementById('chat_ass'); const ass=(sel&&sel.value)||'outros';
+  const sel=document.getElementById('chat_ass'); const ass=(sel&&sel.value)||'atendimento';
   enviando=true;
   try{
     const d=await rpc('mot_msg_enviar',{p_token:S.token,p_texto:txt,p_assunto:ass});
@@ -971,7 +974,7 @@ function treinoPassos(){
   const v=(S.resumo&&S.resumo.veiculo)||{}; const placa=esc(v.placa||'ABC1D23');
   const icone=(document.querySelector('link[rel="apple-touch-icon"]')||{}).href||'';
   const ck=(k,em,t)=>`<div class="tr_ck${TR.ck[k]?' on':''}" onclick="treinoCk('${k}')"><span class="bx">${TR.ck[k]?'✓':''}</span><span>${em} ${t}</span></div>`;
-  const ASS={pagamento:['Pagamento','Dúvida sobre valor, Pix ou comprovante.'],bloqueio:['Bloqueio','Pedir desbloqueio depois de pagar, contestar ou avisar roubo/furto.'],manutencao:['Manutenção','Combinar data da revisão, troca de óleo ou conserto.'],outros:['Outros','Qualquer outro assunto com a Carsz.']};
+  const ASS={pagamento:['Pagamento','Dúvida sobre valor, Pix ou comprovante.'],bloqueio:['Bloqueio','Pedir desbloqueio depois de pagar, contestar ou avisar roubo/furto.'],manutencao:['Manutenção','Combinar data da revisão, troca de óleo ou conserto.'],cobranca:['Cobrança','Cobrança de semanalidade, multas em aberto ou checklist pendente.'],atendimento:['Atendimento','Qualquer outro assunto com a Carsz.']};
   const P=[];
   if(!emApp) P.push({t:'Coloque o app na tela inicial',
     ill:()=>`<div style="text-align:center"><img src="${icone}" alt="" style="width:104px;height:104px;border-radius:24px;border:2px solid var(--line)"><div class="muted sm" style="margin-top:10px">Carsz Motorista</div></div>`,
@@ -1026,7 +1029,7 @@ if(S.token) atualizar(true);
 </script>
 <script>
 /* selo de versão (canto da tela) — serve só para conferir qual versão está no ar */
-(function(){ var v='App v18.11-H'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='App v18.12-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 </script>
