@@ -3399,7 +3399,7 @@ function motIr(id){ let el=document.getElementById(id); if(!el) return; const tb
 async function motRespostaRapida(id){ try{ await motMsgEquipe(id,'Recebido! Já estamos analisando e respondemos em seguida.'); toast('Resposta enviada'); motRecarregar(); }catch(e){ erroSalvar('enviar a resposta',e); } }
 function motPontosHtml(x){
   const e=(S.motRank||[]).find(y=>y.id===x.id);
-  if(!e) return `<div class="step" id="sec_pts" style="padding:10px 16px"><h3 style="margin:0;font-size:15px">🏆 Pontuação</h3><div class="muted">Sem pontuação ${x.ativo===false?'(motorista desativado)':!x.placa?'(motorista sem placa)':!x.primeiroLogin?'ainda — <b>a pontuação começa no primeiro login do motorista no app</b>':'ainda — atualize a página'}.</div></div>`;
+  if(!e) return `<div class="step" id="sec_pts" style="padding:10px 16px"><h3 style="margin:0;font-size:15px">🏆 Pontuação</h3><div class="muted">Sem pontuação ${x.ativo===false?'(motorista desativado)':!x.placa?'(motorista sem placa)':!x.primeiroAcesso?'ainda — <b>a pontuação começa no primeiro login do motorista no app</b>':'ainda — atualize a página'}.</div></div>`;
   const pen=(e.penalidades||[]).slice().sort((a,b)=>String(b.data).localeCompare(String(a.data)));
   const gan=e.ganhos||[];
   const lin=p=>p.tipo==='promessa'
@@ -3700,6 +3700,25 @@ const MOT_ASSUNTOS_SENS=['bloqueio','sinistro','pagamento','juridico'];
 // níveis: 0 roubo · 1 pedido de bloqueio · 2 mensagem sensível (bloqueio/sinistro/pagamento) · 3 promessa/comprovante · 4 mensagem comum · 5 fotos · 6 manutenção · 7 checklist · 8 candidatos
 // mensagem sensível parada há +15 min vai para o topo; o resto sobe um nível depois de 1 h sem resposta
 function motMinutos(iso){ const t=Date.parse(iso||''); return isNaN(t)?0:Math.max(0,(Date.now()-t)/60000); }
+// ---- bloqueio programado por falta de fotos: 2 semanas sem a foto do painel (hodômetro) ou da etiqueta de km ----
+// "2 semanas" = nenhuma foto válida daquele tipo desde 2 segundas atrás (as duas semanas fechadas e a atual ainda em branco).
+// Só conta a partir de 23/11/2026 (quando as fotos viraram obrigatórias) e só para quem já usou o app, não dispensado e sem bloqueio.
+let MOT_FOTOS_INICIO='2026-11-23';
+const MOT_MOTIVO_FOTOS='Fotos do painel (hodômetro) e da etiqueta de km pendentes há 2 semanas';
+const MOT_TEXTO_FOTOS='Faltam há 2 semanas a foto do painel (hodômetro / km atual) e a foto da etiqueta de troca de óleo (com o km da próxima troca). Envie HOJE pelo app: Início → Resolver agora. Leva 1 minuto e evita o bloqueio do veículo.';
+function motSegundaN(n){ const d=new Date(motSegunda()+'T12:00:00'); d.setDate(d.getDate()-7*n); return d.toLocaleDateString('sv-SE'); }
+function motFotosAtrasoDuasSemanas(x){
+  if(motDispensado(x)||((x.bloqueio||{}).status||'normal')!=='normal'||!x.primeiroAcesso) return null;
+  const w2=motSegundaN(2); if(w2<MOT_FOTOS_INICIO) return null;
+  const criado=x.criadoEm?new Date(x.criadoEm).toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'}):''; if(criado&&criado>w2) return null;
+  const falta=['painel','etiqueta'].filter(tp=>!S.motFotos.some(f=>f.motoristaId===x.id&&f.tipo===tp&&(f.semana||'')>=w2&&!f.excluida&&!f.recusada));
+  return falta.length?falta:null;
+}
+function motBloqFotos(id){ motIniciarCobranca(id); motCobrAcao('programado'); motCobrDia(1); motCobrMotivo(MOT_MOTIVO_FOTOS); }
+async function motCobrarFotos(id){
+  try{ await S.db.collection('mot_mensagens').add({motoristaId:id,de:'equipe',autor:'Equipe Carsz',setor:'cobranca',assunto:'cobranca',tipo:'cobranca_fotos',nivel:2,dia:motHojeSP(),auto:true,em:agoraIso(),lidaMotorista:false,texto:'🤖 Faltam há 2 semanas as fotos do painel (hodômetro) e da etiqueta de km. Envie hoje para evitar o bloqueio do veículo. Toque em Resolver agora.'}); toast('Cobrança enviada: aparece no chat e como etiqueta no app'); motRecarregar(); }
+  catch(e){ erroSalvar('enviar a cobrança',e); }
+}
 function motCheckTarefa(x){
   if(motDispensado(x)) return false; const h=+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',hour12:false,timeZone:'America/Sao_Paulo'}); if(h<10) return false;
   const v=motVerifHoje(x.id); if(v.agua&&v.oleo&&v.lanternas&&v.farois) return false;
@@ -3717,6 +3736,7 @@ function motTarefas(id){
     for(const g of S.motAgend.filter(t=>t.motoristaId===i&&t.status==='solicitado'&&!motAgAdiado(t))) T.push({k:'ag',pr:6,x,em:g.criadoEm,g});
     for(const g of motAgReal(i)) if(motAgSit(g)!=='futura') T.push({k:'real',pr:6,x,em:g.dataConfirmada+'T'+(g.horaConfirmada||'00:00')+':00-03:00',g});
     const nf=motFotosPend(i); if(nf.length) T.push({k:'foto',pr:5,x,em:nf.map(f=>f.em||'').sort()[0]||'',n:nf.length});
+    const fb=motFotosAtrasoDuasSemanas(x); if(fb) T.push({k:'bloqf',pr:4,x,em:motSegunda()+'T00:00:00-03:00',falta:fb});
     if(motCheckTarefa(x)) T.push({k:'check',pr:7,x,em:''});
   }
   if(!id) for(const c of (S.cands||[])) if(candPend(c)) T.push({k:'cand',pr:8,x:{id:'',nome:c.nome},em:c.ultMsgCand||c.criadoEm,c});
@@ -3733,7 +3753,7 @@ function motPuladaTs(t){ const s=motPulosCarregar()[motTarefaKey(t)]; if(!s) ret
 function motTarefaPular(key){ const t=motTarefas().find(x=>motTarefaKey(x)===key); if(!t) return; motPulosCarregar()[key]={ts:Date.now(),em:String(t.em||'')}; motPulosSalvar(); toast('⏭ Pulada: continua pendente, foi para o fim da fila'); render(); }
 function motPularBtn2(t){ if(!S.filaLista) return ''; const k=motTarefaKey(t); return (motPuladaTs(t)?`<span class="tag neu" data-pulada="${esc(k)}">⏭ pulada</span>`:'')+`<button type="button" class="sec" data-pular="${esc(k)}" onclick="motTarefaPular(this.dataset.pular)">⏭ Pular</button>`; }
 const motTarefaCor = t => t.pr<=2?'r':t.pr<=5?'a':'b';
-function motTaskTitulo(t){ return ({pedbloq:t.p&&t.p.pedidoTipo==='roubo'?'🚨 Roubo / furto':'🔒 Pedido de bloqueio',msg:t.sens?'💬 Mensagem sensível':'💬 Mensagem',prom:'🤝 Promessa',comp:'🧾 Comprovante',ag:'🛠 Pedido de manutenção',real:'🔧 Manutenção a realizar',foto:'📷 Fotos para conferir',check:'✋ Checklist pendente',cand:'🆕 Candidato'})[t.k]||t.k; }
+function motTaskTitulo(t){ return ({pedbloq:t.p&&t.p.pedidoTipo==='roubo'?'🚨 Roubo / furto':'🔒 Pedido de bloqueio',msg:t.sens?'💬 Mensagem sensível':'💬 Mensagem',prom:'🤝 Promessa',comp:'🧾 Comprovante',ag:'🛠 Pedido de manutenção',real:'🔧 Manutenção a realizar',foto:'📷 Fotos para conferir',check:'✋ Checklist pendente',bloqf:'🔒 Bloqueio programado · fotos',cand:'🆕 Candidato'})[t.k]||t.k; }
 function motFilaPular(){ const t=motTarefas()[0]; if(!t) return; motTarefaPular(motTarefaKey(t)); }
 // fila única: uma etiqueta grande por vez (todos os motoristas misturados, por importância); resolveu → a próxima sobe
 function motFilaHtml(tarefas){
@@ -3768,6 +3788,7 @@ function motTaskHtml(t,ficha){
   else if(t.k==='ag'){ const g=t.g; tit='🛠 Pedido de manutenção · '+fmtD(g.dataDesejada); q=esc(g.descricao||'')+(g.km?' <span class="muted">('+fmtKm(g.km)+')</span>':''); bt=`<button class="pri" onclick="motRespAgend('${g.id}','confirmado')">Confirmar</button><button class="sec" onclick="motRespAgend('${g.id}','recusado')">Recusar</button><button class="sec" data-adiar="${g.id}" onclick="motAgAdiar('${g.id}')">⏰ Agendar depois</button><button class="sec" onclick="motDispensarAg('${g.id}')">Dispensar (já foi feita)</button>`; }
   else if(t.k==='real'){ const g=t.g, at=motAgSit(g)==='atrasada'; cls=at?' r':''; tit='🔧 Manutenção '+(at?'passou da data':'é hoje')+' · '+motAgQuando(g); q=esc(g.descricao||'')+(g.localConfirmado?'<div>📍 '+esc(g.localConfirmado)+'</div>':'')+(at?'<div class="muted">Já foi feita? Dê baixa para sair o aviso do app do motorista.</div>':''); bt=`<button class="pri" onclick="motBaixaManut('${g.id}')">✔ Dar baixa</button><button class="sec" onclick="motDispensarAg('${g.id}')">Dispensar</button>${bWa}`; }
   else if(t.k==='foto'){ tit='📷 '+t.n+' foto'+(t.n>1?'s':'')+' para conferir'; if(ficha) bt=`<button class="pri" onclick="motAbrirFicha('${x.id}','mais','fotos')">Abrir fotos</button>`; else { q=motFotoPainelHtml(x.id); bt=`<button class="sec" onclick="motAbrirFicha('${x.id}','mais','fotos')">Ver ficha completa</button>`; } }
+  else if(t.k==='bloqf'){ const nm={painel:'📷 Painel (hodômetro / km atual)',etiqueta:'🏷 Etiqueta de óleo + km da próxima troca'}; tit='🔒 Bloqueio programado · fotos pendentes'; q=t.falta.map(k=>nm[k]+': <b>sem foto há 2 semanas</b>').join('<br>'); bt=`<button class="pri" onclick="motBloqFotos('${x.id}')">🔒 Iniciar bloqueio programado</button><button class="sec" onclick="motCobrarFotos('${x.id}')">💬 Cobrar no chat</button>${bWa}`; }
   else if(t.k==='check'){ const v=motVerifHoje(x.id), falta=[['agua','água'],['oleo','óleo'],['lanternas','lanternas'],['farois','faróis']].filter(z=>!v[z[0]]).map(z=>z[1]); tit='✋ Checklist de hoje pendente'; q='Falta: '+falta.join(', '); bt=`<button class="pri" onclick="motCobrarChecklist('${x.id}')">Cobrar agora</button>${bWa}`; }
   return `<div class="mx-task${cls}" data-task="${t.k}"><div class="t">${tit}</div>${meta}${q?`<div class="q">${q}</div>`:''}<div class="mx-bt">${bt}${ficha?'':motPularBtn2(t)}</div></div>`;
 }
@@ -3799,7 +3820,7 @@ function motIniciarCobranca(id){
       :`<select id="cb_mot" onchange="motCobrSel()"><option value="">Escolha o motorista…</option>${ativos.map(y=>`<option value="${y.id}">${esc(y.placa||'—')} · ${esc(y.nome||'')}</option>`).join('')}</select>`}
     <label>O que fazer</label><div class="mx-opt" id="cb_acao"><button type="button" data-a="programado" onclick="motCobrAcao('programado')">⏳ Cobrança<small>bloqueio programado</small></button><button type="button" data-a="bloqueado" onclick="motCobrAcao('bloqueado')">🔒 Bloquear<small>agora</small></button><button type="button" data-a="normal" onclick="motCobrAcao('normal')">🔓 Liberar</button></div>
     <div id="cb_data_box"><label>Bloquear em</label><div class="mx-opt" id="cb_dias"><button type="button" onclick="motCobrDia(0)">Hoje</button><button type="button" onclick="motCobrDia(1)">Amanhã</button><button type="button" onclick="motCobrDia(2)">+2 dias</button></div><input id="cb_data" type="date" value="${motSomaDia(1)}" min="${motDiaSP(agoraIso())}" style="margin-top:6px"></div>
-    <div id="cb_motivo_box"><label>Motivo (o motorista vê)</label><input id="cb_motivo" placeholder="Ex.: Semanalidade em atraso"><div class="mx-opt" style="margin-top:6px"><button type="button" onclick="motCobrMotivo('Semanalidade em atraso')">Semanalidade</button><button type="button" onclick="motCobrMotivo('Multa ou pedágio em aberto')">Multa / pedágio</button><button type="button" onclick="motCobrMotivo('Pendência de documentos')">Documentos</button></div></div>
+    <div id="cb_motivo_box"><label>Motivo (o motorista vê)</label><input id="cb_motivo" placeholder="Ex.: Semanalidade em atraso"><div class="mx-opt" style="margin-top:6px"><button type="button" onclick="motCobrMotivo('Semanalidade em atraso')">Semanalidade</button><button type="button" onclick="motCobrMotivo('Multa ou pedágio em aberto')">Multa / pedágio</button><button type="button" id="cb_chip_fotos" onclick="motCobrMotivo(MOT_MOTIVO_FOTOS)">📷 Fotos painel e etiqueta</button></div></div>
     <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="cb_app" checked style="width:auto"> Avisar no app (o app do motorista fica vermelho)</label>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cb_wa" checked style="width:auto"> Abrir o WhatsApp já com a mensagem</label>
     <div class="act"><button class="sec" onclick="fechar()">Cancelar</button><button class="pri" id="cb_go" onclick="motCobrGo()">Iniciar cobrança</button></div>`);
@@ -3821,7 +3842,7 @@ async function motCobrGo(){
   if(status==='programado'&&(!data||data<motDiaSP(agoraIso()))){ toast('Informe a data do bloqueio (hoje ou depois)'); return; }
   if(status!=='normal'&&!motivo){ toast('Escolha ou escreva o motivo'); return; }
   const b=document.getElementById('cb_go'); if(b) b.disabled=true;
-  const ok=await motAplicarBloqueio(id,{status,motivo,data,avisar:document.getElementById('cb_app').checked,wa:document.getElementById('cb_wa').checked,forcar:true});
+  const ok=await motAplicarBloqueio(id,{status,motivo,data,tipoMotivo:(status!=='normal'&&motivo.startsWith('Fotos do painel'))?'fotos':'',avisar:document.getElementById('cb_app').checked,wa:document.getElementById('cb_wa').checked,forcar:true});
   if(ok) fechar(); else if(b) b.disabled=false;
 }
 function motFiltrar(k){
@@ -4131,10 +4152,10 @@ async function motAplicarBloqueio(id,o){
   if(status==='programado'&&!data){ toast('Informe a data do bloqueio programado'); return false; }
   const antes=(x.bloqueio||{}).status||'normal'; let wa=null;
   try{
-    await S.db.doc('motoristas/'+id).update({bloqueio:{status,motivo,data:status==='programado'?data:'',em:agoraIso(),por:(S.perfil&&S.perfil.nome)||''}});
+    await S.db.doc('motoristas/'+id).update({bloqueio:{status,motivo,data:status==='programado'?data:'',em:agoraIso(),por:(S.perfil&&S.perfil.nome)||'',tipoMotivo:o.tipoMotivo||''}});
     if(avisar&&(status!==antes||forcar)){
       const tit=status==='bloqueado'?'Veículo bloqueado':status==='programado'?'Bloqueio programado para '+fmtD(data):'Veículo liberado';
-      const tx=status==='normal'?'Seu veículo foi liberado. Obrigado!':(motivo||'');
+      const tx=status==='normal'?'Seu veículo foi liberado. Obrigado!':(o.tipoMotivo==='fotos'?MOT_TEXTO_FOTOS:(motivo||''));
       const ref=await S.db.collection('mot_avisos').add({motoristaId:id,tipo:status==='normal'?'info':'urgente',titulo:tit,texto:tx,em:agoraIso(),por:(S.perfil&&S.perfil.nome)||'',waPendente:true});
       wa=[ref.id,motMsgWa(x,tit,tx,status!=='normal'),tit];
     }
@@ -4772,7 +4793,7 @@ if('serviceWorker' in navigator){
 </script>
 <script>
 /* selo de versão (canto da tela) — serve só para conferir qual versão está no ar */
-(function(){ var v='Painel v18.20-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='Painel v18.21-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 </script>

@@ -99,13 +99,6 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--brand);border-co
 .sec-t{font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin:18px 2px 8px}
 .sec-t.red{color:#ff7b7b}
 .hero{border-radius:14px;padding:13px;margin-bottom:10px;border:1.5px solid}
-.rel-hero{background:#ffb800;color:#2a1d00;border-radius:14px;padding:13px;margin:4px 0 10px;cursor:pointer}
-.rel-t{font-size:16px;font-weight:800;display:flex;align-items:center;gap:6px}.rel-new{margin-left:auto;background:#2a1d00;color:#ffb800;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px}
-.rel-sub{font-size:12px;color:#5a4100;margin-top:2px}.rel-kp{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
-.rel-kp div{background:#ffd45c;border-radius:9px;padding:7px 9px}.rel-kp small{display:block;font-size:11px;color:#5a4100}.rel-kp b{font-size:17px;color:#2a1d00}
-.rel-bars{display:flex;align-items:flex-end;gap:2px;height:30px;margin-top:9px}.rel-bars i{flex:1;background:#7a5600;border-radius:1px}
-.rel-btn{margin-top:10px;background:#2a1d00;color:#ffb800;border-radius:10px;text-align:center;font-size:14px;font-weight:800;padding:10px}
-
 .hero.g{background:var(--ok-bg);border-color:var(--ok)}.hero.y{background:var(--warn-bg);border-color:var(--warn)}
 .c-ok{color:var(--ok)}.c-warn{color:var(--warn)}
 .bar{height:6px;background:var(--line);border-radius:9px;margin-top:9px}.bar i{display:block;height:6px;border-radius:9px;background:var(--ok)}.bar i.y{background:var(--warn)}
@@ -133,6 +126,7 @@ body.amarelo{--bg:#1f1808;--card:#2e240a;--line:#6a5516;--brand:#f5b50a;--brand-
 .faixa-av small{display:block;font-weight:600;font-size:12px}
 .faixa-av.fixa{cursor:default}
 .faixa-av.conf{background:#a97800;color:#fff;animation:none}
+.faixa-av.urg{background:#ff2d32;color:#fff}
 @keyframes piscaAv{0%,100%{background:#f5b50a}50%{background:#c98f00}}
 @media (prefers-reduced-motion:reduce){.faixa-atraso,body.atraso main,.faixa-av{animation:none}}
 .obrig{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 24px)}
@@ -581,9 +575,19 @@ function pagoDepoisDoBloqueio(r){
   const bl=((r.motorista||{}).bloqueio)||{}; const em=bl.em||'';
   return (r.comprovantes||[]).some(c=>c.status==='pago'&&c.baixaEm&&(em?String(c.baixaEm)>=String(em):diasDesde(c.baixaEm)<=3));
 }
+// bloqueio por FALTA DE FOTOS (painel/etiqueta) não é dívida: não mostra cobrança em atraso, e sim o aviso urgente para enviar as fotos
+function bloqFotos(r){ const bl=((r.motorista||{}).bloqueio)||{}; return bl.tipoMotivo==='fotos'&&(bl.status==='programado'||bl.status==='bloqueado'); }
 function emAtraso(r){
   const bl=(r.motorista||{}).bloqueio||{}; if(bl.status!=='bloqueado'&&bl.status!=='programado') return false;
+  if(bloqFotos(r)) return false;
   return !pagoDepoisDoBloqueio(r);
+}
+function bloqFotosUrg(r){ const bl=((r.motorista||{}).bloqueio)||{}; return bl.status==='bloqueado'||(bl.data&&bl.data<=hojeStr()); }
+function bloqFotosCard(r){
+  if(!bloqFotos(r)) return ''; const bl=r.motorista.bloqueio, fal=pendFoco(r,'fotos'), nm={painel:'📷 foto do <b>painel</b> (hodômetro / km atual)',etiqueta:'🏷 foto da <b>etiqueta</b> de troca de óleo + km da próxima troca'};
+  const q=bl.status==='bloqueado'?'Seu veículo está <b>bloqueado</b> por falta das fotos.':'Seu veículo será <b>bloqueado em '+fmtD(bl.data)+'</b>.';
+  if(!fal.length) return `<div class="alert warn" id="bloqf_card"><b class="t">📷 Fotos recebidas</b><div class="txt">A equipe vai conferir e liberar. Obrigado!</div></div>`;
+  return `<div class="alert ${bloqFotosUrg(r)?'bad':'warn'}" id="bloqf_card"><b class="t">⚠ Envie as fotos hoje!</b><div class="txt">${q} Faltam:<br>${fal.map(k=>nm[k]).join('<br>')}<br>Leva 1 minuto e o bloqueio sai sozinho.</div><button class="btn" style="margin-top:8px" onclick="irAv('fotos')">📷 Resolver agora ›</button></div>`;
 }
 function promessaAceita(r){ const pe=promessaEmAberto(r); return pe&&pe.status==='aceita'?pe:null; }
 function faixaAtraso(r,clicavel,idx){
@@ -599,7 +603,8 @@ function faixaAtraso(r,clicavel,idx){
 function avisosAmarelos(r){
   if(emAtraso(r)||!r.motorista) return [];
   const L=[], f=r.fotos||{}, hj=hojeStr(); const nRec=Object.keys(f.recusadas||{}).length;
-  if(nRec) L.push({id:'fotos',tit:'REFAZER '+nRec+(nRec>1?' FOTOS':' FOTO'),sub:'Foto recusada — toque para enviar de novo',ir:'fotos'});
+  if(bloqFotos(r)&&pendFoco(r,'fotos').length){ const bl=r.motorista.bloqueio, bq=bl.status==='bloqueado'; L.push({id:'bloqf',tit:(bq?'VEÍCULO BLOQUEADO':'BLOQUEIO PROGRAMADO')+' · FOTOS PENDENTES',sub:(bq?'Envie o painel e a etiqueta para liberar':'Envie o painel e a etiqueta até '+fmtD(bl.data))+' · toque para enviar',ir:'fotos',urg:bloqFotosUrg(r)}); }
+  else if(nRec) L.push({id:'fotos',tit:'REFAZER '+nRec+(nRec>1?' FOTOS':' FOTO'),sub:'Foto recusada — toque para enviar de novo',ir:'fotos'});
   else if(f.status==='pendente'||f.status==='atrasada') L.push({id:'fotos',tit:'FOTOS DO CHECKLIST PENDENTES',sub:f.status==='atrasada'?'Atrasadas desde segunda — toque para enviar':'Enviar até hoje 23:59 · toque para enviar',ir:'fotos'});
   const prox=(r.agendamentos||[]).filter(a=>a.status==='confirmado'&&a.dataConfirmada&&a.dataConfirmada>=hj).sort((x,y)=>(x.dataConfirmada+(x.horaConfirmada||'')).localeCompare(y.dataConfirmada+(y.horaConfirmada||'')))[0];
   if(prox){ const q=prox.dataConfirmada===hj?'HOJE':prox.dataConfirmada===somaDias(1)?'AMANHÃ':fmtD(prox.dataConfirmada); L.push({id:'manut',tit:'MANUTENÇÃO MARCADA · '+q+(prox.horaConfirmada?' '+prox.horaConfirmada:''),sub:'Toque para ver local e detalhes',ir:'manut'}); }
@@ -610,7 +615,7 @@ function irAv(d){ if(d==='manut'){ irPara('manut'); return; } if(d==='fotos'&&S.
 function faixaAmarela(r,aba){
   const L=avisosAmarelos(r); if(!L.length) return ''; const a=L[0]; const mais=L.length>1?' · +'+(L.length-1)+(L.length>2?' avisos':' aviso'):'';
   const aqui=(a.ir==='manut'&&aba==='manut')||(a.ir==='inicio'&&aba==='inicio'&&a.calma);
-  return `<${aqui?'div':`button onclick="irAv('${a.ir}')"`} class="faixa-av${aqui?' fixa':''}${a.calma?' conf':''}" id="faixa_amarela" data-av="${a.id}"><span style="font-size:20px">🟡</span><span>${a.tit}<small>${a.sub}${mais}</small></span></${aqui?'div':'button'}>`;
+  return `<${aqui?'div':`button onclick="irAv('${a.ir}')"`} class="faixa-av${aqui?' fixa':''}${a.calma?' conf':''}${a.urg?' urg':''}" id="faixa_amarela" data-av="${a.id}"><span style="font-size:20px">${a.urg?'🔴':'🟡'}</span><span>${a.tit}<small>${a.sub}${mais}</small></span></${aqui?'div':'button'}>`;
 }
 function promessaEmAberto(r){ const h=hojeStr(); return (r.promessas||[]).find(p=>(p.status==='pendente'||p.status==='aceita')&&(p.dataPrometida||'')>=h)||null; }
 // promessa de pagamento ACEITA adia o bloqueio programado: o alerta e os avisos de "bloqueio programado" somem do app
@@ -704,11 +709,11 @@ function telaInicio(r){
   if(!pagamentoOk(r)) urg+=quadroPagamento(r,true);
   urg+=alertaOleo(r);
   if(r.nao_lidas) urg+=`<button class="btn sec" style="margin-bottom:10px" onclick="irChat()">💬 ${r.nao_lidas} resposta${r.nao_lidas>1?'s':''} nova${r.nao_lidas>1?'s':''} da Carsz</button>`;
+  urg=bloqFotosCard(r)+urg;
   if(urg) h+=sec('Resolver agora',true)+urg;
   // 2) HOJE: verificações, fotos da semana, pedágio
   const ver=cartaoVerificacoes(r), ped=faixaPedagio(r);
   if(ver||ped) h+=sec('Hoje')+ver+ped;
-  h+=relatCard();
   // 3) PRÓXIMO COMPROMISSO: manutenção confirmada/agendada e aviso de revisão
   const confirmadas=(r.agendamentos||[]).filter(a=>a.status==='confirmado'&&a.dataConfirmada&&a.dataConfirmada>=hojeStr()).sort((x,y)=>(x.dataConfirmada+(x.horaConfirmada||'')).localeCompare(y.dataConfirmada+(y.horaConfirmada||'')));
   let man='';
@@ -731,7 +736,7 @@ function telaInicio(r){
   // 4) RESUMO: pagamento em uma linha + pontuação compacta
   let resumo=`<div class="card" id="resumo_pag"><div class="row"><span class="t3">💳 Pagamento</span><span class="sp"></span>${chipPagamento(r)}</div></div>`;
   resumo+=cartaoPontos(r);
-  if((S.relat||[]).length&&!(S.relat||[]).some(y=>!y.visto)) resumo+=`<button class="btn sec" id="relat_lista_btn" style="margin-top:8px;width:100%;text-align:left" onclick="relatLista()">📊 <b>Meus relatórios mensais</b><br><span class="muted sm">${esc((S.relat[0].titulo)||'')}</span></button>`;
+  h+=relatCard();
   h+=sec('Resumo')+resumo;
   // 5) AVISOS NOVOS
   const av=avisosInicio(r).slice(0,3);
@@ -810,27 +815,8 @@ function imgAbrir(id){ const s=imgCache[id]; if(!s) return; const d=document.cre
 // ---- relatórios mensais em PDF (um por veículo, publicados pela equipe) ----
 function relatCard(){
   const l=S.relat||[]; if(!l.length) return '';
-  const x=l[0], novos=l.filter(y=>!y.visto).length;
-  if(!novos) return '';
-  const st=relatStatsCache(x.id); if(!st) relatStatsCarregar(x);
-  const mes=(x.titulo||'').replace(/^Relat[óo]rio de /i,'').split('/')[0]||'do mês';
-  const kpi=st?`<div class="rel-kp"><div><small>Km rodados</small><b>${(+st.km).toLocaleString('pt-BR')} km</b></div><div><small>Ganho estimado</small><b>R$ ${(+st.ganho).toLocaleString('pt-BR')}</b></div></div>`+(st.d&&st.d.length?relatBarras(st.d):''):`<div class="rel-sub" style="margin-top:8px">Km rodados, ganho estimado por app e mapa do mês</div>`;
-  return `<div class="rel-hero" id="relat_card" role="button" tabindex="0" onclick="relatAbrir('${esc(x.id)}')"><div class="rel-t">📊 Seu mês de ${esc(mes.toLowerCase())}<span class="rel-new">${novos>1?novos+' novos':'Novo'}</span></div><div class="rel-sub">Relatório pronto com base no rastreador do seu carro</div>${kpi}<div class="rel-btn">Ver relatório completo</div></div>`;
-}
-function relatBarras(d){ const m=Math.max(1,...d); return `<div class="rel-bars" aria-hidden="true">${d.map(v=>`<i style="height:${Math.max(4,Math.round(100*v/m))}%"></i>`).join('')}</div>`; }
-function relatStatsCache(id){ try{ const c=localStorage.getItem('relst_'+id); return c?JSON.parse(c):null; }catch(e){ return null; } }
-const relatStatsPend={};
-async function relatStatsCarregar(x){
-  if(relatStatsPend[x.id]) return; relatStatsPend[x.id]=1;
-  try{
-    const d=await rpc('mot_relatorio_arq',{p_token:S.token,p_id:x.id,p_marcar:false});
-    if(!d||!d.arquivo) return;
-    const txt=atob(d.arquivo.split(',')[1]||''); const m=txt.match(/carsz;km=(\d+);ganho=(\d+)(?:;d=([\d,]+))?/);
-    if(!m) return;
-    const st={km:+m[1],ganho:+m[2],d:m[3]?m[3].split(',').map(Number):[]};
-    try{ localStorage.setItem('relst_'+x.id,JSON.stringify(st)); }catch(e){}
-    const el=document.getElementById('relat_card'); if(el){ const t=document.createElement('div'); t.innerHTML=relatCard(); if(t.firstElementChild) el.replaceWith(t.firstElementChild); }
-  }catch(e){}
+  const novos=l.filter(x=>!x.visto).length;
+  return `<button class="btn sec" id="relat_card" style="margin:6px 0 10px;width:100%;text-align:left" onclick="relatLista()">📄 <b>${novos?'Novo relatório: ':'Seus relatórios · '}${esc(l[0].titulo||'')}</b>${novos?` <span class="badge" style="position:static;display:inline-block">${novos}</span>`:''}<br><span class="muted sm">Km rodados, ganho estimado e dicas do mês</span></button>`;
 }
 function relatLista(){
   const l=S.relat||[];
@@ -1099,7 +1085,7 @@ if(S.token) atualizar(true);
 </script>
 <script>
 /* selo de versão (canto da tela) — serve só para conferir qual versão está no ar */
-(function(){ var v='App v18.20-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='App v18.21-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 </script>
