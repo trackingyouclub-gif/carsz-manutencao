@@ -76,6 +76,11 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--brand);border-co
 .chat{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 .msg{max-width:85%;padding:9px 12px;border-radius:16px;font-size:14px;white-space:pre-wrap;word-wrap:break-word}
 .msg .h{font-size:12px;opacity:.75;margin-top:3px}
+.msg-img{display:block;max-width:100%;max-height:260px;border-radius:10px;margin-top:6px;cursor:zoom-in;background:rgba(0,0,0,.12);min-height:56px;min-width:90px}
+.lightbox{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px}
+.lightbox img{max-width:100%;max-height:78vh;object-fit:contain;border-radius:8px}
+.lightbox .row2{display:flex;gap:10px}
+.lightbox .row2 a,.lightbox .row2 button{background:#fff;color:#111;border:0;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:700;text-decoration:none;min-height:46px}
 .msg.eu{align-self:flex-end;background:var(--mine);color:var(--mine-ink);border-bottom-right-radius:4px}
 .atd{border-radius:50%;vertical-align:middle;margin-right:5px;flex:none}
 .msg.eq{align-self:flex-start;background:var(--theirs);border-bottom-left-radius:4px}
@@ -203,7 +208,7 @@ let vistos = new Set(); try{ vistos = new Set(JSON.parse(LS.get('mot_avisos_vist
 
 // ---- chamadas ao banco ----
 async function rpc(fn, args){
-  if(S.mestre&&!['mot_resumo','mot_msgs','mot_placas_vagas'].includes(fn)){ toast('👁 Modo visualização do master: nada é enviado.'); throw new Error('sessao'); }
+  if(S.mestre&&!['mot_resumo','mot_msgs','mot_placas_vagas','mot_msg_img'].includes(fn)){ toast('👁 Modo visualização do master: nada é enviado.'); throw new Error('sessao'); }
   const { data, error } = await sb.rpc(fn, args);
   if(error){
     if(/sessao_invalida/.test(error.message||'')){ sair(true); throw new Error('sessao'); }
@@ -541,6 +546,7 @@ function render(rolarChat){
   restaurarCampos(keep);
   if(!S.mestre&&!S.treinoChecado&&r.motorista&&r.motorista.id){ S.treinoChecado=true; if(!treinoVisto()) treinoAbrir(true); }
   if(S.tab==='chat'&&(rolarChat||keep.novo)){ const c=document.getElementById('chat_fim'); if(c) c.scrollIntoView({block:'end'}); }
+  imgsHidratar().then(()=>{ if(S.tab==='chat'&&(rolarChat||keep.novo)){ const c=document.getElementById('chat_fim'); if(c) c.scrollIntoView({block:'end'}); } });
 }
 // mantém o que a pessoa está digitando quando a tela atualiza sozinha
 function guardarCampos(){ const k={vals:{},focus:null,novo:!document.getElementById('chat_fim')}; document.querySelectorAll('[data-keep]').forEach(e=>{ if(e.value!=='') k.vals[e.id]=e.value; }); const a=document.activeElement; if(a&&a.id) k.focus=a.id; return k; }
@@ -777,6 +783,20 @@ const SETORES={cobranca:'Cobrança',bloqueio:'Bloqueio',atendimento:'Atendimento
 function assuntoMsg(m){ const al=ASSUNTO_ALIAS[m.assunto]||m.assunto; if(al&&ASSUNTOS[al]) return al; if(m.tipo==='bloqueio') return 'bloqueio'; if(m.tipo==='promessa') return 'pagamento'; if(m.tipo==='agendamento') return 'manutencao'; const x=String(m.texto||''); if(x.startsWith('🧾')) return 'pagamento'; if(x.startsWith('🚗')) return 'reserva'; return ''; }
 function irChat(assunto){ S.chatFiltro=assunto||'todos'; S.chatAssunto=assunto||S.chatAssunto||''; irPara('chat'); }
 function chatFiltrar(f){ S.chatFiltro=f; if(f!=='todos') S.chatAssunto=f; render(true); }
+// ---- imagens que a equipe manda no chat (ex.: print do extrato de débitos) ----
+const imgCache={};
+function msgImgTag(m){
+  if(!m.imgId) return '';
+  if(m.imgExpirada) return '<div class="h">🖼 Imagem apagada (passou de 30 dias)</div>';
+  return `<img class="msg-img" data-img="${esc(m.imgId)}" alt="Imagem enviada pela Carsz" ${imgCache[m.imgId]?`src="${imgCache[m.imgId]}"`:''} onclick="imgAbrir('${esc(m.imgId)}')">`;
+}
+async function imgsHidratar(){
+  for(const el of [...document.querySelectorAll('img[data-img]:not([src])')]){ const id=el.dataset.img;
+    try{ if(!imgCache[id]){ const d=await rpc('mot_msg_img',{p_token:S.token,p_id:id}); if(d&&d.arquivo) imgCache[id]=d.arquivo; }
+      if(imgCache[id]) el.src=imgCache[id]; else el.outerHTML='<div class="h">🖼 Imagem indisponível</div>'; }catch(e){ /* tenta de novo na próxima atualização */ } }
+}
+function imgAbrir(id){ const s=imgCache[id]; if(!s) return; const d=document.createElement('div'); d.className='lightbox'; d.id='lightbox'; d.onclick=ev=>{ if(ev.target===d) d.remove(); };
+  d.innerHTML=`<img src="${s}" alt=""><div class="row2"><a download="imagem-carsz.jpg" href="${s}">⬇ Salvar</a><button type="button" onclick="document.getElementById('lightbox').remove()">Fechar</button></div>`; document.body.appendChild(d); }
 function telaChat(r){
   const ms=S.msgs; const fl=S.chatFiltro||'todos';
   let h=`<div class="t1" style="margin:4px 2px 8px">Chat com a Carsz</div>`;
@@ -786,7 +806,7 @@ function telaChat(r){
   h+=`<div class="chips">${['todos'].concat(ASSUNTOS_ESC).map(k=>`<button type="button" class="chip ${fl===k?'on':''}" onclick="chatFiltrar('${k}')">${k==='todos'?'Todos':ASSUNTOS[k][0]}</button>`).join('')}</div>`;
   let ult=''; const bol=m=>{ const a=assuntoMsg(m); const d=(m.em||'').slice(0,10); const sep=d&&d!==ult?`<div class="muted sm" style="text-align:center;margin:6px 0">— ${fmtD(d)} —</div>`:''; ult=d||ult;
     if(m.de!=='motorista'&&/^cobranca_(checklist|fotos)$/.test(m.tipo||'')) return sep+`<div class="msg eq auto-card ${(+m.nivel||1)>=2?'r':'y'}"><b class="sm">${atdImg(20)}Equipe Carsz · mensagem automática</b><br>${esc(m.texto)}${pendFoco(r,m.tipo==='cobranca_fotos'?'fotos':'check').length?`<button class="car-btn" onclick="abrirResolver('${m.tipo==='cobranca_fotos'?'fotos':'check'}')">Resolver agora ›</button>`:'<div class="h">✅ Já resolvido</div>'}<div class="h">${esc(fmtHora(m.em))}</div></div>`;
-    return sep+`<div class="msg ${m.de==='motorista'?'eu':'eq'}">${m.de!=='motorista'?`<b class="sm">${atdImg(20)}${esc(m.setor?(m.autor||'Carsz'):'Carsz')}</b>${m.setor&&SETORES[SETOR_ALIAS[m.setor]||m.setor]?` <span class="atag" data-setor="${SETOR_ALIAS[m.setor]||m.setor}">${SETORES[SETOR_ALIAS[m.setor]||m.setor]}</span>`:''}<br>`:''}${a?`<span class="atag" data-assunto="${a}">${esc(ASSUNTOS[a][0])}</span>`:''}${esc(m.texto)}<div class="h">${esc(fmtHora(m.em))}</div></div>`; };
+    return sep+`<div class="msg ${m.de==='motorista'?'eu':'eq'}">${m.de!=='motorista'?`<b class="sm">${atdImg(20)}${esc(m.setor?(m.autor||'Carsz'):'Carsz')}</b>${m.setor&&SETORES[SETOR_ALIAS[m.setor]||m.setor]?` <span class="atag" data-setor="${SETOR_ALIAS[m.setor]||m.setor}">${SETORES[SETOR_ALIAS[m.setor]||m.setor]}</span>`:''}<br>`:''}${a?`<span class="atag" data-assunto="${a}">${esc(ASSUNTOS[a][0])}</span>`:''}${m.imgId&&m.texto==='📷 Imagem'?'':esc(m.texto)}${msgImgTag(m)}<div class="h">${esc(fmtHora(m.em))}</div></div>`; };
   const padrao=S.chatAssunto&&ASSUNTOS_ESC.includes(S.chatAssunto)?S.chatAssunto:(fl!=='todos'&&ASSUNTOS_ESC.includes(fl)?fl:(()=>{ for(let i=ms.length-1;i>=0;i--){ const a=assuntoMsg(ms[i]); if(a&&a!=='reserva') return a; } return 'atendimento'; })());
   if(padrao==='bloqueio') h+=formBloqueioChat(r);
   h+=`<div class="chat">${vis.length?vis.map(bol).join(''):`<div class="empty">${ms.length?'Nenhuma mensagem neste assunto.':'Nenhuma mensagem ainda. Escolha o assunto e escreva abaixo.'}</div>`}<div id="chat_fim"></div></div>
@@ -1029,7 +1049,7 @@ if(S.token) atualizar(true);
 </script>
 <script>
 /* selo de versão (canto da tela) — serve só para conferir qual versão está no ar */
-(function(){ var v='App v18.12-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='App v18.18-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 </script>

@@ -3918,10 +3918,10 @@ function motDetalhe(m){
     ${tabsNav}<div class="mtab${tb==='pend'?' on':''}" data-t="pend">${precisa}</div><div class="mtab${tb==='conv'?' on':''}" data-t="conv">
     <div class="step${pend.msg?' hot':''}" id="sec_chat"><h3>💬 Conversa${pend.msg?` <span class="tag warn">${pend.msg} sem resposta</span>`:''}</h3>
       ${msgs.length?`<div id="mot_chat_filtro" style="margin:2px 0 4px">${[['todos','Todos',msgs.length]].concat(Object.keys(MOT_ASSUNTOS).filter(k=>k!=='reserva').map(k=>[k,MOT_ASSUNTOS[k][0],msgs.filter(t=>{const a=motAssuntoMsg(t);return a===k||(k==='atendimento'&&(!a||a==='reserva'));}).length])).filter(([k,l,n])=>k==='todos'||n>0||S.motChatFiltro===k).map(([k,l,n])=>`<button type="button" class="${(S.motChatFiltro||'todos')===k?'pri':'sec'}" style="padding:2px 10px;font-size:12px;margin:0 4px 4px 0" onclick="motChatFiltrar('${k}')">${l} (${n})</button>`).join('')}</div>`:''}
-      <div id="mot_chat" style="max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px 0">${msgsVis.length?msgsVis.map(t=>{ const as=motAssuntoMsg(t); return `<div style="align-self:${t.de==='equipe'?'flex-end':'flex-start'};max-width:85%;padding:7px 11px;border-radius:12px;background:${t.de==='equipe'?'var(--brand)':'var(--soft)'};color:${t.de==='equipe'?'#fff':'var(--ink)'};white-space:pre-wrap;word-wrap:break-word"><div style="font-size:11px;opacity:.85">${as?`<b data-assunto="${as}" style="background:rgba(0,0,0,.18);border-radius:5px;padding:0 5px;margin-right:4px">${esc(MOT_ASSUNTOS[as][0])}</b>`:''}${t.de==='equipe'?atdImg(16):''}${esc(t.autor||'')}${t.de==='equipe'&&t.setor?' <span style="opacity:.8">('+esc(MOT_SETORES[t.setor]||t.setor)+')</span>':''} · ${esc(motHora(t.em))}${t.de==='equipe'&&t.lidaMotorista?' · ✓ lida':''}</div>${esc(t.texto)}</div>`; }).join(''):'<div class="muted">Nenhuma mensagem'+(msgs.length?' neste assunto':' ainda')+'.</div>'}</div>
+      <div id="mot_chat" style="max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px 0">${msgsVis.length?msgsVis.map(t=>{ const as=motAssuntoMsg(t); return `<div style="align-self:${t.de==='equipe'?'flex-end':'flex-start'};max-width:85%;padding:7px 11px;border-radius:12px;background:${t.de==='equipe'?'var(--brand)':'var(--soft)'};color:${t.de==='equipe'?'#fff':'var(--ink)'};white-space:pre-wrap;word-wrap:break-word"><div style="font-size:11px;opacity:.85">${as?`<b data-assunto="${as}" style="background:rgba(0,0,0,.18);border-radius:5px;padding:0 5px;margin-right:4px">${esc(MOT_ASSUNTOS[as][0])}</b>`:''}${t.de==='equipe'?atdImg(16):''}${esc(t.autor||'')}${t.de==='equipe'&&t.setor?' <span style="opacity:.8">('+esc(MOT_SETORES[t.setor]||t.setor)+')</span>':''} · ${esc(motHora(t.em))}${t.de==='equipe'&&t.lidaMotorista?' · ✓ lida':''}</div>${t.imgId&&t.texto==='📷 Imagem'?'':esc(t.texto)}${motImgTag(t)}</div>`; }).join(''):'<div class="muted">Nenhuma mensagem'+(msgs.length?' neste assunto':' ainda')+'.</div>'}</div>
       <div style="margin-top:6px"><button class="sec" style="padding:2px 10px;font-size:12px" onclick="motRespostaRapida('${x.id}')">✔ Recebido, já estamos analisando</button></div>
-      <div class="row" style="margin-top:8px;align-items:center"><span class="muted">Assunto</span><select id="mot_ass" style="width:auto" onchange="motAliasPrev('${x.id}')">${Object.keys(MOT_ASSUNTOS).filter(k=>k!=='reserva').map(k=>`<option value="${k}"${k===motAssuntoPadrao(x.id)?' selected':''}>${MOT_ASSUNTOS[k][0]}</option>`).join('')}</select><span class="muted" id="mot_alias_prev" style="font-size:13px">Será enviado como: <b>${esc(motAlias(x.id,motAssuntoPadrao(x.id)))}</b> · ${esc(MOT_SETORES[MOT_SETOR_DE[motAssuntoPadrao(x.id)]||'operacoes'])}</span></div>
-      <div class="row mx-chat-comp" style="margin-top:6px;align-items:flex-end"><textarea id="mot_txt" placeholder="Escreva para o motorista…" style="flex:1;min-height:46px" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();motEnviarMsg('${x.id}')}"></textarea><button class="pri" onclick="motEnviarMsg('${x.id}')">Enviar</button></div></div>
+      <div class="row" style="margin-top:8px;align-items:center"><span class="muted">Assunto</span><select id="mot_ass" style="width:auto" onchange="S.motAssSel=S.motAssSel||{};S.motAssSel['${x.id}']=this.value;motAliasPrev('${x.id}')">${Object.keys(MOT_ASSUNTOS).filter(k=>k!=='reserva').map(k=>`<option value="${k}"${k===motAssuntoEscolhido(x.id)?' selected':''}>${MOT_ASSUNTOS[k][0]}</option>`).join('')}</select><span class="muted" id="mot_alias_prev" style="font-size:13px">Será enviado como: <b>${esc(motAlias(x.id,motAssuntoEscolhido(x.id)))}</b> · ${esc(MOT_SETORES[MOT_SETOR_DE[motAssuntoEscolhido(x.id)]||'operacoes'])}</span></div>
+      ${motImgPrevHtml(x.id)}<div class="row mx-chat-comp" style="margin-top:6px;align-items:flex-end"><label class="sec" id="mot_img_btn" title="Enviar imagem (print, extrato…)" style="cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:46px;min-height:46px;border-radius:10px;font-size:20px;margin:0">📎<input type="file" accept="image/*" id="mot_img_in" style="display:none" onchange="motImgEscolhida('${x.id}',this)"></label><textarea id="mot_txt" placeholder="Escreva para o motorista… (ou cole um print)" style="flex:1;min-height:46px" onpaste="motImgColar(event,'${x.id}')" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();motEnviarMsg('${x.id}')}"></textarea><button class="pri" onclick="motEnviarMsg('${x.id}')">Enviar</button></div></div>
     </div><div class="mtab${tb==='pag'?' on':''}" data-t="pag">
     <div class="step${motPromPend(x.id)?' hot':''}" id="sec_prom"${proms.length?'':' style="padding:10px 16px"'}><h3${proms.length?'':' style="margin:0;font-size:15px"'}>🤝 Promessas de pagamento${proms.length?'':' <span class="muted" style="font-weight:400">· nenhuma</span>'}</h3>${proms.length?proms.map(p=>{ const s=MOT_PROM[p.status]||['—','neu']; return `<div class="osrow" style="cursor:default;flex-wrap:wrap"><div><b>Até ${fmtD(p.dataPrometida)}</b>${p.valor?' · '+fmtBRL(p.valor):''} <span class="tag ${s[1]}">${s[0]}</span><div class="muted">${esc(p.obs||'')}${p.resposta?' · Resposta: '+esc(p.resposta):''}</div></div><span class="sp"></span><div class="row">${p.status==='pendente'?`<button class="pri" onclick="motRespPromessa('${p.id}','aceita')">Aceitar</button><button class="ghost danger" onclick="motRespPromessa('${p.id}','recusada')">Recusar</button>`:''}${p.status==='aceita'?`<button class="pri" onclick="motRespPromessa('${p.id}','cumprida')">Pagou</button><button class="ghost danger" onclick="motRespPromessa('${p.id}','quebrada')">Não pagou</button>`:''}</div></div>`; }).join(''):''}</div>
     ${motCompHtml(x)}
@@ -3947,11 +3947,50 @@ function motDetalhe(m){
       <div class="row" style="margin:8px 0"><span class="sp"></span><button class="sec" onclick="motAvisoForm('${x.id}')">+ Aviso para ${esc((x.nome||'').split(' ')[0])}</button></div>
       ${avs.length?avs.map(a=>`<div class="osrow" style="cursor:default"><div><b>${esc(a.titulo||'')}</b> <span class="tag neu">${a.motoristaId?'só dele':'geral'}</span>${a.waPendente?' <span class="tag warn">💬 WhatsApp a enviar</span>':''}${a.ate?` <span class="muted">até ${fmtD(a.ate)}</span>`:''}<div class="muted">${esc(a.texto||'')}</div></div><span class="sp"></span>${a.waPendente?`<button class="sec" onclick="motWaDoAviso('${a.id}')">💬 Enviar</button>`:''}<button class="ghost danger" onclick="motApagarAviso('${a.id}')">Apagar</button></div>`).join(''):'<div class="muted" style="margin-top:6px">Nenhum aviso.</div>'}</div></div>${barraAcoes}`;
   const c=document.getElementById('mot_chat'); if(c) c.scrollTop=c.scrollHeight;
+  motImgHidratar();
 }
 
+// ---- imagens no chat (ex.: print do extrato de débitos pendentes) ----
+// a equipe escolhe uma imagem (ou cola um print), ela é reduzida no aparelho e vai junto com a mensagem; o motorista vê no app.
+S.motImgPend=S.motImgPend||{}; S.motImgCache=S.motImgCache||{};
+function motImgLer(file){
+  return new Promise((ok,erro)=>{
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=()=>{ const max=1600; let w=img.naturalWidth, h=img.naturalHeight; const k=Math.min(1,max/Math.max(w,h)); w=Math.round(w*k); h=Math.round(h*k);
+      const c=document.createElement('canvas'); c.width=w; c.height=h; const cx=c.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,w,h); cx.drawImage(img,0,0,w,h); URL.revokeObjectURL(url);
+      let q=.85, out=c.toDataURL('image/jpeg',q); while(out.length>900000&&q>.4){ q-=.1; out=c.toDataURL('image/jpeg',q); } ok(out); };
+    img.onerror=()=>{ URL.revokeObjectURL(url); erro(new Error('imagem')); };
+    img.src=url;
+  });
+}
+function motImgPrevHtml(id){ const d=S.motImgPend[id]; return d?`<div class="row" style="align-items:center;gap:8px;margin-top:6px" id="mot_img_prev"><img src="${d}" alt="" style="max-height:72px;max-width:120px;border-radius:8px;border:1px solid var(--line)"><span class="muted" style="flex:1">Imagem pronta para enviar</span><button type="button" class="ghost danger" onclick="motImgTirar('${id}')">✕ Tirar</button></div>`:'<div id="mot_img_prev"></div>'; }
+async function motImgEscolhida(id,inp){
+  const f=inp&&inp.files&&inp.files[0]; if(inp) inp.value=''; if(!f) return;
+  if(!/^image\//.test(f.type||'')){ toast('Escolha uma imagem (print ou foto).'); return; }
+  try{ S.motImgPend[id]=await motImgLer(f); const el=document.getElementById('mot_img_prev'); if(el) el.outerHTML=motImgPrevHtml(id); }catch(e){ toast('Não consegui ler essa imagem.'); }
+}
+function motImgTirar(id){ delete S.motImgPend[id]; const el=document.getElementById('mot_img_prev'); if(el) el.outerHTML=motImgPrevHtml(id); }
+function motImgColar(ev,id){ const it=[...((ev.clipboardData||{}).items||[])].find(x=>/^image\//.test(x.type||'')); if(!it) return; ev.preventDefault(); const f=it.getAsFile(); if(f) motImgEscolhida(id,{files:[f]}); }
+function motImgTag(t){
+  if(!t.imgId) return '';
+  if(t.imgExpirada) return '<div class="muted" style="margin-top:4px">🖼 Imagem apagada (passou de 30 dias)</div>';
+  const c=S.motImgCache[t.imgId]; return `<img data-mimg="${esc(t.imgId)}" alt="Imagem enviada" ${c?`src="${c}"`:''} onclick="motImgAbrir('${esc(t.imgId)}')" style="display:block;margin-top:5px;max-width:100%;max-height:220px;border-radius:8px;cursor:zoom-in;background:rgba(0,0,0,.15);min-height:48px;min-width:80px">`;
+}
+async function motImgBuscar(id){
+  if(S.motImgCache[id]) return S.motImgCache[id];
+  const {data,error}=await sb.from('mot_msg_img').select('data').eq('id',id).maybeSingle(); if(error) throw error;
+  const src=data&&((data.data&&data.data.arquivo)||data.arquivo); if(src) S.motImgCache[id]=src; return src||'';
+}
+async function motImgHidratar(){
+  for(const el of [...document.querySelectorAll('img[data-mimg]:not([src])')]){ const id=el.dataset.mimg;
+    try{ const s=await motImgBuscar(id); if(s) el.src=s; else el.outerHTML='<div class="muted" style="margin-top:4px">🖼 Imagem indisponível</div>'; }catch(e){ console.warn('imagem do chat',e); } }
+}
+async function motImgAbrir(id){ const s=await motImgBuscar(id).catch(()=>''); if(!s) return; abrir(`<img src="${s}" alt="" style="width:100%;max-height:70vh;object-fit:contain;border-radius:8px;background:#000"><div class="act"><a class="sec" download="imagem-carsz.jpg" href="${s}" style="padding:9px 14px;border-radius:8px;text-decoration:none">⬇ Baixar</a><button class="pri" onclick="fechar()">Fechar</button></div>`); }
 async function motEnviarMsg(id){
-  const t=document.getElementById('mot_txt'); const txt=(t&&t.value||'').trim(); if(!txt) return;
-  try{ const sel=document.getElementById('mot_ass'); await motMsgEquipe(id,txt,sel&&sel.value); t.value=''; motRecarregar(); }
+  const t=document.getElementById('mot_txt'); const txt=(t&&t.value||'').trim(); const img=S.motImgPend[id]; if(!txt&&!img) return;
+  try{ const sel=document.getElementById('mot_ass'); let extra=null;
+    if(img){ const iid='mi_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); await S.db.doc('mot_msg_img/'+iid).set({arquivo:img,em:agoraIso()}); extra={imgId:iid}; S.motImgCache[iid]=img; }
+    await motMsgEquipe(id,txt||'📷 Imagem',sel&&sel.value,extra); t.value=''; if(S.motAssSel) delete S.motAssSel[id]; delete S.motImgPend[id]; motRecarregar(); }
   catch(e){ erroSalvar('enviar a mensagem',e); }
 }
 // assuntos do chat do motorista (cada mensagem leva uma etiqueta; mensagens antigas sem etiqueta são deduzidas)
@@ -3967,10 +4006,12 @@ const MOT_ATEND_PADRAO={cobranca:['Rafaela'],bloqueio:['Jeferson','Camilo'],aten
 function motAtendentes(){ const c=S.motAtendCfg||{}; const o={}; for(const k of Object.keys(MOT_ATEND_PADRAO)){ const l=Array.isArray(c[k])?c[k].map(v=>String(v).trim()).filter(v=>v&&!(k==='cobranca'&&/^deivid$/i.test(v))):[]; o[k]=l.length?l:MOT_ATEND_PADRAO[k]; } return o; }
 function motHash(str){ let h=0; for(let i=0;i<str.length;i++){ h=(h*31+str.charCodeAt(i))>>>0; } return h; }
 function motAlias(id,assunto){ const setor=MOT_SETOR_DE[assunto]||'operacoes'; const l=motAtendentes()[setor]; return l[motHash(id+'|'+motDiaSP(agoraIso())+'|'+setor)%l.length]; }
+// o assunto que a equipe escolheu no campo de resposta fica guardado até enviar (antes voltava sozinho para o assunto da última mensagem do motorista a cada atualização da tela)
+function motAssuntoEscolhido(id){ const s=(S.motAssSel||{})[id]; return s&&MOT_ASSUNTOS[s]&&s!=='reserva'?s:motAssuntoPadrao(id); }
 function motAliasPrev(id){ const sel=document.getElementById('mot_ass'), el=document.getElementById('mot_alias_prev'); if(!sel||!el) return; el.innerHTML='Será enviado como: <b>'+esc(motAlias(id,sel.value))+'</b> · '+esc(MOT_SETORES[MOT_SETOR_DE[sel.value]||'operacoes']); }
-async function motMsgEquipe(id,texto,assunto){
+async function motMsgEquipe(id,texto,assunto,extra){
   const ass=assunto||motAssuntoPadrao(id); const setor=MOT_SETOR_DE[ass]||'operacoes';
-  await S.db.collection('mot_mensagens').add({motoristaId:id,de:'equipe',autor:motAlias(id,ass),setor,enviadoPor:(S.perfil&&S.perfil.nome)||'',texto,assunto:ass,em:agoraIso(),lidaMotorista:false});
+  await S.db.collection('mot_mensagens').add({motoristaId:id,de:'equipe',autor:motAlias(id,ass),setor,enviadoPor:(S.perfil&&S.perfil.nome)||'',texto,assunto:ass,em:agoraIso(),lidaMotorista:false,...(extra||{})});
 }
 function motAtendModal(){
   if(!ehSuperadmin()) return; const a=motAtendentes();
@@ -4668,7 +4709,7 @@ if('serviceWorker' in navigator){
 </script>
 <script>
 /* selo de versão (canto da tela) — serve só para conferir qual versão está no ar */
-(function(){ var v='Painel v18.17-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='Painel v18.18-B'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 </script>
