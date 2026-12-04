@@ -99,6 +99,13 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--brand);border-co
 .sec-t{font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin:18px 2px 8px}
 .sec-t.red{color:#ff7b7b}
 .hero{border-radius:14px;padding:13px;margin-bottom:10px;border:1.5px solid}
+.rel-hero{background:#ffb800;color:#2a1d00;border-radius:14px;padding:13px;margin:4px 0 10px;cursor:pointer}
+.rel-t{font-size:16px;font-weight:800;display:flex;align-items:center;gap:6px}.rel-new{margin-left:auto;background:#2a1d00;color:#ffb800;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px}
+.rel-sub{font-size:12px;color:#5a4100;margin-top:2px}.rel-kp{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.rel-kp div{background:#ffd45c;border-radius:9px;padding:7px 9px}.rel-kp small{display:block;font-size:11px;color:#5a4100}.rel-kp b{font-size:17px;color:#2a1d00}
+.rel-bars{display:flex;align-items:flex-end;gap:2px;height:30px;margin-top:9px}.rel-bars i{flex:1;background:#7a5600;border-radius:1px}
+.rel-btn{margin-top:10px;background:#2a1d00;color:#ffb800;border-radius:10px;text-align:center;font-size:14px;font-weight:800;padding:10px}
+
 .hero.g{background:var(--ok-bg);border-color:var(--ok)}.hero.y{background:var(--warn-bg);border-color:var(--warn)}
 .c-ok{color:var(--ok)}.c-warn{color:var(--warn)}
 .bar{height:6px;background:var(--line);border-radius:9px;margin-top:9px}.bar i{display:block;height:6px;border-radius:9px;background:var(--ok)}.bar i.y{background:var(--warn)}
@@ -701,6 +708,7 @@ function telaInicio(r){
   // 2) HOJE: verificações, fotos da semana, pedágio
   const ver=cartaoVerificacoes(r), ped=faixaPedagio(r);
   if(ver||ped) h+=sec('Hoje')+ver+ped;
+  h+=relatCard();
   // 3) PRÓXIMO COMPROMISSO: manutenção confirmada/agendada e aviso de revisão
   const confirmadas=(r.agendamentos||[]).filter(a=>a.status==='confirmado'&&a.dataConfirmada&&a.dataConfirmada>=hojeStr()).sort((x,y)=>(x.dataConfirmada+(x.horaConfirmada||'')).localeCompare(y.dataConfirmada+(y.horaConfirmada||'')));
   let man='';
@@ -723,7 +731,7 @@ function telaInicio(r){
   // 4) RESUMO: pagamento em uma linha + pontuação compacta
   let resumo=`<div class="card" id="resumo_pag"><div class="row"><span class="t3">💳 Pagamento</span><span class="sp"></span>${chipPagamento(r)}</div></div>`;
   resumo+=cartaoPontos(r);
-  h+=relatCard();
+  if((S.relat||[]).length&&!(S.relat||[]).some(y=>!y.visto)) resumo+=`<button class="btn sec" id="relat_lista_btn" style="margin-top:8px;width:100%;text-align:left" onclick="relatLista()">📊 <b>Meus relatórios mensais</b><br><span class="muted sm">${esc((S.relat[0].titulo)||'')}</span></button>`;
   h+=sec('Resumo')+resumo;
   // 5) AVISOS NOVOS
   const av=avisosInicio(r).slice(0,3);
@@ -802,8 +810,27 @@ function imgAbrir(id){ const s=imgCache[id]; if(!s) return; const d=document.cre
 // ---- relatórios mensais em PDF (um por veículo, publicados pela equipe) ----
 function relatCard(){
   const l=S.relat||[]; if(!l.length) return '';
-  const novos=l.filter(x=>!x.visto).length;
-  return `<button class="btn sec" id="relat_card" style="margin:6px 0 10px;width:100%;text-align:left" onclick="relatLista()">📄 <b>${novos?'Novo relatório: ':'Seus relatórios · '}${esc(l[0].titulo||'')}</b>${novos?` <span class="badge" style="position:static;display:inline-block">${novos}</span>`:''}<br><span class="muted sm">Km rodados, ganho estimado e dicas do mês</span></button>`;
+  const x=l[0], novos=l.filter(y=>!y.visto).length;
+  if(!novos) return '';
+  const st=relatStatsCache(x.id); if(!st) relatStatsCarregar(x);
+  const mes=(x.titulo||'').replace(/^Relat[óo]rio de /i,'').split('/')[0]||'do mês';
+  const kpi=st?`<div class="rel-kp"><div><small>Km rodados</small><b>${(+st.km).toLocaleString('pt-BR')} km</b></div><div><small>Ganho estimado</small><b>R$ ${(+st.ganho).toLocaleString('pt-BR')}</b></div></div>`+(st.d&&st.d.length?relatBarras(st.d):''):`<div class="rel-sub" style="margin-top:8px">Km rodados, ganho estimado por app e mapa do mês</div>`;
+  return `<div class="rel-hero" id="relat_card" role="button" tabindex="0" onclick="relatAbrir('${esc(x.id)}')"><div class="rel-t">📊 Seu mês de ${esc(mes.toLowerCase())}<span class="rel-new">${novos>1?novos+' novos':'Novo'}</span></div><div class="rel-sub">Relatório pronto com base no rastreador do seu carro</div>${kpi}<div class="rel-btn">Ver relatório completo</div></div>`;
+}
+function relatBarras(d){ const m=Math.max(1,...d); return `<div class="rel-bars" aria-hidden="true">${d.map(v=>`<i style="height:${Math.max(4,Math.round(100*v/m))}%"></i>`).join('')}</div>`; }
+function relatStatsCache(id){ try{ const c=localStorage.getItem('relst_'+id); return c?JSON.parse(c):null; }catch(e){ return null; } }
+const relatStatsPend={};
+async function relatStatsCarregar(x){
+  if(relatStatsPend[x.id]) return; relatStatsPend[x.id]=1;
+  try{
+    const d=await rpc('mot_relatorio_arq',{p_token:S.token,p_id:x.id,p_marcar:false});
+    if(!d||!d.arquivo) return;
+    const txt=atob(d.arquivo.split(',')[1]||''); const m=txt.match(/carsz;km=(\d+);ganho=(\d+)(?:;d=([\d,]+))?/);
+    if(!m) return;
+    const st={km:+m[1],ganho:+m[2],d:m[3]?m[3].split(',').map(Number):[]};
+    try{ localStorage.setItem('relst_'+x.id,JSON.stringify(st)); }catch(e){}
+    const el=document.getElementById('relat_card'); if(el){ const t=document.createElement('div'); t.innerHTML=relatCard(); if(t.firstElementChild) el.replaceWith(t.firstElementChild); }
+  }catch(e){}
 }
 function relatLista(){
   const l=S.relat||[];
