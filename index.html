@@ -757,7 +757,32 @@ function checarAvisosAgendamento(){
     }).join('')}
     <div class="act"><button class="sec" onclick="fechar();S.view='magenda';render()">Ver Agendamentos</button><button class="pri" onclick="fechar()">Entendi</button></div>`);
 }
+// ---- lembra onde a pessoa estava (aba, candidato/motorista aberto e filtros) ----
+// Ao abrir um PDF/arquivo em outra aba, ao baixar, ou se o celular descarta o app em segundo plano, a página
+// recarrega do zero. Guardamos a posição e voltamos exatamente nela (vale por 12 h, só para a mesma pessoa).
+const NAV_KEY='carszNav1';
+function navSalvar(){ try{
+  if(!S.user) return;
+  localStorage.setItem(NAV_KEY,JSON.stringify({uid:S.user.id,ts:Date.now(),view:S.view,motAba:S.motAba||'',candAtual:S.candAtual||'',motAtual:S.motAtual||'',candFiltro:S.candFiltro||'',candFlt:S.candFlt||[],motFiltro:S.motFiltro||'',motBusca:S.motBusca||''}));
+}catch(e){} }
+function navLer(){ try{ const o=JSON.parse(localStorage.getItem(NAV_KEY)||'null'); if(o&&S.user&&o.uid===S.user.id&&Date.now()-o.ts<12*3600*1000) return o; }catch(e){} return null; }
+function navRestaurarView(){ // 1ª vez depois do login: volta para a aba onde estava
+  if(S._navFeito) return; S._navFeito=true; const o=navLer(); if(!o) return;
+  S._navRest=o; S._navRestTs=Date.now();
+  const ks=(S.mec?navMec():navAdm()).map(x=>x[0]); if(o.view&&ks.includes(o.view)) S.view=o.view;
+  if(o.candFiltro) S.candFiltro=o.candFiltro; if(Array.isArray(o.candFlt)) S.candFlt=o.candFlt; if(o.motFiltro) S.motFiltro=o.motFiltro; if(o.motBusca) S.motBusca=o.motBusca; if(o.motAba) S.motAba=o.motAba;
+}
+function navRestaurarFicha(){ // espera os dados carregarem e reabre a ficha que estava aberta
+  const o=S._navRest; if(!o) return;
+  if(Date.now()-S._navRestTs>20000){ S._navRest=null; return; }
+  if(o.candAtual&&(S.cands||[]).find(c=>c.id===o.candAtual)){ S.motAba='cand'; S.candAtual=o.candAtual; S._navRest=null; }
+  else if(!o.candAtual&&o.motAtual&&(S.mots||[]).find(x=>x.id===o.motAtual)){ S.motAtual=o.motAtual; S._navRest=null; }
+  else if(!o.candAtual&&!o.motAtual) S._navRest=null;
+}
+window.addEventListener('pagehide',navSalvar); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') navSalvar(); });
 function render(){
+  if(S._navRest&&Date.now()-S._navRestTs>20000) S._navRest=null;
+  if(S.user&&S._navFeito&&!S._navRest) navSalvar();
   document.body.classList.toggle('mec',S.mec);
   document.body.classList.toggle('ofgestao',!!(S.mec&&podeAlternarGestaoOficina()&&S.oficMgestao));
   document.getElementById('ttl').textContent=S.mec?'CARSZ · Oficina':'CARSZ · Manutenção da frota';
@@ -795,6 +820,7 @@ function render(){
   document.getElementById('ttl').textContent=S.mec?(marca+' · Oficina'):(marca+' · Manutenção da frota');
   const hdrLogo=document.getElementById('hdrLogo');
   if(S.oficina&&S.oficina.logo&&S.oficina.logo.url){ hdrLogo.src=S.oficina.logo.url; hdrLogo.style.display='inline-block'; } else hdrLogo.style.display='none';
+  navRestaurarView();
   const nav=(S.mec?navMec():navAdm());
   let ultG=''; document.getElementById('nav').innerHTML=nav.map(([k,l])=>{ const g=S.mec?'':(NAV_GRP[k]||''); const sep=(g&&g!==ultG)?((ultG?'<span class="sep"></span>':'')+`<span class="gl">${g}</span>`):''; if(g) ultG=g; return sep+`<button data-v="${k}" class="${k===S.view?'on':''}">${nl(k,l)}</button>`; }).join('');
   // clicar em "Nova OS" no menu sempre começa uma OS do zero — antes, se já tivesse uma OS aberta
@@ -3695,12 +3721,20 @@ function motTarefas(id){
   }
   if(!id) for(const c of (S.cands||[])) if(candPend(c)) T.push({k:'cand',pr:8,x:{id:'',nome:c.nome},em:c.ultMsgCand||c.criadoEm,c});
   for(const t of T){ const m=motMinutos(t.em); if(t.k==='msg'&&t.sens&&m>15) t.pr=0.9; else if(m>60&&t.pr>=3&&t.k!=='check'&&t.k!=='cand') t.pr=Math.max(1.5,t.pr-1); }
-  S.filaSkip=S.filaSkip||{};
-  return T.sort((a,b)=>a.pr-b.pr||(S.filaSkip[motTarefaKey(a)]||0)-(S.filaSkip[motTarefaKey(b)]||0)||String(a.em||'￿').localeCompare(String(b.em||'￿')));
+  return T.sort((a,b)=>(motPuladaTs(a)?1:0)-(motPuladaTs(b)?1:0)||(motPuladaTs(a)&&motPuladaTs(b)?motPuladaTs(a)-motPuladaTs(b):0)||a.pr-b.pr||String(a.em||'￿').localeCompare(String(b.em||'￿')));
 }
+// ---- pular tarefa: qualquer tarefa (auxiliar e acesso geral) pode ser "pulada" antes de resolver ----
+// A tarefa continua pendente, só vai para o fim da fila e a próxima sobe. Volta ao topo quando as outras
+// forem puladas/resolvidas, quando chegar novidade nela (ex.: nova mensagem do motorista) ou depois de 12 h.
+const PULO_KEY='carszPulos1';
+function motPulosCarregar(){ if(S.filaSkip) return S.filaSkip; S.filaSkip={}; try{ const o=JSON.parse(localStorage.getItem(PULO_KEY)||'{}'); const lim=Date.now()-12*3600*1000; for(const k in o) if(o[k]&&o[k].ts>lim) S.filaSkip[k]=o[k]; }catch(e){} return S.filaSkip; }
+function motPulosSalvar(){ try{ localStorage.setItem(PULO_KEY,JSON.stringify(S.filaSkip||{})); }catch(e){} }
+function motPuladaTs(t){ const s=motPulosCarregar()[motTarefaKey(t)]; if(!s) return 0; if(s.em!==String(t.em||'')||Date.now()-s.ts>12*3600*1000) return 0; return s.ts; }
+function motTarefaPular(key){ const t=motTarefas().find(x=>motTarefaKey(x)===key); if(!t) return; motPulosCarregar()[key]={ts:Date.now(),em:String(t.em||'')}; motPulosSalvar(); toast('⏭ Pulada: continua pendente, foi para o fim da fila'); render(); }
+function motPularBtn2(t){ if(!S.filaLista) return ''; const k=motTarefaKey(t); return (motPuladaTs(t)?`<span class="tag neu" data-pulada="${esc(k)}">⏭ pulada</span>`:'')+`<button type="button" class="sec" data-pular="${esc(k)}" onclick="motTarefaPular(this.dataset.pular)">⏭ Pular</button>`; }
 const motTarefaCor = t => t.pr<=2?'r':t.pr<=5?'a':'b';
 function motTaskTitulo(t){ return ({pedbloq:t.p&&t.p.pedidoTipo==='roubo'?'🚨 Roubo / furto':'🔒 Pedido de bloqueio',msg:t.sens?'💬 Mensagem sensível':'💬 Mensagem',prom:'🤝 Promessa',comp:'🧾 Comprovante',ag:'🛠 Pedido de manutenção',real:'🔧 Manutenção a realizar',foto:'📷 Fotos para conferir',check:'✋ Checklist pendente',cand:'🆕 Candidato'})[t.k]||t.k; }
-function motFilaPular(){ const t=motTarefas()[0]; if(!t) return; S.filaSkip[motTarefaKey(t)]=Date.now(); render(); }
+function motFilaPular(){ const t=motTarefas()[0]; if(!t) return; motTarefaPular(motTarefaKey(t)); }
 // fila única: uma etiqueta grande por vez (todos os motoristas misturados, por importância); resolveu → a próxima sobe
 function motFilaHtml(tarefas){
   const cnt={r:0,a:0,b:0}; tarefas.forEach(t=>cnt[motTarefaCor(t)]++);
@@ -3709,7 +3743,7 @@ function motFilaHtml(tarefas){
   if(S.filaLista) return prog+`<div id="mot_lista"></div>`+tarefas.map(t=>motTaskHtml(t)).join('');
   const t=tarefas[0], key=motTarefaKey(t), nova=S.filaKeyAnt!==key; S.filaKeyAnt=key;
   const peek=tarefas.slice(1,3).map((p,i)=>`<div class="mx-peek ${motTarefaCor(p)} p${i+2}" data-peek="${p.k}"><b>${i+2}º · ${esc(motTaskTitulo(p))}</b>${p.x&&p.x.nome?' · '+esc(p.x.nome):''}</div>`).join('');
-  return prog+`<div id="mot_lista"></div><div class="mx-big ${motTarefaCor(t)}${nova?' sobe':''}" id="mx_fila_atual" data-key="${esc(key)}">${motTaskHtml(t)}</div>${peek}<div class="mx-fila-ac"><button type="button" class="sec" id="mx_pular" onclick="motFilaPular()">Pular ›</button></div><div class="muted" style="text-align:center;font-size:12px" id="mx_pos">1 de ${tarefas.length} · ao resolver, a próxima sobe</div>`;
+  return prog+`<div id="mot_lista"></div><div class="mx-big ${motTarefaCor(t)}${nova?' sobe':''}" id="mx_fila_atual" data-key="${esc(key)}">${motTaskHtml(t)}</div>${peek}<div class="mx-fila-ac"><button type="button" class="sec" id="mx_pular" onclick="motFilaPular()">⏭ Pular ›</button></div><div class="muted" style="text-align:center;font-size:12px" id="mx_pos">1 de ${tarefas.length} · ao resolver, a próxima sobe</div>`;
 }
 async function motCobrarChecklist(id){
   const x=S.mots.find(y=>y.id===id); if(!x) return; const h=+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',hour12:false,timeZone:'America/Sao_Paulo'}), nv=h>=15?2:1;
@@ -3719,7 +3753,7 @@ async function motCobrarChecklist(id){
 }
 function motTaskHtml(t,ficha){
   if(t.k==='cand'){ const c=t.c, novo=c.status==='novo', ult=candMsgsDe(c.id).filter(m=>m.de==='candidato').pop();
-    return `<div class="mx-task" data-task="cand"><div class="t">${novo?'🆕 Candidato — pronto para análise':'💬 Candidato aguardando resposta'} · Área do Cliente</div><div class="m" onclick="candAbrir('${c.id}')"><b>${esc(c.nome||'')}</b><span>· ${esc(candInfoLinha(c))}</span><span>· ${esc(motAgo(t.em))}</span></div>${candResumoLinha(c)?`<div class="q">${esc(candResumoLinha(c))}</div>`:''}${ult?`<div class="q">${esc(String(ult.texto||'').slice(0,160))}</div>`:''}<div class="mx-bt"><button class="pri" onclick="candAbrir('${c.id}')">Atender</button></div></div>`; }
+    return `<div class="mx-task" data-task="cand"><div class="t">${novo?'🆕 Candidato — pronto para análise':'💬 Candidato aguardando resposta'} · Área do Cliente</div><div class="m" onclick="candAbrir('${c.id}')"><b>${esc(c.nome||'')}</b><span>· ${esc(candInfoLinha(c))}</span><span>· ${esc(motAgo(t.em))}</span></div>${candResumoLinha(c)?`<div class="q">${esc(candResumoLinha(c))}</div>`:''}${ult?`<div class="q">${esc(String(ult.texto||'').slice(0,160))}</div>`:''}<div class="mx-bt"><button class="pri" onclick="candAbrir('${c.id}')">Atender</button>${ficha?'':motPularBtn2(t)}</div></div>`; }
   const x=t.x, wa=telWa(x.telefone), st=(x.bloqueio||{}).status||'normal';
   const meta=ficha?`<div class="m" style="cursor:default">${t.k==='real'?'':esc(motAgo(t.em))}</div>`:`<div class="m" onclick="motAbrirFicha('${x.id}','pend')"><span class="plate">${esc(x.placa||'—')}</span><b>${esc(x.nome||'')}</b>${t.em&&t.k!=='real'?'<span>· '+esc(motAgo(t.em))+'</span>':''}</div>`;
   const bWa=wa?`<button class="sec" onclick="waAbrir('https://wa.me/${wa}','_blank')">💬 WhatsApp</button>`:'';
@@ -3735,7 +3769,7 @@ function motTaskHtml(t,ficha){
   else if(t.k==='real'){ const g=t.g, at=motAgSit(g)==='atrasada'; cls=at?' r':''; tit='🔧 Manutenção '+(at?'passou da data':'é hoje')+' · '+motAgQuando(g); q=esc(g.descricao||'')+(g.localConfirmado?'<div>📍 '+esc(g.localConfirmado)+'</div>':'')+(at?'<div class="muted">Já foi feita? Dê baixa para sair o aviso do app do motorista.</div>':''); bt=`<button class="pri" onclick="motBaixaManut('${g.id}')">✔ Dar baixa</button><button class="sec" onclick="motDispensarAg('${g.id}')">Dispensar</button>${bWa}`; }
   else if(t.k==='foto'){ tit='📷 '+t.n+' foto'+(t.n>1?'s':'')+' para conferir'; if(ficha) bt=`<button class="pri" onclick="motAbrirFicha('${x.id}','mais','fotos')">Abrir fotos</button>`; else { q=motFotoPainelHtml(x.id); bt=`<button class="sec" onclick="motAbrirFicha('${x.id}','mais','fotos')">Ver ficha completa</button>`; } }
   else if(t.k==='check'){ const v=motVerifHoje(x.id), falta=[['agua','água'],['oleo','óleo'],['lanternas','lanternas'],['farois','faróis']].filter(z=>!v[z[0]]).map(z=>z[1]); tit='✋ Checklist de hoje pendente'; q='Falta: '+falta.join(', '); bt=`<button class="pri" onclick="motCobrarChecklist('${x.id}')">Cobrar agora</button>${bWa}`; }
-  return `<div class="mx-task${cls}" data-task="${t.k}"><div class="t">${tit}</div>${meta}${q?`<div class="q">${q}</div>`:''}<div class="mx-bt">${bt}</div></div>`;
+  return `<div class="mx-task${cls}" data-task="${t.k}"><div class="t">${tit}</div>${meta}${q?`<div class="q">${q}</div>`:''}<div class="mx-bt">${bt}${ficha?'':motPularBtn2(t)}</div></div>`;
 }
 function motAbrirFicha(id,tab,sec){ S.motAtual=id; S.motTab=tab||'pend'; render(); if(sec) setTimeout(()=>motIr('sec_'+sec),30); }
 function motAba(a){ S.motAba=a; S.motFiltro=''; S.motAtual=null; S.candAtual=null; render(); }
@@ -3802,6 +3836,8 @@ function motRowHtml(x){
 }
 function motoristasView(m){
   if(!podeMotoristas()){ m.innerHTML='<div class="empty">Sem permissão para ver Motoristas.</div>'; return; }
+  navRestaurarFicha();
+  candSincronizar();
   if(S.motAba==='cand'&&S.candAtual&&(S.cands||[]).find(c=>c.id===S.candAtual)) return candDetalhe(m);
   if(S.motAtual&&S.mots.find(x=>x.id===S.motAtual)) return motDetalhe(m);
   S.motAtual=null; S.motChatFiltro='todos';
@@ -4183,10 +4219,10 @@ function candDetalhe(m){
   const docs=ds.length?ds.map(d=>{ const k=CAND_DOC[d.tipo]||['📄',d.tipo]; return `<div class="osrow" style="cursor:default" data-doc="${d.id}"><span style="font-size:20px">${k[0]}</span><div style="flex:1;min-width:0"><b>${esc(k[1])}</b>${d.nome?` <span class="muted">${esc(d.nome)}</span>`:''}<div class="muted">${esc(motDiaHoraSP(d.em))}${d.visto?'':' · <b style="color:var(--warn)">novo</b>'}</div></div><button class="sec" onclick="candVerDoc('${d.id}')">Ver</button></div>`; }).join(''):'<div class="muted">Nenhum documento enviado ainda.</div>';
   const rapidas=['Recebemos seus documentos e já estamos analisando.','Pode reenviar a CNH (frente e verso) com mais nitidez?','Falta o print do seu perfil no aplicativo (nota, tempo de cadastro e ganhos).'];
   const pode=c.status!=='virou';
-  const barra=`<div style="height:84px"></div><div class="mx-acoes" id="cand_acoes">${pode&&c.status!=='recusado'?`<button type="button" class="pri" onclick="candVirar('${c.id}')">${motPodeCriar()?'✔ Virar motorista':'✔ Aprovar'}</button>`:''}${c.status==='novo'||c.status==='aprovado'?`<button type="button" class="sec" onclick="candStatus('${c.id}','analise')">Em análise</button>`:''}${pode&&c.status!=='recusado'?`<button type="button" class="sec" onclick="candRecusar('${c.id}')">Recusar</button>`:''}${c.status==='recusado'?`<button type="button" class="pri" onclick="candStatus('${c.id}','analise')">Reabrir</button>`:''}</div>`;
+  const barra=`<div style="height:84px"></div><div class="mx-acoes" id="cand_acoes">${pode&&c.status!=='recusado'?`<button type="button" class="pri" onclick="candVirar('${c.id}')">${motPodeCriar()?'✔ Virar motorista':'✔ Aprovar'}</button>`:''}${c.status==='novo'||c.status==='aprovado'?`<button type="button" class="sec" onclick="candStatus('${c.id}','analise')">Em análise</button>`:''}${pode&&c.status!=='recusado'?`<button type="button" class="sec" onclick="candRecusar('${c.id}')">Recusar</button>`:''}${pode?`<button type="button" class="sec" onclick="candJaVirou('${c.id}')">🚗 Já é motorista</button>`:''}${c.status==='recusado'?`<button type="button" class="pri" onclick="candStatus('${c.id}','analise')">Reabrir</button>`:''}</div>`;
   m.innerHTML=`<div class="bar"><button class="ghost" onclick="S.candAtual=null;render()">← Candidatos</button><h2 style="margin:0">${esc(c.nome||'')}</h2><span class="sp"></span><span class="tag ${st[1]}">${st[0]}</span></div>
     <div class="step"><div class="row" style="flex-wrap:wrap;gap:6px"><b>📞 ${esc(mascaraTel(c.celular||''))}</b><span class="muted">${esc(candInfoLinha(c))}</span>${c.repetido?'<span class="tag neu">já falou antes</span>':''}<span class="sp"></span><span class="muted">desde ${esc(motDiaHoraSP(c.criadoEm))}</span></div>
-      ${c.status==='recusado'&&c.motivoRecusa?`<div class="muted" style="margin-top:6px">Motivo da recusa: ${esc(c.motivoRecusa)}</div>`:''}${c.status==='virou'?`<div class="muted" style="margin-top:6px">Já virou motorista — acompanhe na aba Todos.</div>`:''}
+      ${c.status==='recusado'&&c.motivoRecusa?`<div class="muted" style="margin-top:6px">Motivo da recusa: ${esc(c.motivoRecusa)}</div>`:''}${c.status==='virou'?`<div class="muted" style="margin-top:6px">Já virou motorista${c.motoristaId?' — acompanhe na aba Todos.':''}</div>`:''}
       <div class="hint" style="margin-top:6px">A conversa é só pelo chat: o candidato não recebe seu número e vê você como “Equipe Carsz”.</div></div>
     ${candTriagemHtml(c)}
     <div class="step" id="cand_docs"><h3>📎 Documentos para análise <span class="muted" style="font-weight:400">· ${ds.length}</span></h3>${docs}</div>
@@ -4241,6 +4277,32 @@ function candVirar(id){
   if(candTri(c)!=='docs_completos'&&!confirm('Este candidato ainda não completou a triagem ('+CAND_TRI[candTri(c)][0].replace(/^[^ ]+ /,'')+'). Aprovar mesmo assim?')) return;
   if(!motPodeCriar()){ candStatus(id,'aprovado').then(()=>toast('Aprovado. O administrador completa o cadastro (CPF e placa).')); return; }
   motForm('',{nome:c.nome,telefone:c.celular,candId:id});
+}
+// ---- candidato que já foi cadastrado direto como motorista: sai da área de análise ----
+const candDig = s => String(s||'').replace(/\D/g,'');
+function candAcharMotorista(c){
+  const tel=candDig(c.celular).slice(-9), nm=slug(c.nome||'');
+  return (S.mots||[]).find(m=>{ const mt=candDig(m.telefone).slice(-9); if(tel.length>=8&&mt.length>=8&&mt===tel) return true; const mn=slug(m.nome||''); return !!nm&&nm.includes('-')&&mn===nm; })||null;
+}
+async function candMarcarVirou(c,m,manual){
+  await candAtualizar(c.id,{status:'virou',motoristaId:m?m.id:'',viradoEm:agoraIso(),viradoPor:manual?((S.perfil&&S.perfil.nome)||''):'sistema',viradoAuto:!manual});
+}
+async function candJaVirou(id){
+  const c=(S.cands||[]).find(y=>y.id===id); if(!c) return;
+  const m=candAcharMotorista(c);
+  if(!confirm((m?c.nome+' já está cadastrado como motorista ('+(m.placa||'sem placa')+').\n\n':'')+'Tirar '+(c.nome||'este candidato')+' da área de candidatos? Ele fica em "Viraram motorista" e a conversa e os documentos são mantidos.')) return;
+  try{ await candMarcarVirou(c,m,true); S.candAtual=null; S.candFiltro='virou'; toast('Pronto: saiu da análise e ficou em "Viraram motorista"'); render(); }catch(e){ erroSalvar('marcar o candidato como motorista',e); }
+}
+// o sistema percebe sozinho: se já existe motorista com o mesmo celular ou nome completo, o candidato sai da análise
+const candSyncFalhou={};
+function candSincronizar(){
+  if(!podeMotoristas()||!(S.cands||[]).length||!(S.mots||[]).length) return;
+  for(const c of S.cands){
+    if(['virou','recusado'].includes(c.status)||candSyncFalhou[c.id]) continue;
+    const m=candAcharMotorista(c); if(!m) continue;
+    candSyncFalhou[c.id]=1; // tenta uma vez por sessão (se falhar não fica em loop)
+    candMarcarVirou(c,m,false).then(()=>{ toast(c.nome+' já é motorista: saiu da análise'); render(); }).catch(e=>console.warn('candSincronizar',e));
+  }
 }
 function candRecusar(id){
   const c=(S.cands||[]).find(y=>y.id===id); if(!c) return;
@@ -4604,7 +4666,7 @@ if('serviceWorker' in navigator){
 </script>
 <script>
 /* selo de versão (canto da tela) — serve só para conferir qual versão está no ar */
-(function(){ var v='Painel v18.14-B'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='Painel v18.16-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 </script>
