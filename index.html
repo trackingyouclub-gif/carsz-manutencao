@@ -3123,14 +3123,14 @@ async function delSin(id){ if(!confirm('Excluir este sinistro?'))return; await S
 // em tabelas próprias (ver motoristas.sql). O bloqueio aqui só SINALIZA no app do motorista; o
 // bloqueio do veículo em si continua sendo feito na plataforma do rastreador.
 const podeMotoristas = () => !!S.perfil&&(ehAdminGeral()||((ehAuxiliar()||ehCobranca())&&(!S.perfil.oficinaId||S.perfil.oficinaId==='matriz')));
-Object.assign(S,{mots:[],motMsgs:[],motPromessas:[],motAgend:[],motAvisos:[],motVerif:[],motFotos:[],motAtrasos:[],motComp:[],motRank:[],motAtual:null,motOpen:{},motOk:true,motBusca:'',motFiltro:'',cands:[],candMsgs:[],candDocs:[],candAtual:null,candFiltro:'ativos'});
+Object.assign(S,{mots:[],motMsgs:[],motPromessas:[],motAgend:[],motAvisos:[],motVerif:[],motFotos:[],motAtrasos:[],motComp:[],motRank:[],motAtual:null,motOpen:{},motOk:true,motBusca:'',motFiltro:'',relats:[],cands:[],candMsgs:[],candDocs:[],candAtual:null,candFiltro:'ativos'});
 let motIniciado=false;
 function iniciarMotoristas(){
   if(motIniciado||!podeMotoristas()) return; motIniciado=true;
   const sub=(col,key)=>S.db.collection(col).onSnapshot(snap=>{ S[key]=snap.docs.map(d=>({id:d.id,...d.data()})); S.motOk=true; render(); },e=>{ console.warn('tabela "'+col+'" indisponível (rode o motoristas.sql no Supabase):',e); S.motOk=false; });
   sub('motoristas','mots'); sub('mot_mensagens','motMsgs'); sub('mot_promessas','motPromessas'); sub('mot_agendamentos','motAgend'); sub('mot_avisos','motAvisos'); sub('mot_verificacoes','motVerif'); sub('mot_fotos','motFotos'); sub('mot_atrasos','motAtrasos'); sub('mot_comprovantes','motComp');
   const sub2=(col,key)=>S.db.collection(col).onSnapshot(snap=>{ S[key]=snap.docs.map(d=>({id:d.id,...d.data()})); render(); },e=>console.warn('tabela "'+col+'" ainda não existe (rode o motoristas.sql mais recente):',e));
-  sub2('mot_candidatos','cands'); sub2('mot_cand_msgs','candMsgs'); sub2('mot_cand_docs','candDocs');
+  sub2('mot_relatorios','relats'); sub2('mot_candidatos','cands'); sub2('mot_cand_msgs','candMsgs'); sub2('mot_cand_docs','candDocs');
   try{ Promise.resolve(sb.rpc('mot_limpar_expirados')).catch(()=>{}); }catch(e){} // apaga fotos com mais de 30 dias
 }
 // ---- verificações diárias (água/óleo) e fotos semanais (painel + etiqueta de óleo, segundas-feiras) ----
@@ -3865,7 +3865,7 @@ function motoristasView(m){
     const f=x=>(!q||slug([x.nome,x.placa,x.cpf].join(' ')).includes(q));
     corpo=`<div id="mot_lista"></div><input id="mot_busca" placeholder="Buscar por nome, placa ou CPF" value="${esc(S.motBusca)}" oninput="S.motBusca=this.value;render()" style="margin-bottom:10px">`+rows(ord(f));
   }
-  m.innerHTML=`<div class="mx-pad"><div class="mx-barra"><h2>Motoristas</h2><button class="sec" onclick="motRankingModal()">🏆 Ranking</button><button class="sec" onclick="motAvisoForm('')">📢 Aviso geral</button><button class="sec" id="mot_reserva_btn" onclick="motReservaToggle()" title="Liga ou desliga o botão de carro reserva no app dos motoristas">${motReservaAtivo()?'🚗 Reserva: ligado':'🚗 Reserva: desligado'}</button>${ehSuperadmin()?'<button class="sec" onclick="motAtendModal()">👥 Atendentes</button>':''}${motPodeCriar()?`<button class="sec" onclick="impAbrir()" title="Cadastra vários motoristas e placas de uma vez a partir da planilha">📥 Importar planilha</button><button class="pri" onclick="motForm('')">+ Novo motorista</button>`:''}</div>
+  m.innerHTML=`<div class="mx-pad"><div class="mx-barra"><h2>Motoristas</h2><button class="sec" onclick="motRankingModal()">🏆 Ranking</button><button class="sec" onclick="motAvisoForm('')">📢 Aviso geral</button><button class="sec" id="mot_rel_btn" onclick="motRelForm()" title="Publica os relatórios mensais em PDF para cada motorista ver no app">📄 Relatórios</button><button class="sec" id="mot_reserva_btn" onclick="motReservaToggle()" title="Liga ou desliga o botão de carro reserva no app dos motoristas">${motReservaAtivo()?'🚗 Reserva: ligado':'🚗 Reserva: desligado'}</button>${ehSuperadmin()?'<button class="sec" onclick="motAtendModal()">👥 Atendentes</button>':''}${motPodeCriar()?`<button class="sec" onclick="impAbrir()" title="Cadastra vários motoristas e placas de uma vez a partir da planilha">📥 Importar planilha</button><button class="pri" onclick="motForm('')">+ Novo motorista</button>`:''}</div>
     ${S.motOk?'':`<div class="lastinfo" style="background:var(--warn-bg);color:var(--warn)"><b>As tabelas do app do motorista ainda não existem no banco.</b> Rode o arquivo <b>motoristas.sql</b> (versão mais recente) no SQL Editor do Supabase e recarregue esta página.</div>`}
     <div class="muted" id="wa_saida" style="margin:0 0 8px;font-size:13px">📲 WhatsApp: as mensagens devem sair do número <b>${WA_SAIDA_TXT}</b> (conferimos antes de abrir) · <a href="#" onclick="waDialogo('');return false">escolher o app</a></div><div class="mx-seg" id="mx_seg"><button type="button" data-aba="fazer" class="${aba==='fazer'?'on':''}" onclick="motAba('fazer')">Fazer agora${tarefas.length?`<b>${tarefas.length}</b>`:''}</button><button type="button" data-aba="acomp" class="${aba==='acomp'?'on':''}" onclick="motAba('acomp')">Acompanhar${nAcomp?`<b style="background:var(--warn)">${nAcomp}</b>`:''}</button><button type="button" data-aba="todos" class="${aba==='todos'?'on':''}" onclick="motAba('todos')">Todos</button><button type="button" data-aba="cand" class="${aba==='cand'?'on':''}" onclick="motAba('cand')">Candidatos${candPendTotal()?`<b>${candPendTotal()}</b>`:''}</button></div>
     ${corpo}</div><button type="button" class="mx-fab" id="mx_fab" onclick="motIniciarCobranca()">＋ Bloqueio / Cobrança</button>`;
@@ -3882,7 +3882,7 @@ async function motRecarregar(){
     try{ const cr=await S.db.doc('config/reserva').get(); S.motReservaCfg=(cr&&cr.exists?cr.data():null)||null; }catch(e){}
     try{ const ca=await S.db.doc('config/atendentes').get(); S.motAtendCfg=(ca&&ca.exists?ca.data():null)||null; }catch(e){}
     try{ const rk=await sb.rpc('mot_ranking'); if(!rk.error&&Array.isArray(rk.data)) S.motRank=rk.data; }catch(e){}
-    try{ for(const [c,k] of [['mot_candidatos','cands'],['mot_cand_msgs','candMsgs'],['mot_cand_docs','candDocs']]){ const sn=await S.db.collection(c).get(); S[k]=sn.docs.map(d=>({id:d.id,...d.data()})); } }catch(e){ S.cands=S.cands||[]; S.candMsgs=S.candMsgs||[]; S.candDocs=S.candDocs||[]; }
+    try{ for(const [c,k] of [['mot_candidatos','cands'],['mot_cand_msgs','candMsgs'],['mot_cand_docs','candDocs'],['mot_relatorios','relats']]){ const sn=await S.db.collection(c).get(); S[k]=sn.docs.map(d=>({id:d.id,...d.data()})); } }catch(e){ S.cands=S.cands||[]; S.candMsgs=S.candMsgs||[]; S.candDocs=S.candDocs||[]; }
     S.motOk=true; render(); }
   catch(e){ console.warn('motoristas: não foi possível recarregar',e); }
 }
@@ -3943,6 +3943,7 @@ function motDetalhe(m){
     ${motUsoHtml(x)}
     ${motPontosHtml(x)}
     ${motVerifHtml(x)}
+    ${motRelHtml(x)}
     <details class="step" id="sec_avisos" ${motOp('avisos',false)} ontoggle="S.motOpen.avisos=this.open"><summary class="row"><b style="font-size:16px">📢 Avisos no app</b><span class="muted">${avs.length} ▸</span></summary>
       <div class="row" style="margin:8px 0"><span class="sp"></span><button class="sec" onclick="motAvisoForm('${x.id}')">+ Aviso para ${esc((x.nome||'').split(' ')[0])}</button></div>
       ${avs.length?avs.map(a=>`<div class="osrow" style="cursor:default"><div><b>${esc(a.titulo||'')}</b> <span class="tag neu">${a.motoristaId?'só dele':'geral'}</span>${a.waPendente?' <span class="tag warn">💬 WhatsApp a enviar</span>':''}${a.ate?` <span class="muted">até ${fmtD(a.ate)}</span>`:''}<div class="muted">${esc(a.texto||'')}</div></div><span class="sp"></span>${a.waPendente?`<button class="sec" onclick="motWaDoAviso('${a.id}')">💬 Enviar</button>`:''}<button class="ghost danger" onclick="motApagarAviso('${a.id}')">Apagar</button></div>`).join(''):'<div class="muted" style="margin-top:6px">Nenhum aviso.</div>'}</div></div>${barraAcoes}`;
@@ -3950,6 +3951,68 @@ function motDetalhe(m){
   motImgHidratar();
 }
 
+// ---- relatórios mensais em PDF: sobe vários de uma vez e cada um vai para o motorista da placa (nome do arquivo: Relatorio_PLACA_Novembro2026.pdf) ----
+const MOT_MESES=['janeiro','fevereiro','marco','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const MOT_MESES_ROT=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const motPlacaNorm = s => String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function motRelParse(nome){
+  const n=String(nome||'').normalize('NFD').replace(/[\u0300-\u036f]/g,''); const pm=n.toUpperCase().match(/(?:^|[^A-Z0-9])([A-Z]{3}\d[A-Z0-9]\d{2})(?=$|[^A-Z0-9])/); const mm=n.toLowerCase().match(/(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\D{0,3}(\d{4})/);
+  const i=mm?MOT_MESES.indexOf(mm[1]):-1; return { placa:pm?pm[1]:'', mes:mm?(mm[2]+'-'+String(i+1).padStart(2,'0')):'', mesRot:mm?(MOT_MESES_ROT[i]+'/'+mm[2]):'' };
+}
+S.relPend=S.relPend||[];
+function motRelForm(){
+  S.relPend=[];
+  abrir(`<h3>📄 Relatórios mensais</h3><p class="muted" style="margin-top:0">Escolha os PDFs (um por veículo). O nome do arquivo precisa ter a <b>placa</b> e o <b>mês</b>, ex.: <i>Relatorio_RZH5G46_Novembro2026.pdf</i>. Cada relatório vai para o motorista que está com a placa e aparece no app dele.</p>
+    <label class="sec" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;padding:10px 14px;border-radius:10px;margin:0">📎 Escolher PDFs<input type="file" id="rel_in" accept="application/pdf,.pdf" multiple style="display:none" onchange="motRelEscolhidos(this)"></label>
+    <div id="rel_lista" style="margin-top:10px"></div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="rel_avisar" checked style="width:auto"> Avisar o motorista no chat</label>
+    <div class="act"><button class="sec" onclick="fechar()">Cancelar</button><button class="pri" id="rel_pub" onclick="motRelPublicar()" disabled>Publicar</button></div>`);
+}
+function motRelLer(f){ return new Promise((ok,erro)=>{ const r=new FileReader(); r.onload=()=>ok(r.result); r.onerror=()=>erro(r.error); r.readAsDataURL(f); }); }
+async function motRelEscolhidos(inp){
+  const fs=[...(inp.files||[])]; inp.value='';
+  for(const f of fs){
+    const it={nome:f.name,tam:f.size,...motRelParse(f.name),motId:'',motNome:'',erro:''};
+    if(!/pdf$/i.test(f.name)&&f.type!=='application/pdf') it.erro='não é PDF';
+    else if(f.size>3*1024*1024) it.erro='arquivo grande demais (máx. 3 MB)';
+    else if(!it.placa) it.erro='não achei a placa no nome do arquivo';
+    else if(!it.mes) it.erro='não achei o mês no nome do arquivo (ex.: Novembro2026)';
+    else { const ms=S.mots.filter(x=>x.ativo!==false&&motPlacaNorm(x.placa)===it.placa); if(ms.length===1){ it.motId=ms[0].id; it.motNome=ms[0].nome||''; } else it.erro=ms.length?'mais de um motorista ativo com essa placa ('+ms.map(x=>x.nome).join(', ')+')':'nenhum motorista ativo está com essa placa'; }
+    if(!it.erro){ try{ it.dataUrl=await motRelLer(f); }catch(e){ it.erro='não consegui ler o arquivo'; } }
+    S.relPend=S.relPend.filter(x=>!(x.placa===it.placa&&x.mes===it.mes&&!x.erro&&!it.erro)).concat([it]);
+  }
+  motRelPrev();
+}
+function motRelPrev(){
+  const el=document.getElementById('rel_lista'); if(!el) return; const l=S.relPend, ok=l.filter(x=>!x.erro);
+  el.innerHTML=l.length?l.map((x,i)=>`<div class="osrow" style="cursor:default;gap:8px" data-rel="${i}"><span style="font-size:18px">${x.erro?'⚠️':'✅'}</span><div style="flex:1;min-width:0"><b>${x.placa?esc(x.placa):esc(x.nome)}</b>${x.motNome?' · '+esc(x.motNome):''}${x.mesRot?' · '+esc(x.mesRot):''}<div class="muted">${x.erro?'<span style="color:var(--bad)">'+esc(x.erro)+' — não será publicado</span>':(S.relats.some(r=>r.id==='rel_'+x.placa+'_'+x.mes)?'já existe: será substituído':esc(Math.round(x.tam/1024)+' KB'))}</div></div><button type="button" class="ghost" onclick="S.relPend.splice(${i},1);motRelPrev()">✕</button></div>`).join(''):'';
+  const b=document.getElementById('rel_pub'); if(b){ b.disabled=!ok.length; b.textContent=ok.length?'Publicar '+ok.length+' relatório'+(ok.length>1?'s':''):'Publicar'; }
+}
+async function motRelPublicar(){
+  const ok=S.relPend.filter(x=>!x.erro); if(!ok.length) return; const b=document.getElementById('rel_pub'); if(b) b.disabled=true;
+  const avisar=!!(document.getElementById('rel_avisar')||{}).checked; let n=0;
+  try{
+    for(const x of ok){ const id='rel_'+x.placa+'_'+x.mes, titulo='Relatório de '+x.mesRot;
+      await S.db.doc('mot_relatorios_arq/'+id).set({arquivo:x.dataUrl});
+      await S.db.doc('mot_relatorios/'+id).set({motoristaId:x.motId,placa:x.placa,mes:x.mes,titulo,nome:x.nome,tamanho:x.tam,em:agoraIso(),publicadoPor:(S.perfil&&S.perfil.nome)||''});
+      if(avisar) await S.db.collection('mot_mensagens').add({motoristaId:x.motId,de:'equipe',autor:'Equipe Carsz',setor:'atendimento',assunto:'atendimento',tipo:'relatorio',auto:true,em:agoraIso(),lidaMotorista:false,texto:'📄 Seu '+titulo.toLowerCase().replace('relatório','relatório')+' já está disponível! Toque em "Seus relatórios" na tela Início do app para ver.'});
+      n++; }
+    S.relPend=[]; fechar(); toast(n+' relatório'+(n>1?'s publicados':' publicado')+'. Cada motorista já vê o dele no app.'); motRecarregar();
+  }catch(e){ if(b) b.disabled=false; erroSalvar('publicar os relatórios (rodou o motoristas.sql mais recente?)',e); }
+}
+function motRelHtml(x){
+  const l=(S.relats||[]).filter(r=>r.motoristaId===x.id).sort((a,c)=>String(c.mes||'').localeCompare(String(a.mes||'')));
+  return `<details class="step" id="sec_rel" ${motOp('rel',false)} ontoggle="S.motOpen.rel=this.open"><summary class="row"><b style="font-size:16px">📄 Relatórios mensais</b><span class="muted">${l.length} ▸</span></summary>
+    <div class="row" style="margin:8px 0"><span class="sp"></span><button class="sec" onclick="motRelForm()">+ Publicar relatórios</button></div>
+    ${l.length?l.map(r=>`<div class="osrow" style="cursor:default;gap:8px" data-relpub="${esc(r.id)}"><div style="flex:1;min-width:0"><b>${esc(r.titulo||'')}</b> <span class="muted">${esc(r.placa||'')}</span><div class="muted">${r.vistoEm?'✓ visto pelo motorista '+esc(motDiaHoraSP(r.vistoEm)):'ainda não visto'}</div></div><button class="sec" onclick="motRelVer('${esc(r.id)}')">Ver</button><button class="ghost danger" onclick="motRelApagar('${esc(r.id)}')">Apagar</button></div>`).join(''):'<div class="muted">Nenhum relatório publicado para este motorista.</div>'}</details>`;
+}
+async function motRelVer(id){
+  try{ const {data,error}=await sb.from('mot_relatorios_arq').select('data').eq('id',id).maybeSingle(); if(error) throw error; const src=data&&((data.data&&data.data.arquivo)||data.arquivo); if(!src){ toast('Arquivo não encontrado.'); return; }
+    const bin=atob(src.split(',')[1]), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); const url=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));
+    const r=(S.relats||[]).find(y=>y.id===id)||{}; abrir(`<h3>${esc(r.titulo||'Relatório')} · ${esc(r.placa||'')}</h3><p><a class="btn pri" href="${url}" target="_blank" rel="noopener" style="display:inline-block;padding:10px 16px;border-radius:10px;text-decoration:none">📄 Abrir o PDF</a> <a class="sec" download="${esc((r.nome||'relatorio.pdf'))}" href="${url}" style="padding:9px 14px;border-radius:8px;text-decoration:none">⬇ Baixar</a></p><div class="act"><button class="pri" onclick="fechar()">Fechar</button></div>`);
+  }catch(e){ erroSalvar('abrir o relatório',e); }
+}
+async function motRelApagar(id){ if(!confirm('Apagar este relatório? O motorista deixa de vê-lo no app.')) return; try{ await S.db.doc('mot_relatorios/'+id).delete(); await S.db.doc('mot_relatorios_arq/'+id).delete(); toast('Relatório apagado'); motRecarregar(); }catch(e){ erroSalvar('apagar o relatório',e); } }
 // ---- imagens no chat (ex.: print do extrato de débitos pendentes) ----
 // a equipe escolhe uma imagem (ou cola um print), ela é reduzida no aparelho e vai junto com a mensagem; o motorista vê no app.
 S.motImgPend=S.motImgPend||{}; S.motImgCache=S.motImgCache||{};
@@ -4709,7 +4772,7 @@ if('serviceWorker' in navigator){
 </script>
 <script>
 /* selo de versão (canto da tela) — serve só para conferir qual versão está no ar */
-(function(){ var v='Painel v18.19-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='Painel v18.20-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 </script>

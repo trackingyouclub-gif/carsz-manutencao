@@ -208,7 +208,7 @@ let vistos = new Set(); try{ vistos = new Set(JSON.parse(LS.get('mot_avisos_vist
 
 // ---- chamadas ao banco ----
 async function rpc(fn, args){
-  if(S.mestre&&!['mot_resumo','mot_msgs','mot_placas_vagas','mot_msg_img'].includes(fn)){ toast('👁 Modo visualização do master: nada é enviado.'); throw new Error('sessao'); }
+  if(S.mestre&&!['mot_resumo','mot_msgs','mot_placas_vagas','mot_msg_img','mot_relatorios','mot_relatorio_arq'].includes(fn)){ toast('👁 Modo visualização do master: nada é enviado.'); throw new Error('sessao'); }
   const { data, error } = await sb.rpc(fn, args);
   if(error){
     if(/sessao_invalida/.test(error.message||'')){ sair(true); throw new Error('sessao'); }
@@ -241,7 +241,7 @@ async function sair(silencioso){
 }
 
 // ---- dados ----
-let ultimoResumo=''; let ultimoMsgs='';
+let ultimoResumo=''; let ultimoMsgs=''; let ultimoRelat='';
 async function atualizar(forcar){
   if(!S.token) return;
   try{
@@ -250,6 +250,7 @@ async function atualizar(forcar){
     const js=JSON.stringify(r);
     const mudouR = js!==ultimoResumo; S.resumo=r; ultimoResumo=js;
     cobrancaAuto(r);
+    try{ const rl=await rpc('mot_relatorios',{p_token:S.token}); const jr=JSON.stringify(rl); if(jr!==ultimoRelat){ ultimoRelat=jr; S.relat=rl||[]; forcar=true; } }catch(e){ if(!S.relat) S.relat=[]; }
     let mudouM=false;
     if(S.tab==='chat'){
       const m=await rpc('mot_msgs',{p_token:S.token}); const jm=JSON.stringify(m);
@@ -722,6 +723,7 @@ function telaInicio(r){
   // 4) RESUMO: pagamento em uma linha + pontuação compacta
   let resumo=`<div class="card" id="resumo_pag"><div class="row"><span class="t3">💳 Pagamento</span><span class="sp"></span>${chipPagamento(r)}</div></div>`;
   resumo+=cartaoPontos(r);
+  h+=relatCard();
   h+=sec('Resumo')+resumo;
   // 5) AVISOS NOVOS
   const av=avisosInicio(r).slice(0,3);
@@ -797,6 +799,26 @@ async function imgsHidratar(){
 }
 function imgAbrir(id){ const s=imgCache[id]; if(!s) return; const d=document.createElement('div'); d.className='lightbox'; d.id='lightbox'; d.onclick=ev=>{ if(ev.target===d) d.remove(); };
   d.innerHTML=`<img src="${s}" alt=""><div class="row2"><a download="imagem-carsz.jpg" href="${s}">⬇ Salvar</a><button type="button" onclick="document.getElementById('lightbox').remove()">Fechar</button></div>`; document.body.appendChild(d); }
+// ---- relatórios mensais em PDF (um por veículo, publicados pela equipe) ----
+function relatCard(){
+  const l=S.relat||[]; if(!l.length) return '';
+  const novos=l.filter(x=>!x.visto).length;
+  return `<button class="btn sec" id="relat_card" style="margin:6px 0 10px;width:100%;text-align:left" onclick="relatLista()">📄 <b>${novos?'Novo relatório: ':'Seus relatórios · '}${esc(l[0].titulo||'')}</b>${novos?` <span class="badge" style="position:static;display:inline-block">${novos}</span>`:''}<br><span class="muted sm">Km rodados, ganho estimado e dicas do mês</span></button>`;
+}
+function relatLista(){
+  const l=S.relat||[];
+  sheet(`<h3>📄 Meus relatórios</h3>${l.length?l.map(x=>`<button class="btn sec" data-relat="${esc(x.id)}" style="margin-bottom:8px;width:100%;text-align:left" onclick="relatAbrir('${esc(x.id)}')">📄 ${esc(x.titulo||'Relatório')}${x.placa?` · ${esc(x.placa)}`:''}${x.visto?'':' <b style="color:var(--warn)">novo</b>'}</button>`).join(''):'<div class="muted">Nenhum relatório ainda.</div>'}<button class="btn ghost" onclick="fecharSheet()">Fechar</button>`);
+}
+async function relatAbrir(id){
+  try{
+    const d=await rpc('mot_relatorio_arq',{p_token:S.token,p_id:id,p_marcar:!S.mestre});
+    if(!d||!d.arquivo){ toast('Relatório indisponível.'); return; }
+    const b64=d.arquivo.split(',')[1]||''; const bin=atob(b64), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+    const url=URL.createObjectURL(new Blob([u],{type:'application/pdf'})); const nome=(d.titulo||'relatorio').replace(/[^\w\-]+/g,'_')+'.pdf';
+    sheet(`<h3>📄 ${esc(d.titulo||'Relatório')}</h3><a class="btn" id="relat_abrir" href="${url}" target="_blank" rel="noopener" style="display:block;text-align:center;margin-bottom:8px;text-decoration:none">📄 Abrir o relatório</a><a class="btn sec" id="relat_baixar" href="${url}" download="${esc(nome)}" style="display:block;text-align:center;margin-bottom:8px;text-decoration:none">⬇ Baixar PDF</a><button class="btn ghost" onclick="relatLista()">‹ Voltar</button>`);
+    const x=(S.relat||[]).find(y=>y.id===id); if(x&&!x.visto&&!S.mestre){ x.visto=true; ultimoRelat=JSON.stringify(S.relat); }
+  }catch(e){ erroGenerico(e); }
+}
 function telaChat(r){
   const ms=S.msgs; const fl=S.chatFiltro||'todos';
   let h=`<div class="t1" style="margin:4px 2px 8px">Chat com a Carsz</div>`;
@@ -952,6 +974,7 @@ function menu(){
   sheet(`<h3>${esc(S.nome||'Minha conta')}</h3><p class="muted" style="margin:0 0 12px">Carsz Motorista</p>
     <button class="btn sec" style="margin-bottom:8px" onclick="treinoAbrir(false)">📖 Como usar o app (passo a passo)</button>
     ${emApp?'':`<button class="btn sec" style="margin-bottom:8px" onclick="fecharSheet();instalar()">📲 Instalar o app</button>`}
+    ${(S.relat||[]).length?`<button class="btn sec" style="margin-bottom:8px" onclick="relatLista()">📄 Meus relatórios mensais</button>`:''}
     <button class="btn sec" style="margin-bottom:8px" onclick="fecharSheet();abrirPedagio()">🛣 Consultar pedágios (free flow)</button>
     ${(S.resumo&&S.resumo.veiculo)?(S.resumo.reserva?`<button class="btn sec" style="margin-bottom:8px" onclick="fecharSheet();devolverReserva()">↩ Devolver carro reserva</button>`:(S.resumo.reservaAtivo===false?`<div class="muted sm" style="margin-bottom:8px">🚗 Carro reserva indisponível no momento.</div>`:`<button class="btn sec" style="margin-bottom:8px" onclick="fecharSheet();formTrocarPlaca()">🚗 Carro reserva</button>`)):''}
     <button class="btn danger" style="margin-bottom:4px" onclick="fecharSheet();sair()">Sair</button>
@@ -1049,7 +1072,7 @@ if(S.token) atualizar(true);
 </script>
 <script>
 /* selo de versão (canto da tela) — serve só para conferir qual versão está no ar */
-(function(){ var v='App v18.19-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='App v18.20-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 </script>
