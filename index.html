@@ -3421,7 +3421,7 @@ function motRankingModal(){
   const rk=S.motRank||[];
   abrir(`<h3>🏆 Ranking de motoristas</h3>
     <p class="muted">${motHojeSP()<'2026-12-01'?'<b>Período de familiarização até 30/11: a pontuação oficial começa em 01/12 (tudo zera).</b> ':''}A pontuação de cada motorista começa no <b>primeiro login dele</b> (quem ainda não entrou não aparece aqui). Mês atual (zera todo dia 1º). Pontuação = saldo: quanto maior, melhor. <b>Ganha:</b> água e óleo verificados no dia +0,1 cada · foto do painel e da etiqueta enviadas na segunda-feira +10 cada. <b>Perde:</b> atraso 1 dia −20 · 2 dias −50 · 3+ dias −100 · promessa de pagamento −10. Empate: mais semanas limpas seguidas. Os motoristas veem só a placa do 1º colocado e a própria posição.</p>
-    ${rk.length?`<div class="tbl"><table style="min-width:0"><tr><th>#</th><th>Placa</th><th>Motorista</th><th>Saldo</th><th>+</th><th>−</th><th>Semanas limpas</th></tr>${rk.map(e=>`<tr style="cursor:pointer" onclick="fechar();if(motPodeSair()){S.motAtual='${e.id}';render()}"><td>${e.posicao===1?'🥇':e.posicao}</td><td><b>${esc(e.placa||'')}</b></td><td>${esc(e.nome||'')}</td><td><b style="color:var(--${e.pontos<0?'bad':'ok'})">${motPts(e.pontos)}</b></td><td>${motPts(e.positivos||0)}</td><td>${motPts(e.negativos||0)}</td><td>${e.semanas_limpas}</td></tr>`).join('')}</table></div>`:'<div class="muted">Nenhum motorista ativo com placa.</div>'}
+    ${rk.length?`<div class="tbl"><table style="min-width:0"><tr><th>#</th><th>Placa</th><th>Motorista</th><th>Saldo</th><th>+</th><th>−</th><th>Semanas limpas</th></tr>${rk.map(e=>`<tr style="cursor:pointer" onclick="fechar();if(motPodeSair()){S.motAtual='${e.id}';render()}"><td>${e.posicao===1?'🥇':e.posicao}</td><td><b>${esc(e.placa||'')}</b></td><td>${esc(e.nome||'')}</td><td><b style="color:var(--${e.pontos<0?'bad':'ok'})">${motPts(e.pontos)}</b></td><td>${motPts(e.positivos||0)}</td><td>${motPts(e.negativos||0)}</td><td>${e.semanas_limpas}</td></tr>`).join('')}</table></div>`:'<div class="muted">Nenhum veículo da frota cadastrado.</div>'}
     <div class="act"><button class="pri" onclick="fechar()">Fechar</button></div>`);
 }
 // ---- comprovantes de pagamento enviados pelo motorista (foto ou PDF). Ao dar baixa ou recusar, o arquivo é APAGADO. ----
@@ -3597,7 +3597,9 @@ function correiaInfoV(v){
   const prox=+c.proximaKm, faltam=prox-km;
   return {v,c,lancada:true,km,inter:+c.intervalo||CORREIA_INT,prox,faltam,nivel:faltam<=0?'vencida':faltam<=1000?'vermelho':faltam<=3000?'laranja':faltam<=5000?'amarelo':'ok'};
 }
-const motCorreiaInfo = x => { const v=motVeic(x); return v?correiaInfoV(v):null; };
+// modelos SEM correia dentada (usam corrente): ficam fora da lista, do quadro, das etiquetas e dos filtros
+const semCorreia = v => /sentra|kwid|sandero/.test(slug(v.modelo||''));
+const motCorreiaInfo = x => { const v=motVeic(x); return v&&!semCorreia(v)?correiaInfoV(v):null; };
 function motCorreiaTag(x){
   const i=motCorreiaInfo(x); if(!i||!i.lancada||i.faltam>5000) return '';
   return i.faltam<=0?`<span class="tag bad">⚙ correia vencida há ${fmtKm(-i.faltam)}</span>`:`<span class="tag ${i.faltam<=1000?'bad':'warn'}">⚙ correia: faltam ${fmtKm(i.faltam)}</span>`;
@@ -3645,13 +3647,13 @@ async function motCorreiaSalvar(id){
 }
 // tela única da frota: lista todas as placas e um campo para o km da última troca de cada uma
 function motCorreiaLote(){
+  const vs=(S.veic||[]).filter(v=>v.placa&&isFrota(v)&&!semCorreia(v)).sort((a,b)=>(a.placa||'').localeCompare(b.placa||''));
   const dono={}; (S.mots||[]).filter(m=>m.ativo!==false&&m.veiculoId).forEach(m=>{ if(!dono[m.veiculoId]) dono[m.veiculoId]=m.nome||''; });
-  const vs=(S.veic||[]).filter(v=>v.placa&&dono[v.id]!==undefined).sort((a,b)=>(a.placa||'').localeCompare(b.placa||''));
   const lin=v=>{ const i=correiaInfoV(v); const st=!i.lancada?'<span class="tag neu">sem km</span>':i.faltam<=0?'<span class="tag bad">vencida</span>':`<span class="tag ${i.faltam<=1000?'bad':i.faltam<=5000?'warn':'ok'}">faltam ${fmtKm(i.faltam)}</span>`;
     return `<tr data-crl="${v.id}"><td><span class="plate">${esc(v.placa)}</span></td><td>${esc(v.modelo||'')}<div class="muted" style="font-size:12px">${esc(dono[v.id]||'')}</div></td><td>${i.km?fmtKm(i.km):'—'}</td><td><input class="crl_km" data-vid="${v.id}" data-orig="${i.lancada?esc(String(i.c.ultimaTrocaKm||'')):''}" inputmode="numeric" placeholder="km da última troca" value="${i.lancada?esc(String(i.c.ultimaTrocaKm||'')):''}" style="width:140px"></td><td>${st}</td></tr>`; };
-  abrir(`<h3>⚙ Correia dentada — frota</h3><div class="muted" style="margin-bottom:8px">Lista as placas dos <b>motoristas cadastrados e ativos</b> (veículos sem motorista ficam de fora). Digite o km da última troca da correia dentada de cada veículo e salve. Só as linhas alteradas são gravadas.</div>
+  abrir(`<h3>⚙ Correia dentada — frota</h3><div class="muted" style="margin-bottom:8px">Lista toda a <b>frota Carsz</b>, menos Sentra, Kwid e Sandero (não têm correia dentada). Digite o km da última troca da correia dentada de cada veículo e salve. Só as linhas alteradas são gravadas.</div>
     <label>Intervalo padrão para as placas novas (km)</label><input id="crl_int" inputmode="numeric" value="${CORREIA_INT}" style="max-width:160px">
-    <div class="tbl" style="max-height:52vh;overflow:auto;margin-top:8px"><table style="min-width:0"><tr><th>Placa</th><th>Modelo · motorista</th><th>Km atual</th><th>Km da última troca</th><th>Situação</th></tr>${vs.length?vs.map(lin).join(''):'<tr><td colspan=5 class="muted">Nenhum motorista ativo com placa.</td></tr>'}</table></div>
+    <div class="tbl" style="max-height:52vh;overflow:auto;margin-top:8px"><table style="min-width:0"><tr><th>Placa</th><th>Modelo · motorista</th><th>Km atual</th><th>Km da última troca</th><th>Situação</th></tr>${vs.length?vs.map(lin).join(''):'<tr><td colspan=5 class="muted">Nenhum veículo da frota cadastrado.</td></tr>'}</table></div>
     <div class="act"><button class="sec" onclick="fechar()">Fechar</button><button class="pri" id="crl_go" onclick="motCorreiaLoteSalvar()">Salvar alterações</button></div>`);
 }
 async function motCorreiaLoteSalvar(){
@@ -4874,7 +4876,7 @@ if('serviceWorker' in navigator){
 </script>
 <script>
 /* selo de versão (canto da tela) — serve só para conferir qual versão está no ar */
-(function(){ var v='Painel v18.22-C'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='Painel v18.22-D'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 </script>
