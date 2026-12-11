@@ -3671,11 +3671,14 @@ function motFrotaVeics(semCorr){
 }
 function motCorreiaLote(){
   const {vs,dono,rep,chave}=motFrotaVeics(true);
-  const lin=v=>{ const i=correiaInfoV(v); const st=!i.lancada?'<span class="tag neu">sem km</span>':i.faltam<=0?'<span class="tag bad">vencida</span>':`<span class="tag ${i.faltam<=1000?'bad':i.faltam<=5000?'warn':'ok'}">faltam ${fmtKm(i.faltam)}</span>`;
-    return `<tr data-crl="${v.id}"><td><span class="plate">${esc(v.placa)}</span></td><td>${esc(v.modelo||'')}<div class="muted" style="font-size:12px">${esc(dono[v.id]||'')}</div>${(rep[chave(v.placa)]||[]).length>1?`<div style="font-size:12px;color:#b45309">⚠ placa cadastrada 2× (${esc([...new Set(rep[chave(v.placa)])].join(' / '))}) — corrigir em Veículos</div>`:''}</td><td>${i.km?fmtKm(i.km):'—'}</td><td><input class="crl_km" data-vid="${v.id}" data-orig="${i.lancada?esc(String(i.c.ultimaTrocaKm||'')):''}" inputmode="numeric" placeholder="km da última troca" value="${i.lancada?esc(String(i.c.ultimaTrocaKm||'')):''}" style="width:140px"></td><td>${st}</td></tr>`; };
-  abrir(`<h3>⚙ Correia dentada — frota</h3><div class="muted" style="margin-bottom:8px">Lista toda a <b>frota Carsz</b>, menos Sentra, Kwid e Sandero (não têm correia dentada). Digite o km da última troca da correia dentada de cada veículo e salve. Só as linhas alteradas são gravadas.</div>
+  // ordem: 1º quem ainda não tem km de troca lançado; depois o mais próximo (ou mais vencido) da troca
+  vs.sort((x,y)=>{ const a=correiaInfoV(x), b=correiaInfoV(y); if(a.lancada!==b.lancada) return a.lancada?1:-1; if(!a.lancada) return (x.placa||'').localeCompare(y.placa||''); return a.faltam-b.faltam||(x.placa||'').localeCompare(y.placa||''); });
+  const nSem=vs.filter(v=>!correiaInfoV(v).lancada).length, nVenc=vs.filter(v=>{ const i=correiaInfoV(v); return i.lancada&&i.faltam<=0; }).length;
+  const lin=v=>{ const i=correiaInfoV(v); const st=!i.lancada?'<span class="tag neu">sem km</span>':i.faltam<=0?`<span class="tag bad">vencida há ${fmtKm(-i.faltam)}</span>`:`<span class="tag ${i.faltam<=1000?'bad':i.faltam<=5000?'warn':'ok'}">faltam ${fmtKm(i.faltam)}</span>`;
+    return `<tr data-crl="${v.id}"><td><span class="plate">${esc(v.placa)}</span></td><td>${esc(v.modelo||'')}<div class="muted" style="font-size:12px">${esc(dono[v.id]||'')}</div>${(rep[chave(v.placa)]||[]).length>1?`<div style="font-size:12px;color:#b45309">⚠ placa cadastrada 2× (${esc([...new Set(rep[chave(v.placa)])].join(' / '))}) — corrigir em Veículos</div>`:''}</td><td>${i.km?fmtKm(i.km):'—'}</td><td>${i.lancada?fmtKm(i.prox):'—'}</td><td><input class="crl_km" data-vid="${v.id}" data-orig="${i.lancada?esc(String(i.c.ultimaTrocaKm||'')):''}" inputmode="numeric" placeholder="km da última troca" value="${i.lancada?esc(String(i.c.ultimaTrocaKm||'')):''}" style="width:140px"></td><td>${st}</td></tr>`; };
+  abrir(`<h3>⚙ Correia dentada — frota</h3><div class="muted" style="margin-bottom:8px">Controle de troca e de km da correia dentada da <b>frota Carsz</b> (sem Sentra, Kwid e Sandero). No topo ficam os veículos <b>sem km lançado</b> (${nSem}); depois os <b>mais próximos da troca</b>${nVenc?' — '+nVenc+' já vencida'+(nVenc===1?'':'s'):''}. Digite o km da última troca e salve; só as linhas alteradas são gravadas.</div>
     <label>Intervalo padrão para as placas novas (km)</label><input id="crl_int" inputmode="numeric" value="${CORREIA_INT}" style="max-width:160px">
-    <div class="tbl" style="max-height:52vh;overflow:auto;margin-top:8px"><table style="min-width:0"><tr><th>Placa</th><th>Modelo · motorista</th><th>Km atual</th><th>Km da última troca</th><th>Situação</th></tr>${vs.length?vs.map(lin).join(''):'<tr><td colspan=5 class="muted">Nenhum veículo da frota cadastrado.</td></tr>'}</table></div>
+    <div class="tbl" style="max-height:52vh;overflow:auto;margin-top:8px"><table style="min-width:0"><tr><th>Placa</th><th>Modelo · motorista</th><th>Km atual</th><th>Próxima troca</th><th>Km da última troca</th><th>Situação</th></tr>${vs.length?vs.map(lin).join(''):'<tr><td colspan=6 class="muted">Nenhum veículo da frota cadastrado.</td></tr>'}</table></div>
     <div class="act"><button class="sec" onclick="fechar()">Fechar</button><button class="pri" id="crl_go" onclick="motCorreiaLoteSalvar()">Salvar alterações</button></div>`);
 }
 async function motCorreiaLoteSalvar(){
@@ -4433,7 +4436,7 @@ const candTri = c => c.triagem||'incompleta';
 const CAND_FLT=[
   ['apto','✅ Aptos',c=>['aguardando_docs','docs_completos'].includes(candTri(c))],
   ['naoapto','⛔ Não aptos',c=>['nao_apto','reprovado'].includes(candTri(c))],
-  ['restr','🔴 Com restrição',c=>c.restricao==='sim'],
+  ['semrestr','✅ Sem restrição no nome',c=>c.restricao==='nao'],
   ['proc','🚫 Reprovado por processos',c=>c.processos==='sim'],
   ['semcomp','🏠 Sem comprovante no nome',c=>c.compNome==='nao'],
   ['aval','👥 Com avalista',c=>!!c.precisaAval&&c.avTem==='sim'],
@@ -4498,7 +4501,7 @@ function candListaHtml(){
   base=base.filter(c=>fl.every(k=>(CAND_FLT.find(x=>x[0]===k)||[0,0,()=>true])[2](c)));
   const ord=(a,b)=>(candPend(b)-candPend(a))||String(b.ultMsgCand||b.criadoEm||'').localeCompare(String(a.ultMsgCand||a.criadoEm||''));
   const cols=CAND_COLS.map(([k,r])=>({k,r,l:base.filter(c=>c.status===k).sort(ord)}));
-  const resumo=`<div class="mx-fil" id="cand_filtros">${cols.map(c=>`<button type="button" class="mx-chip" onclick="candIrCol('${c.k}')">${c.r.split(' ').slice(1).join(' ')} <b>${c.l.length}</b></button>`).join('')}${nFora?`<button type="button" class="mx-chip${S.candFora?' on':''}" title="Candidatos antigos de Zona Sul, Zona Oeste e ABC (não atendemos mais)" onclick="S.candFora=!S.candFora;render()">Fora da área <b>${nFora}</b></button>`:''}<button type="button" class="mx-chip" style="opacity:.7" onclick="candFiltrar('recusado')">Recusados <b>${all.filter(c=>c.status==='recusado').length}</b></button></div>`;
+  const resumo=`<div class="mx-fil" id="cand_filtros">${cols.map(c=>`<button type="button" class="mx-chip" onclick="candIrCol('${c.k}')">${c.r.split(' ').slice(1).join(' ')} <b>${c.l.length}</b></button>`).join('')}${nFora?`<button type="button" class="mx-chip${S.candFora?' on':''}" title="Candidatos antigos de Zona Sul, Zona Oeste e ABC (não atendemos mais)" onclick="S.candFora=!S.candFora;render()">Fora da área <b>${nFora}</b></button>`:''}${candNaoAptos().length?`<button type="button" class="mx-chip" id="cand_elim_btn" style="border-color:var(--bad);color:var(--bad)" onclick="candEliminarNaoAptos()">🗑 Eliminar não aptos <b>${candNaoAptos().length}</b></button>`:''}<button type="button" class="mx-chip" style="opacity:.7" onclick="candFiltrar('recusado')">Recusados <b>${all.filter(c=>c.status==='recusado').length}</b></button></div>`;
   const regs=`<option value="">Todas as regiões</option>`+CAND_REG_ATENDE.map(k=>`<option value="${k}"${S.candReg===k?' selected':''}>${CAND_REG[k]}</option>`).join('');
   const apps=`<option value="">Todos os apps</option>`+Object.keys(CAND_APP).map(k=>`<option value="${k}"${S.candApp===k?' selected':''}>${CAND_APP[k]}</option>`).join('');
   const barra=`<div class="cand-bar"><input id="cand_busca" placeholder="🔍 Buscar nome, telefone ou e-mail" value="${esc(S.candBusca||'')}" oninput="S.candBusca=this.value;render();(function(){var e=document.getElementById('cand_busca');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}})()"><select onchange="S.candReg=this.value;render()">${regs}</select><select onchange="S.candApp=this.value;render()">${apps}</select><button type="button" class="mx-chip${S.candSo?' on':''}" onclick="S.candSo=!S.candSo;render()">💬 Só com mensagem nova</button></div>`;
@@ -4669,6 +4672,26 @@ async function candVerDoc(did){
     abrir(`<h3>${esc(t)}</h3><p class="muted">${esc(d.nome||'')} · enviado ${esc(motDiaHoraSP(d.em))}</p>${corpo}<div class="act">${baixar}<button class="pri" onclick="fechar()">Fechar</button></div>`);
     if(!d.visto){ try{ await S.db.doc('mot_cand_docs/'+did).update({visto:true,vistoPor:(S.perfil&&S.perfil.nome)||'',vistoEm:agoraIso()}); d.visto=true; }catch(e){ console.warn(e); } }
   }catch(e){ abrir(`<h3>${esc(t)}</h3><p class="muted">Não consegui abrir o arquivo agora.</p><div class="act"><button class="pri" onclick="fechar()">Fechar</button></div>`); }
+}
+// candidatos considerados NÃO APTOS na triagem (não conta quem já virou motorista)
+const candNaoAptos = () => (S.cands||[]).filter(c=>c.status!=='virou'&&['nao_apto','reprovado'].includes(candTri(c)));
+function candEliminarNaoAptos(){
+  const l=candNaoAptos(); if(!l.length){ toast('Nenhum candidato não apto'); return; }
+  abrir(`<h3>🗑 Eliminar candidatos não aptos</h3><p>Serão apagados <b>${l.length}</b> cadastro${l.length>1?'s':''}, com a conversa e todos os documentos enviados:</p>
+    <div class="muted" style="max-height:30vh;overflow:auto;margin:6px 0">${l.map(c=>`• ${esc(c.nome||'')} · ${esc(CAND_TRI[candTri(c)][0].replace(/^[^ ]+ /,''))}`).join('<br>')}</div>
+    <div class="alert bad" style="margin:8px 0"><b>Não dá para desfazer.</b> Quem for apagado perde o acesso à Área do Cliente.</div>
+    <div class="act"><button class="sec" onclick="fechar()">Cancelar</button><button class="pri danger" id="cand_elim_ok" onclick="candEliminarNaoAptosOk()">Eliminar ${l.length}</button></div>`);
+}
+async function candEliminarNaoAptosOk(){
+  const l=candNaoAptos(), b=document.getElementById('cand_elim_ok'); if(b) b.disabled=true; let ok=0;
+  try{
+    for(const c of l){
+      for(const d of candDocsDe(c.id)){ if(d.fileId){ const {error}=await sb.from('mot_cand_img').delete().eq('id',d.fileId); if(error) throw error; } await S.db.doc('mot_cand_docs/'+d.id).delete(); }
+      for(const x of candMsgsDe(c.id)) await S.db.doc('mot_cand_msgs/'+x.id).delete();
+      await S.db.doc('mot_candidatos/'+c.id).delete(); ok++;
+    }
+    S.candAtual=null; S.candRapido=null; fechar(); toast(ok+' candidato'+(ok>1?'s':'')+' não apto'+(ok>1?'s':'')+' eliminado'+(ok>1?'s':'')); await motRecarregar(); render();
+  }catch(e){ if(b) b.disabled=false; erroSalvar('eliminar os candidatos não aptos',e); await motRecarregar(); }
 }
 async function candExcluir(id){
   const c=(S.cands||[]).find(y=>y.id===id); if(!c) return;
@@ -4999,7 +5022,7 @@ if('serviceWorker' in navigator){
 </script>
 <script>
 /* selo de versão (canto da tela) — serve só para conferir qual versão está no ar */
-(function(){ var v='Painel v18.24-B'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='Painel v18.24-C'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 </script>
