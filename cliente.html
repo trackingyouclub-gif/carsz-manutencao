@@ -193,7 +193,7 @@ const LS = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null
 const ATD_AV='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImdBIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2I4MmY2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWQ0ZWQ4Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxjaXJjbGUgY3g9IjEwMCIgY3k9IjEwMCIgcj0iMTAwIiBmaWxsPSJ1cmwoI2dBKSIvPgo8Y2lyY2xlIGN4PSIxMDAiIGN5PSIxMDgiIHI9IjQwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMTAiLz4KICAgIDxjaXJjbGUgY3g9IjEwMCIgY3k9IjEwOCIgcj0iOC44IiBmaWxsPSIjZmZmIi8+CiAgICA8cGF0aCBkPSJNNjUuMCAxMDggTDkxLjIgMTA4IE0xMDguOCAxMDggTDEzNS4wIDEwOCBNMTAwIDExNi44IEwxMDAgMTQzLjAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI5LjAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cGF0aCBkPSJNNDQgMTEyIEM0NCA2MiA3MCA0MCAxMDAgNDAgQzEzMCA0MCAxNTYgNjIgMTU2IDExMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZiODAwIiBzdHJva2Utd2lkdGg9IjEyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHJlY3QgeD0iMzQiIHk9Ijk2IiB3aWR0aD0iMjIiIGhlaWdodD0iNDAiIHJ4PSIxMSIgZmlsbD0iI2ZmYjgwMCIvPjxyZWN0IHg9IjE0NCIgeT0iOTYiIHdpZHRoPSIyMiIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjZmZiODAwIi8+CjxwYXRoIGQ9Ik0xNTUgMTMwIEMxNTUgMTU2IDEzOCAxNjQgMTEyIDE2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZiODAwIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8Y2lyY2xlIGN4PSIxMDgiIGN5PSIxNjQiIHI9IjgiIGZpbGw9IiNmZmI4MDAiLz48L3N2Zz4='; const atdImg=px=>`<img class="atd" src="${ATD_AV}" alt="" width="${px||22}" height="${px||22}">`; // avatar genérico do Atendente Carsz (nunca foto nem nome de quem responde)
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // regiões atendidas para motoristas novos (cadastros antigos podem ter outras e continuam aparecendo na equipe)
-const REG = {zona_leste:'Zona Leste',zona_norte:'Zona Norte',guarulhos:'Guarulhos'};
+const REG = {zona_leste:'Zona Leste',extremo_leste:'Extremo Leste',zona_norte:'Zona Norte',guarulhos:'Guarulhos',itaquaquecetuba:'Itaquaquecetuba',ferraz:'Ferraz de Vasconcelos',suzano:'Suzano',poa:'Poá'};
 const APPS = {uber:'Uber','99':'99',indrive:'inDrive',mais_de_um:'Mais de um aplicativo',outro:'Outro'};
 const LGPD_VERSAO = '2026-11-19-v1';
 const DOCS = {
@@ -564,7 +564,7 @@ setInterval(()=>{ if(S.token&&document.visibilityState==='visible') carregar(fal
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') carregar(false); });
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(e=>console.warn('service worker não registrado:',e)); }); }
 render(); if(S.token) carregar(true);
-(function(){ var v='Cliente v1.3-B'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='Cliente v1.3-C'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 
