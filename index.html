@@ -3645,12 +3645,13 @@ async function motCorreiaSalvar(id){
 }
 // tela única da frota: lista todas as placas e um campo para o km da última troca de cada uma
 function motCorreiaLote(){
-  const vs=(S.veic||[]).filter(v=>v.placa).sort((a,b)=>(a.placa||'').localeCompare(b.placa||''));
+  const dono={}; (S.mots||[]).filter(m=>m.ativo!==false&&m.veiculoId).forEach(m=>{ if(!dono[m.veiculoId]) dono[m.veiculoId]=m.nome||''; });
+  const vs=(S.veic||[]).filter(v=>v.placa&&dono[v.id]!==undefined).sort((a,b)=>(a.placa||'').localeCompare(b.placa||''));
   const lin=v=>{ const i=correiaInfoV(v); const st=!i.lancada?'<span class="tag neu">sem km</span>':i.faltam<=0?'<span class="tag bad">vencida</span>':`<span class="tag ${i.faltam<=1000?'bad':i.faltam<=5000?'warn':'ok'}">faltam ${fmtKm(i.faltam)}</span>`;
-    return `<tr data-crl="${v.id}"><td><span class="plate">${esc(v.placa)}</span></td><td>${esc(v.modelo||'')}</td><td>${i.km?fmtKm(i.km):'—'}</td><td><input class="crl_km" data-vid="${v.id}" data-orig="${i.lancada?esc(String(i.c.ultimaTrocaKm||'')):''}" inputmode="numeric" placeholder="km da última troca" value="${i.lancada?esc(String(i.c.ultimaTrocaKm||'')):''}" style="width:140px"></td><td>${st}</td></tr>`; };
-  abrir(`<h3>⚙ Correia dentada — frota</h3><div class="muted" style="margin-bottom:8px">Digite o km da última troca da correia dentada de cada veículo e salve. Só as linhas alteradas são gravadas.</div>
+    return `<tr data-crl="${v.id}"><td><span class="plate">${esc(v.placa)}</span></td><td>${esc(v.modelo||'')}<div class="muted" style="font-size:12px">${esc(dono[v.id]||'')}</div></td><td>${i.km?fmtKm(i.km):'—'}</td><td><input class="crl_km" data-vid="${v.id}" data-orig="${i.lancada?esc(String(i.c.ultimaTrocaKm||'')):''}" inputmode="numeric" placeholder="km da última troca" value="${i.lancada?esc(String(i.c.ultimaTrocaKm||'')):''}" style="width:140px"></td><td>${st}</td></tr>`; };
+  abrir(`<h3>⚙ Correia dentada — frota</h3><div class="muted" style="margin-bottom:8px">Lista as placas dos <b>motoristas cadastrados e ativos</b> (veículos sem motorista ficam de fora). Digite o km da última troca da correia dentada de cada veículo e salve. Só as linhas alteradas são gravadas.</div>
     <label>Intervalo padrão para as placas novas (km)</label><input id="crl_int" inputmode="numeric" value="${CORREIA_INT}" style="max-width:160px">
-    <div class="tbl" style="max-height:52vh;overflow:auto;margin-top:8px"><table style="min-width:0"><tr><th>Placa</th><th>Modelo</th><th>Km atual</th><th>Km da última troca</th><th>Situação</th></tr>${vs.length?vs.map(lin).join(''):'<tr><td colspan=5 class="muted">Nenhum veículo cadastrado.</td></tr>'}</table></div>
+    <div class="tbl" style="max-height:52vh;overflow:auto;margin-top:8px"><table style="min-width:0"><tr><th>Placa</th><th>Modelo · motorista</th><th>Km atual</th><th>Km da última troca</th><th>Situação</th></tr>${vs.length?vs.map(lin).join(''):'<tr><td colspan=5 class="muted">Nenhum motorista ativo com placa.</td></tr>'}</table></div>
     <div class="act"><button class="sec" onclick="fechar()">Fechar</button><button class="pri" id="crl_go" onclick="motCorreiaLoteSalvar()">Salvar alterações</button></div>`);
 }
 async function motCorreiaLoteSalvar(){
@@ -4873,7 +4874,7 @@ if('serviceWorker' in navigator){
 </script>
 <script>
 /* selo de versão (canto da tela) — serve só para conferir qual versão está no ar */
-(function(){ var v='Painel v18.22-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='Painel v18.22-C'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 </script>
