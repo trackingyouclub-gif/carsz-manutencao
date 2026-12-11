@@ -411,6 +411,13 @@ function alertaOleo(r){
   const txt=o.nivel==='vencida'?`Leve o carro à oficina. A próxima troca era em ${fmtKmN(o.proxima)} km.`:`Próxima troca: ${fmtKmN(o.proxima)} km. Km informado: ${fmtKmN(o.kmAtual)}${o.kmEm?' ('+fmtD(o.kmEm)+')':''}.${o.faltam<=100?'':' Agende com a Carsz.'}`;
   return `<div class="alert ${cls}" id="alerta_oleo" data-nivel="${o.nivel}"><b class="t">${tit}</b><div class="txt">${txt}</div><button class="btn sm" onclick="irPara('manut')">🛠 Resolver agora · pedir manutenção</button></div>`;
 }
+function alertaCorreia(r){
+  const c=r.correia; if(!c) return '';
+  const n=fmtKmN(Math.abs(c.faltam)); const cls=c.nivel==='amarelo'?'warn':c.nivel==='laranja'?'org':'bad';
+  const tit=c.nivel==='vencida'?`⚙ CORREIA DENTADA VENCIDA há ${n} km`:`⚙ Troca da correia dentada em ${n} km`;
+  const txt=c.nivel==='vencida'?`Risco de quebra do motor. Leve o carro à oficina: a troca era em ${fmtKmN(c.proxima)} km.`:`Próxima troca: ${fmtKmN(c.proxima)} km. Km informado: ${fmtKmN(c.kmAtual)}. Se a correia romper, o motor quebra. Agende com a Carsz.`;
+  return `<div class="alert ${cls}" id="alerta_correia" data-nivel="${c.nivel}"><b class="t">${tit}</b><div class="txt">${txt}</div><button class="btn sm" id="btn_resolver_correia" onclick="irPara('manut');setTimeout(()=>{const d=document.getElementById('ag_desc');if(d&&!d.value)d.value='Troca da correia dentada'},50)">🛠 Resolver agora · pedir manutenção</button></div>`;
+}
 async function enviarFoto(tipo,input){
   const file=input.files&&input.files[0]; if(!file) return;
   const lb=document.getElementById('fb_'+tipo); S.ocupado=true; if(lb) lb.firstChild.textContent='Enviando…';
@@ -459,6 +466,7 @@ function itensCarrossel(r){
   if(rec) L.push({id:'fotos',n:'y',ico:'📷',tit:'Refazer '+rec+(rec>1?' fotos':' foto'),sub:'A equipe recusou — envie de novo, com a foto nítida.',ir:"abrirResolver('fotos')"});
   else if(faltaF&&!bloqFotos(r)) L.push({id:'fotos',n:f.status==='atrasada'?'r':'y',ico:'📷',tit:f.status==='atrasada'?'Fotos da semana atrasadas':'Fotos da semana pendentes',sub:'Painel (com o km) e etiqueta de óleo (com o km da próxima troca).',ir:"abrirResolver('fotos')"});
   const o=r.oleo; if(o){ const n=fmtKmN(Math.abs(o.faltam)); L.push({id:'oleo',n:o.nivel==='vencida'?'r':'y',ico:'🛢',tit:o.nivel==='vencida'?'Troca de óleo vencida há '+n+' km':'Troca de óleo em '+n+' km',sub:'Agende a manutenção com a Carsz.',ir:"irPara('manut')"}); }
+  const cb=r.correia; if(cb){ const n=fmtKmN(Math.abs(cb.faltam)); L.push({id:'correia',n:cb.nivel==='vencida'||cb.nivel==='vermelho'?'r':'y',ico:'⚙',tit:cb.nivel==='vencida'?'Correia dentada vencida há '+n+' km':'Troca da correia dentada em '+n+' km',sub:'Risco de quebra do motor. Agende a manutenção com a Carsz.',ir:"irPara('manut');setTimeout(()=>{const d=document.getElementById('ag_desc');if(d&&!d.value)d.value='Troca da correia dentada'},50)"}); }
   const man=avisosAmarelos(r).find(a=>a.id==='manut'); if(man) L.push({id:'manut',n:'y',ico:'🛠',tit:man.tit,sub:man.sub,ir:"irPara('manut')"});
   if(f.aguardando_conferencia) L.push({id:'conf',n:'b',ico:'⏳',tit:'Fotos enviadas · em conferência',sub:'A equipe confere e dá baixa.',ir:''});
   if(r.nao_lidas) L.push({id:'chat',n:'b',ico:'💬',tit:r.nao_lidas+' resposta'+(r.nao_lidas>1?'s':'')+' nova'+(r.nao_lidas>1?'s':'')+' da Carsz',sub:'Toque para ler no chat.',ir:'irChat()'});
@@ -691,7 +699,7 @@ function quadroPagamento(r,comAcoes){
   const btnProm=comAcoes&&!pe&&pend?`<button class="btn" onclick="formPromessa()">🤝 Prometer pagamento</button>`:'';
   const btnComp=comAcoes&&(pend||pe||pen.length||rec.length)?`<button class="btn ${btnProm||(!rec.length&&!pa)?'sec':''}" onclick="formComprovante()">🧾 ${rec.length?'Enviar de novo':'Enviar comprovante'}</button>`:'';
   const btnBloq=(comAcoes&&pend&&!pa)?`<button class="btn sec" onclick="irChat('bloqueio')">🔒 Falar sobre o bloqueio</button>`:'';
-  const btnAgora=(comAcoes&&pend)?`<button class="btn danger" id="btn_resolver_pag" onclick="${pa?'formComprovante()':"irPara('cobranca')"}">💳 Resolver agora</button>`:'';
+  const btnAgora=(comAcoes&&(pend||rec.length))?`<button class="btn danger" id="btn_resolver_pag" onclick="${pa||(!pend&&rec.length)?'formComprovante()':"irPara('cobranca')"}">💳 Resolver agora</button>`:'';
   const acoes=(btnProm||btnComp||btnBloq)?`<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">${btnAgora}${btnProm}${btnComp}${btnBloq}</div>`:'';
   if(pend&&pa){
     const dB=bl.data||pa.dataPrometida;
@@ -734,7 +742,8 @@ function telaInicio(r){
   if(!pagamentoOk(r)) urg+=quadroPagamento(r,true);   // 1º: financeiro, vermelho
   urg+=bloqFotosCard(r);                                // 2º: bloqueio por falta de fotos/checklist, laranja (secundário)
   urg+=alertaOleo(r);
-  if(r.nao_lidas) urg+=`<button class="btn sec" style="margin-bottom:10px" onclick="irChat()">💬 ${r.nao_lidas} resposta${r.nao_lidas>1?'s':''} nova${r.nao_lidas>1?'s':''} da Carsz</button>`;
+  urg+=alertaCorreia(r);
+  if(r.nao_lidas) urg+=`<button class="btn sec" style="margin-bottom:10px" id="btn_resolver_chat" onclick="irChat()">💬 Resolver agora · ler ${r.nao_lidas} resposta${r.nao_lidas>1?'s':''} nova${r.nao_lidas>1?'s':''} da Carsz</button>`;
   if(urg) h+=sec('Resolver agora',true)+urg;
   // 2) HOJE: verificações, fotos da semana, pedágio
   const ver=cartaoVerificacoes(r), ped=faixaPedagio(r);
@@ -786,9 +795,9 @@ function telaAvisos(r){
   const rec=(r.comprovantes||[]).filter(c=>c.status==='recusado');
   const g1=av.filter(avisoDePagamento), g2=av.filter(a=>!avisoDePagamento(a));
   const lab=(t,red)=>`<div class="sec-t${red?' red':''}">${t}</div>`;
-  let h=`<div class="t1" style="margin:4px 2px 0">Avisos</div>`+(r.oleo?lab('Resolver agora',true)+alertaOleo(r):'');
-  if(!av.length&&!rec.length) return h+(r.oleo?'':`<div class="empty">Nenhum aviso por enquanto.</div>`);
-  if(g1.length||rec.length) h+=lab('Pagamento e bloqueio',!!rec.length)+`<div class="card" id="av_pag">${rec.map(c=>`<div class="list-i"><div class="alert bad" style="margin:0"><b class="t" style="margin:0">✖ Comprovante recusado</b><div class="txt" style="margin:4px 0 8px;color:var(--ink)">${esc(c.recusadoMotivo||'Envie um comprovante legível.')}</div><button class="btn sm" onclick="formComprovante()">Enviar de novo</button></div></div>`).join('')}${g1.map(avisoHtml).join('')}</div>`;
+  let h=`<div class="t1" style="margin:4px 2px 0">Avisos</div>`+((r.oleo||r.correia)?lab('Resolver agora',true)+alertaOleo(r)+alertaCorreia(r):'');
+  if(!av.length&&!rec.length) return h+((r.oleo||r.correia)?'':`<div class="empty">Nenhum aviso por enquanto.</div>`);
+  if(g1.length||rec.length) h+=lab('Pagamento e bloqueio',!!rec.length)+`<div class="card" id="av_pag">${rec.map(c=>`<div class="list-i"><div class="alert bad" style="margin:0"><b class="t" style="margin:0">✖ Comprovante recusado</b><div class="txt" style="margin:4px 0 8px;color:var(--ink)">${esc(c.recusadoMotivo||'Envie um comprovante legível.')}</div><button class="btn sm" onclick="formComprovante()">🧾 Resolver agora · enviar de novo</button></div></div>`).join('')}${g1.map(avisoHtml).join('')}</div>`;
   if(g2.length) h+=lab('Gerais e manutenção')+`<div class="card" id="av_ger">${g2.map(avisoHtml).join('')}</div>`;
   return h;
 }
@@ -883,7 +892,7 @@ function telaChat(r){
 const BLOQ_OPCOES=[['desbloqueio','Já paguei, pedir desbloqueio','Anexe o comprovante (opcional).'],['contestar','Não concordo com o bloqueio','Explique o que aconteceu.'],['roubo','🚨 Veículo roubado ou furtado','Bloqueio de emergência. Ligue 190 e registre o B.O.'],['duvida','Outra dúvida sobre bloqueio','']];
 function formBloqueioChat(r){
   const bl=((r.motorista||{}).bloqueio||{}).status||'normal'; const t=S.bloqTipo||'desbloqueio'; const v=r.veiculo;
-  const sit=bl==='bloqueado'?`<div class="alert bad"><b class="t">🔒 Veículo bloqueado</b><div class="txt">${esc(((r.motorista||{}).bloqueio||{}).motivo||'Para pedir o desbloqueio, escolha abaixo.')}</div></div>`
+  const sit=bl==='bloqueado'?`<div class="alert bad"><b class="t">🔒 VEÍCULO BLOQUEADO · ${bloqFotos(r)?'FALTA DE CHECKLIST (FOTOS)':'FALTA DE PAGAMENTO'}</b><div class="txt">${esc(((r.motorista||{}).bloqueio||{}).motivo||'Para pedir o desbloqueio, escolha abaixo.')}</div>${bloqFotos(r)?`<button class="btn danger sm" id="btn_resolver_bloqf_chat" onclick="fecharSheet();irAv('fotos')">📷 Resolver agora</button>`:''}</div>`
     :bl==='programado'?`<div class="alert warn"><b class="t">⚠ Bloqueio programado${((r.motorista||{}).bloqueio||{}).data?' para '+fmtD(r.motorista.bloqueio.data):''}</b><div class="txt">${esc(((r.motorista||{}).bloqueio||{}).motivo||'')}</div></div>`
     :`<div class="alert ok"><b class="t" style="margin:0">✅ Seu veículo não está bloqueado</b></div>`;
   return sit+`<div class="card" id="bloq_form"><h3>O que você precisa?</h3>
@@ -1115,7 +1124,7 @@ if(S.token) atualizar(true);
 </script>
 <script>
 /* selo de versão (canto da tela) — serve só para conferir qual versão está no ar */
-(function(){ var v='App v18.24-B'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='App v18.25-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 </script>
