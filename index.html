@@ -3648,11 +3648,15 @@ async function motCorreiaSalvar(id){
 // tela única da frota: lista todas as placas e um campo para o km da última troca de cada uma
 function motCorreiaLote(){
   const peso=v=>(S.mots||[]).some(m=>m.ativo!==false&&(m.veiculoId===v.id||(m.reserva&&m.reserva.veiculoId===v.id)))*8+(v.correia&&v.correia.proximaKm?4:0)+((v.oleo&&v.oleo.base===true)?2:0)+(+v.km>0?1:0);
-  const porPlaca=new Map(); (S.veic||[]).filter(v=>v.placa&&isFrota(v)&&!semCorreia(v)).forEach(v=>{ const k=normPlaca(v.placa), o=porPlaca.get(k); if(!o||peso(v)>peso(o)) porPlaca.set(k,v); });
-  const vs=[...porPlaca.values()].sort((a,b)=>(a.placa||'').localeCompare(b.placa||''));
+  // placa com letra O/I no lugar de 0/1 (erro de digitação, ex.: GIWOF41 x GIW0F41) conta como a mesma placa
+  const chave=pl=>{ const n=normPlaca(pl); return n.length===7?n.split('').map((c,i)=>(i===3||i===5||i===6)?(c==='O'?'0':c==='I'?'1':c):c).join(''):n; };
+  const fmtOk=v=>{ const n=normPlaca(v.placa); return n.length===7&&/[0-9]/.test(n[3])&&/[0-9]/.test(n[5])&&/[0-9]/.test(n[6]); };
+  const rep={}; (S.veic||[]).filter(v=>v.placa&&isFrota(v)&&!semCorreia(v)).forEach(v=>{ (rep[chave(v.placa)]=rep[chave(v.placa)]||[]).push(v.placa); });
+  const porPlaca=new Map(); (S.veic||[]).filter(v=>v.placa&&isFrota(v)&&!semCorreia(v)).forEach(v=>{ const k=chave(v.placa), o=porPlaca.get(k); const pv=peso(v)+(fmtOk(v)?.5:0); if(!o||pv>o.pv) porPlaca.set(k,{v,pv}); });
+  const vs=[...porPlaca.values()].map(z=>z.v).sort((a,b)=>(a.placa||'').localeCompare(b.placa||''));
   const dono={}; (S.mots||[]).filter(m=>m.ativo!==false&&m.veiculoId).forEach(m=>{ if(!dono[m.veiculoId]) dono[m.veiculoId]=m.nome||''; });
   const lin=v=>{ const i=correiaInfoV(v); const st=!i.lancada?'<span class="tag neu">sem km</span>':i.faltam<=0?'<span class="tag bad">vencida</span>':`<span class="tag ${i.faltam<=1000?'bad':i.faltam<=5000?'warn':'ok'}">faltam ${fmtKm(i.faltam)}</span>`;
-    return `<tr data-crl="${v.id}"><td><span class="plate">${esc(v.placa)}</span></td><td>${esc(v.modelo||'')}<div class="muted" style="font-size:12px">${esc(dono[v.id]||'')}</div></td><td>${i.km?fmtKm(i.km):'—'}</td><td><input class="crl_km" data-vid="${v.id}" data-orig="${i.lancada?esc(String(i.c.ultimaTrocaKm||'')):''}" inputmode="numeric" placeholder="km da última troca" value="${i.lancada?esc(String(i.c.ultimaTrocaKm||'')):''}" style="width:140px"></td><td>${st}</td></tr>`; };
+    return `<tr data-crl="${v.id}"><td><span class="plate">${esc(v.placa)}</span></td><td>${esc(v.modelo||'')}<div class="muted" style="font-size:12px">${esc(dono[v.id]||'')}</div>${(rep[chave(v.placa)]||[]).length>1?`<div style="font-size:12px;color:#b45309">⚠ placa cadastrada 2× (${esc([...new Set(rep[chave(v.placa)])].join(' / '))}) — corrigir em Veículos</div>`:''}</td><td>${i.km?fmtKm(i.km):'—'}</td><td><input class="crl_km" data-vid="${v.id}" data-orig="${i.lancada?esc(String(i.c.ultimaTrocaKm||'')):''}" inputmode="numeric" placeholder="km da última troca" value="${i.lancada?esc(String(i.c.ultimaTrocaKm||'')):''}" style="width:140px"></td><td>${st}</td></tr>`; };
   abrir(`<h3>⚙ Correia dentada — frota</h3><div class="muted" style="margin-bottom:8px">Lista toda a <b>frota Carsz</b>, menos Sentra, Kwid e Sandero (não têm correia dentada). Digite o km da última troca da correia dentada de cada veículo e salve. Só as linhas alteradas são gravadas.</div>
     <label>Intervalo padrão para as placas novas (km)</label><input id="crl_int" inputmode="numeric" value="${CORREIA_INT}" style="max-width:160px">
     <div class="tbl" style="max-height:52vh;overflow:auto;margin-top:8px"><table style="min-width:0"><tr><th>Placa</th><th>Modelo · motorista</th><th>Km atual</th><th>Km da última troca</th><th>Situação</th></tr>${vs.length?vs.map(lin).join(''):'<tr><td colspan=5 class="muted">Nenhum veículo da frota cadastrado.</td></tr>'}</table></div>
@@ -4878,7 +4882,7 @@ if('serviceWorker' in navigator){
 </script>
 <script>
 /* selo de versão (canto da tela) — serve só para conferir qual versão está no ar */
-(function(){ var v='Painel v18.22-E'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='Painel v18.22-F'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 </script>
