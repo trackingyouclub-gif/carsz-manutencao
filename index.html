@@ -3646,15 +3646,20 @@ async function motCorreiaSalvar(id){
   }catch(e){ erroSalvar('lançar o km da correia dentada',e); }
 }
 // tela única da frota: lista todas as placas e um campo para o km da última troca de cada uma
-function motCorreiaLote(){
+// frota Carsz sem repetir placa (GIW0F41 x GIWOF41 contam como uma; fica o cadastro ligado a motorista ativo, com mais dados)
+function motFrotaVeics(semCorr){
   const peso=v=>(S.mots||[]).some(m=>m.ativo!==false&&(m.veiculoId===v.id||(m.reserva&&m.reserva.veiculoId===v.id)))*8+(v.correia&&v.correia.proximaKm?4:0)+((v.oleo&&v.oleo.base===true)?2:0)+(+v.km>0?1:0);
-  // placa com letra O/I no lugar de 0/1 (erro de digitação, ex.: GIWOF41 x GIW0F41) conta como a mesma placa
   const chave=pl=>{ const n=normPlaca(pl); return n.length===7?n.split('').map((c,i)=>(i===3||i===5||i===6)?(c==='O'?'0':c==='I'?'1':c):c).join(''):n; };
   const fmtOk=v=>{ const n=normPlaca(v.placa); return n.length===7&&/[0-9]/.test(n[3])&&/[0-9]/.test(n[5])&&/[0-9]/.test(n[6]); };
-  const rep={}; (S.veic||[]).filter(v=>v.placa&&isFrota(v)&&!semCorreia(v)).forEach(v=>{ (rep[chave(v.placa)]=rep[chave(v.placa)]||[]).push(v.placa); });
-  const porPlaca=new Map(); (S.veic||[]).filter(v=>v.placa&&isFrota(v)&&!semCorreia(v)).forEach(v=>{ const k=chave(v.placa), o=porPlaca.get(k); const pv=peso(v)+(fmtOk(v)?.5:0); if(!o||pv>o.pv) porPlaca.set(k,{v,pv}); });
+  const base=(S.veic||[]).filter(v=>v.placa&&isFrota(v)&&!(semCorr&&semCorreia(v)));
+  const rep={}; base.forEach(v=>{ (rep[chave(v.placa)]=rep[chave(v.placa)]||[]).push(v.placa); });
+  const porPlaca=new Map(); base.forEach(v=>{ const k=chave(v.placa), o=porPlaca.get(k); const pv=peso(v)+(fmtOk(v)?.5:0); if(!o||pv>o.pv) porPlaca.set(k,{v,pv}); });
   const vs=[...porPlaca.values()].map(z=>z.v).sort((a,b)=>(a.placa||'').localeCompare(b.placa||''));
   const dono={}; (S.mots||[]).filter(m=>m.ativo!==false&&m.veiculoId).forEach(m=>{ if(!dono[m.veiculoId]) dono[m.veiculoId]=m.nome||''; });
+  return {vs,dono,rep,chave};
+}
+function motCorreiaLote(){
+  const {vs,dono,rep,chave}=motFrotaVeics(true);
   const lin=v=>{ const i=correiaInfoV(v); const st=!i.lancada?'<span class="tag neu">sem km</span>':i.faltam<=0?'<span class="tag bad">vencida</span>':`<span class="tag ${i.faltam<=1000?'bad':i.faltam<=5000?'warn':'ok'}">faltam ${fmtKm(i.faltam)}</span>`;
     return `<tr data-crl="${v.id}"><td><span class="plate">${esc(v.placa)}</span></td><td>${esc(v.modelo||'')}<div class="muted" style="font-size:12px">${esc(dono[v.id]||'')}</div>${(rep[chave(v.placa)]||[]).length>1?`<div style="font-size:12px;color:#b45309">⚠ placa cadastrada 2× (${esc([...new Set(rep[chave(v.placa)])].join(' / '))}) — corrigir em Veículos</div>`:''}</td><td>${i.km?fmtKm(i.km):'—'}</td><td><input class="crl_km" data-vid="${v.id}" data-orig="${i.lancada?esc(String(i.c.ultimaTrocaKm||'')):''}" inputmode="numeric" placeholder="km da última troca" value="${i.lancada?esc(String(i.c.ultimaTrocaKm||'')):''}" style="width:140px"></td><td>${st}</td></tr>`; };
   abrir(`<h3>⚙ Correia dentada — frota</h3><div class="muted" style="margin-bottom:8px">Lista toda a <b>frota Carsz</b>, menos Sentra, Kwid e Sandero (não têm correia dentada). Digite o km da última troca da correia dentada de cada veículo e salve. Só as linhas alteradas são gravadas.</div>
@@ -3671,6 +3676,38 @@ async function motCorreiaLoteSalvar(){
     catch(e){ falhas.push((v?v.placa:z.vid)+': erro ao salvar'); } }
   if(b) b.disabled=false; if(falhas.length){ toast(ok+' lançada'+(ok===1?'':'s')+' · falhou: '+falhas.join(' | ')); motCorreiaLote(); } else { fechar(); toast(ok+' correia'+(ok===1?'':'s')+' dentada'+(ok===1?'':'s')+' lançada'+(ok===1?'':'s')); }
   motRecarregar();
+}
+
+// ---- aba Veículos: a equipe vê e altera o km atual de cada veículo da frota ----
+function motVeicTabHtml(){
+  const {vs,dono,rep,chave}=motFrotaVeics(false); const q=(S.motBusca||'').trim()?slug(S.motBusca):'';
+  const lst=vs.filter(v=>!q||slug([v.placa,v.modelo,dono[v.id]].join(' ')).includes(q));
+  const lin=v=>{ const km=motKmVeic(v), o=v.oleo||{}, ci=semCorreia(v)?null:correiaInfoV(v);
+    const em=o.base===true&&o.kmEm?` <span class="muted" style="font-size:12px">· ${esc(motAgo(o.kmEm))}</span>`:'';
+    const tag=(t,c)=>`<span class="tag ${c}">${t}</span>`;
+    const oleoT=o.base===true&&+o.proximaKm?(()=>{ const f=+o.proximaKm-km; return tag(f<=0?'vencido':'faltam '+fmtKm(f),f<=0?'bad':f<=500?'warn':'ok'); })():tag('sem etiqueta','neu');
+    const corT=semCorreia(v)?'<span class="muted">—</span>':(!ci||!ci.lancada?tag('sem km','neu'):ci.faltam<=0?tag('vencida','bad'):tag('faltam '+fmtKm(ci.faltam),ci.faltam<=1000?'bad':ci.faltam<=5000?'warn':'ok'));
+    return `<tr><td><span class="plate">${esc(v.placa)}</span></td><td>${esc(v.modelo||'')}<div class="muted" style="font-size:12px">${esc(dono[v.id]||'sem motorista')}</div>${(rep[chave(v.placa)]||[]).length>1?`<div style="font-size:12px;color:#b45309">⚠ placa cadastrada 2× (${esc([...new Set(rep[chave(v.placa)])].join(' / '))}) — corrigir em Frota</div>`:''}</td>
+      <td><b>${km?fmtKm(km):'—'}</b>${em}</td><td>${oleoT}</td><td>${corT}</td>
+      <td style="white-space:nowrap"><input class="vk_in" data-vid="${v.id}" inputmode="numeric" placeholder="novo km" style="width:120px" onkeydown="if(event.key==='Enter')motVeicKm('${v.id}')"> <button class="pri" style="min-height:36px;padding:4px 12px" onclick="motVeicKm('${v.id}')">Salvar</button></td></tr>`; };
+  return `<div id="mot_lista"></div><input id="mot_busca" placeholder="Buscar por placa, modelo ou motorista" value="${esc(S.motBusca)}" oninput="S.motBusca=this.value;render()" style="margin-bottom:10px">
+    <div class="muted" style="margin-bottom:8px">Frota Carsz (${lst.length}). Digite o km correto e salve. O km alimenta os alertas de óleo e de correia. Para <b>diminuir</b> o km será pedido o motivo.</div>
+    <div class="tbl"><table style="min-width:0"><tr><th>Placa</th><th>Modelo · motorista</th><th>Km atual</th><th>Óleo</th><th>Correia</th><th>Alterar km</th></tr>${lst.length?lst.map(lin).join(''):'<tr><td colspan=6 class="muted">Nenhum veículo encontrado.</td></tr>'}</table></div>`;
+}
+function motVeicKm(vid){
+  const v=(S.veic||[]).find(y=>y.id===vid); if(!v) return; const e=[...document.querySelectorAll('.vk_in')].find(z=>z.dataset.vid===vid);
+  const n=e?+String(e.value).replace(/\D/g,''):0; if(!n){ toast('Digite o km'); return; }
+  const atual=motKmVeic(v);
+  if(atual&&n<atual){ abrir(`<h3>Diminuir o km?</h3><div class="muted" style="margin-bottom:8px"><span class="plate">${esc(v.placa)}</span> · de ${fmtKm(atual)} para <b>${fmtKm(n)}</b></div>
+      <label>Motivo da correção (fica registrado com o seu nome)</label><input id="vk_motivo" placeholder="Ex.: km digitado errado pelo motorista">
+      <div class="act"><button class="sec" onclick="fechar()">Cancelar</button><button class="pri" onclick="motVeicKmGo('${vid}',${n})">Confirmar</button></div>`); return; }
+  motVeicKmGo(vid,n);
+}
+async function motVeicKmGo(vid,n){
+  const v=(S.veic||[]).find(y=>y.id===vid); if(!v) return; const motivo=val('vk_motivo')||null;
+  try{ const {data,error}=await sb.rpc('mot_km_veiculo_staff',{p_veiculo_id:vid,p_km:n,p_motivo:motivo}); if(error) throw error; if(data&&data.erro){ toast(data.erro); return; }
+    v.km=n; if(data&&data.oleo) v.oleo=data.oleo; fechar(); toast(`${v.placa}: km atualizado para ${fmtKm(n)}`); render(); motRecarregar();
+  }catch(e){ erroSalvar('alterar o km do veículo',e); }
 }
 function motReservaForm(id){
   const x=S.mots.find(y=>y.id===id); if(!x) return; const vagas=motVagas();
@@ -3968,6 +4005,8 @@ function motoristasView(m){
   } else if(aba==='acomp'){
     const ativo=filtroAtivo&&filtroAtivo[4]===2; const f=ativo?filtroAtivo[3]:(x=>x.ativo!==false&&g2.some(z=>z[3](x))); const l=ord(f);
     corpo=chips(g2)+(ativo?limpar(filtroAtivo,l.length):'')+`<div id="mot_lista"></div>`+rows(l);
+  } else if(aba==='veic'){
+    corpo=motVeicTabHtml();
   } else if(aba==='cand'){
     corpo=candListaHtml();
   } else {
@@ -3976,7 +4015,7 @@ function motoristasView(m){
   }
   m.innerHTML=`<div class="mx-pad"><div class="mx-barra"><h2>Motoristas</h2><button class="sec" onclick="motRankingModal()">🏆 Ranking</button><button class="sec" onclick="motAvisoForm('')">📢 Aviso geral</button><button class="sec" id="mot_rel_btn" onclick="motRelForm()" title="Publica os relatórios mensais em PDF para cada motorista ver no app">📄 Relatórios</button><button class="sec" id="mot_cr_btn" onclick="motCorreiaLote()" title="Lançar o km da última troca da correia dentada de cada veículo">⚙ Correias</button><button class="sec" id="mot_reserva_btn" onclick="motReservaToggle()" title="Liga ou desliga o botão de carro reserva no app dos motoristas">${motReservaAtivo()?'🚗 Reserva: ligado':'🚗 Reserva: desligado'}</button>${ehSuperadmin()?'<button class="sec" onclick="motAtendModal()">👥 Atendentes</button>':''}${motPodeCriar()?`<button class="sec" onclick="impAbrir()" title="Cadastra vários motoristas e placas de uma vez a partir da planilha">📥 Importar planilha</button><button class="pri" onclick="motForm('')">+ Novo motorista</button>`:''}</div>
     ${S.motOk?'':`<div class="lastinfo" style="background:var(--warn-bg);color:var(--warn)"><b>As tabelas do app do motorista ainda não existem no banco.</b> Rode o arquivo <b>motoristas.sql</b> (versão mais recente) no SQL Editor do Supabase e recarregue esta página.</div>`}
-    <div class="muted" id="wa_saida" style="margin:0 0 8px;font-size:13px">📲 WhatsApp: as mensagens devem sair do número <b>${WA_SAIDA_TXT}</b> (conferimos antes de abrir) · <a href="#" onclick="waDialogo('');return false">escolher o app</a></div><div class="mx-seg" id="mx_seg"><button type="button" data-aba="fazer" class="${aba==='fazer'?'on':''}" onclick="motAba('fazer')">Fazer agora${tarefas.length?`<b>${tarefas.length}</b>`:''}</button><button type="button" data-aba="acomp" class="${aba==='acomp'?'on':''}" onclick="motAba('acomp')">Acompanhar${nAcomp?`<b style="background:var(--warn)">${nAcomp}</b>`:''}</button><button type="button" data-aba="todos" class="${aba==='todos'?'on':''}" onclick="motAba('todos')">Todos</button><button type="button" data-aba="cand" class="${aba==='cand'?'on':''}" onclick="motAba('cand')">Candidatos${candPendTotal()?`<b>${candPendTotal()}</b>`:''}</button></div>
+    <div class="muted" id="wa_saida" style="margin:0 0 8px;font-size:13px">📲 WhatsApp: as mensagens devem sair do número <b>${WA_SAIDA_TXT}</b> (conferimos antes de abrir) · <a href="#" onclick="waDialogo('');return false">escolher o app</a></div><div class="mx-seg" id="mx_seg"><button type="button" data-aba="fazer" class="${aba==='fazer'?'on':''}" onclick="motAba('fazer')">Fazer agora${tarefas.length?`<b>${tarefas.length}</b>`:''}</button><button type="button" data-aba="acomp" class="${aba==='acomp'?'on':''}" onclick="motAba('acomp')">Acompanhar${nAcomp?`<b style="background:var(--warn)">${nAcomp}</b>`:''}</button><button type="button" data-aba="todos" class="${aba==='todos'?'on':''}" onclick="motAba('todos')">Todos</button><button type="button" data-aba="cand" class="${aba==='cand'?'on':''}" onclick="motAba('cand')">Candidatos${candPendTotal()?`<b>${candPendTotal()}</b>`:''}</button><button type="button" data-aba="veic" class="${aba==='veic'?'on':''}" onclick="motAba('veic')">🚗 Veículos</button></div>
     ${corpo}</div><button type="button" class="mx-fab" id="mx_fab" onclick="motIniciarCobranca()">＋ Bloqueio / Cobrança</button>`;
   setTimeout(motCarregarThumbs,0);
 }
@@ -4882,7 +4921,7 @@ if('serviceWorker' in navigator){
 </script>
 <script>
 /* selo de versão (canto da tela) — serve só para conferir qual versão está no ar */
-(function(){ var v='Painel v18.22-G'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='Painel v18.23-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 </script>
