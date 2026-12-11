@@ -3588,8 +3588,8 @@ async function motOleoConferido(id){
   catch(e){ erroSalvar('marcar como conferido',e); }
 }
 // ---- correia dentada: a equipe lança o km da última troca; alerta nos mesmos moldes da troca de óleo ----
-// intervalo padrão 60.000 km (ajustável por veículo) · avisa 5.000 km antes: amarelo ≤5.000 · laranja ≤3.000 · vermelho ≤1.000 · vencida ≤0
-const CORREIA_INT=60000;
+// intervalo padrão 80.000 km (ajustável por veículo) · avisa 5.000 km antes: amarelo ≤5.000 · laranja ≤3.000 · vermelho ≤1.000 · vencida ≤0
+const CORREIA_INT=80000;
 const motKmVeic = v => { const o=v.oleo||{}; return Math.max(o.base===true?(+o.kmAtual||0):0,+v.km||0); };
 function correiaInfoV(v){
   const c=v.correia||{}, km=motKmVeic(v);
@@ -4882,7 +4882,7 @@ if('serviceWorker' in navigator){
 </script>
 <script>
 /* selo de versão (canto da tela) — serve só para conferir qual versão está no ar */
-(function(){ var v='Painel v18.22-F'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='Painel v18.22-G'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 </script>
