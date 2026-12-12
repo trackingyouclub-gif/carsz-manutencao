@@ -3729,7 +3729,7 @@ async function motVeicKmGo(vid,n){
 
 // ---- Especialista tributário: quem procurou pelo site (só o administrador geral) ----
 const ESP_ST={novo:['Novo','info'],atend:['Em atendimento','warn'],contratou:['Contratou','ok'],nao:['Não contratou','neu']};
-const ESP_ORIG={cartao:'Cartão Vantagens',faq:'FAQ',site:'Site'};
+const ESP_ORIG={cartao:'Cartão Vantagens',parceiros:'Parceiros',faq:'FAQ',rastreio:'Rastreio e bloqueio',site:'Site'};
 async function espLeadsCarregar(){ try{ const sn=await S.db.collection('esp_leads').get(); S.espLeads=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.criadoEm||'').localeCompare(String(a.criadoEm||''))); }catch(e){ S.espLeads=S.espLeads||[]; S.espErro=String(e.message||e); } if(S.view==='espleads'&&!S._espBusy) render(); }
 function espLeadsView(m){
   if(!ehSuperadmin()){ m.innerHTML='<div class="empty">Esta tela é só do administrador geral.</div>'; return; }
@@ -3737,7 +3737,7 @@ function espLeadsView(m){
   if(!S._espIv){ S._espIv=setInterval(()=>{ if(S.view==='espleads'&&document.visibilityState==='visible'&&!S._espBusy){ S._espBusy=true; espLeadsCarregar().finally(()=>{ S._espBusy=false; }); } },20000); }
   const L=S.espLeads||[]; const per=S.espPer||'mes', st=S.espSt||'todos', q=(S.espQ||'').trim()?slug(S.espQ):'';
   const agora=new Date(), ini=per==='mes'?new Date(agora.getFullYear(),agora.getMonth(),1):per==='7d'?new Date(Date.now()-7*864e5):per==='hoje'?new Date(agora.getFullYear(),agora.getMonth(),agora.getDate()):null;
-  const noPer=L.filter(x=>!ini||new Date(x.criadoEm)>=ini);
+  const tipo=S.espTipo||'todos'; const noPer=L.filter(x=>(!ini||new Date(x.criadoEm)>=ini)&&(tipo==='todos'||(tipo==='rastreio')===(x.origem==='rastreio')));
   const lst=noPer.filter(x=>(st==='todos'||x.status===st)&&(!q||slug([x.nome,x.celular,x.codigo].join(' ')).includes(q)));
   const cnt=k=>noPer.filter(x=>x.status===k).length, hoje0=new Date(agora.getFullYear(),agora.getMonth(),agora.getDate()), ont0=new Date(+hoje0-864e5);
   const nHoje=L.filter(x=>new Date(x.criadoEm)>=hoje0).length, nOnt=L.filter(x=>{ const d=new Date(x.criadoEm); return d>=ont0&&d<hoje0; }).length;
@@ -3747,9 +3747,10 @@ function espLeadsView(m){
   const fmtEm=s=>{ const d=new Date(s); return isNaN(d)?'—':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); };
   const fmtTel=t=>{ const d=String(t||'').replace(/\D/g,''); return d.length===11?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d.length===10?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:d; };
   const linha=x=>`<tr data-esp="${esc(x.id)}"><td>${fmtEm(x.criadoEm)}</td><td><b>${esc(x.nome||'')}</b></td><td>${esc(fmtTel(x.celular))} <a href="https://wa.me/55${esc(String(x.celular||'').replace(/\D/g,''))}" target="_blank" rel="noopener" title="Abrir no WhatsApp">📲</a></td><td class="mono">${esc(x.codigo||'')}</td><td>${esc(ESP_ORIG[x.origem]||x.origem||'')}</td><td><select class="esp_sel" onchange="espMarcar('${esc(x.id)}',this.value)">${Object.entries(ESP_ST).map(([k,v])=>`<option value="${k}"${(x.status||'novo')===k?' selected':''}>${v[0]}</option>`).join('')}</select>${x.statusEm?`<div class="muted" style="font-size:11px">${esc(fmtEm(x.statusEm))}</div>`:''}</td></tr>`;
-  m.innerHTML=`<div class="mx-pad"><div class="mx-barra"><h2>🧾 Especialista tributário — leads</h2><span style="flex:1"></span><button class="sec" onclick="espExportar()">⬇ Exportar planilha</button></div>
+  m.innerHTML=`<div class="mx-pad"><div class="mx-barra"><h2>🧾 Leads do site (especialista e rastreio)</h2><span style="flex:1"></span><button class="sec" onclick="espExportar()">⬇ Exportar planilha</button></div>
     <div class="esp-kp"><div><b>${noPer.length}</b><span>procuraram ${per==='mes'?'este mês':per==='7d'?'nos últimos 7 dias':per==='hoje'?'hoje':'(total)'}</span></div><div><b>${nHoje}</b><span>hoje · ${nOnt} ontem</span></div><div><b>${cnt('contratou')}</b><span>contrataram (você marca)</span></div><div><b>${conv}%</b><span>conversão</span></div></div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">${pchip('hoje','Hoje')}${pchip('7d','7 dias')}${pchip('mes','Este mês')}${pchip('tudo','Tudo')}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">${[['todos','Todos os assuntos'],['esp','Especialista tributário'],['rastreio','Rastreio e bloqueio']].map(([k,l])=>`<button type="button" class="mx-chip${tipo===k?' on':''}" onclick="S.espTipo='${k}';render()">${l}</button>`).join('')}</div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${chip('todos','Todos',noPer.length)}${chip('novo','Novos',cnt('novo'))}${chip('atend','Em atendimento',cnt('atend'))}${chip('contratou','Contrataram',cnt('contratou'))}${chip('nao','Não contrataram',cnt('nao'))}</div>
     <input id="esp_q" placeholder="Buscar por nome, WhatsApp ou código" value="${esc(S.espQ||'')}" oninput="S.espQ=this.value;clearTimeout(S._espT);S._espT=setTimeout(()=>{render();const e=document.getElementById('esp_q');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}},250)" style="margin-bottom:10px">
     ${S.espErro&&!L.length?`<div class="alert warn">Não consegui carregar os leads (${esc(S.espErro)}). Rode o arquivo <b>especialista_leads.sql</b> no Supabase.</div>`:''}
