@@ -4276,7 +4276,7 @@ function motAssuntoPadrao(id){ const ms=(S.motMsgs||[]).filter(t=>t.motoristaId=
 // ---- atendentes por setor: o motorista só vê o nome do setor do assunto, não importa quem responde de verdade ----
 const MOT_SETORES={cobranca:'Cobrança',bloqueio:'Bloqueio',juridico:'Jurídico',atendimento:'Atendimento',operacoes:'Operações'};
 const MOT_SETOR_DE={pagamento:'cobranca',cobranca:'cobranca',bloqueio:'bloqueio',atendimento:'atendimento',manutencao:'operacoes',sinistro:'operacoes',documentos:'operacoes',juridico:'juridico',reserva:'operacoes',monitoramento:'cobranca',outros:'atendimento'};
-const MOT_ATEND_PADRAO={cobranca:['Rafaela'],bloqueio:['Jeferson','Camilo'],juridico:['Rodrigo'],atendimento:['Rafaela'],operacoes:['Flávio']};
+const MOT_ATEND_PADRAO={cobranca:['Rafaela','Leonardo'],bloqueio:['Jeferson','Camilo'],juridico:['Rodrigo'],atendimento:['Rafaela'],operacoes:['Flávio']};
 function motAtendentes(){ const c=S.motAtendCfg||{}; const o={}; for(const k of Object.keys(MOT_ATEND_PADRAO)){ const l=Array.isArray(c[k])?c[k].map(v=>String(v).trim()).filter(v=>v&&!(k==='cobranca'&&/^deivid$/i.test(v))):[]; o[k]=l.length?l:MOT_ATEND_PADRAO[k]; } return o; }
 function motHash(str){ let h=0; for(let i=0;i<str.length;i++){ h=(h*31+str.charCodeAt(i))>>>0; } return h; }
 function motAlias(id,assunto){ const setor=MOT_SETOR_DE[assunto]||'operacoes'; const l=motAtendentes()[setor]; return l[motHash(id+'|'+motDiaSP(agoraIso())+'|'+setor)%l.length]; }
