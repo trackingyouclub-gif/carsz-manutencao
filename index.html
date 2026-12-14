@@ -692,15 +692,15 @@ function statusVeic(v){ const al=alertasVeic(v); return al.some(a=>a.lvl==='bad'
 
 // ============ navegação ============
 const NAV_ADM=[['painel','Painel'],['frota','Frota'],['mot','Motoristas'],['os','Ordens de serviço'],['sin','Sinistros'],['pecas','Peças'],['rel','Relatórios'],['oficina','Usuários'],['cfg','Configurações']];
-const NAV_ICO={painel:'📊',frota:'🚗',mot:'👥',mmot:'👥',os:'🛠',sin:'💥',pecas:'🔩',rel:'📈',oficina:'👤',oficinas:'🏢',cfg:'⚙',mnova:'➕',mabertas:'📋',magenda:'📅',mconc:'✅',mhist:'🕘',matencao:'⚠',mfat:'💰',mrel:'📈',espleads:'🧾'};
-const NAV_GRP={painel:'Operação',frota:'Operação',mot:'Operação',os:'Operação',sin:'Operação',pecas:'Operação',rel:'Gestão',oficina:'Administração',oficinas:'Administração',espleads:'Administração',cfg:'Administração'};
+const NAV_ICO={painel:'📊',frota:'🚗',mot:'👥',mmot:'👥',os:'🛠',sin:'💥',pecas:'🔩',rel:'📈',oficina:'👤',oficinas:'🏢',cfg:'⚙',mnova:'➕',mabertas:'📋',magenda:'📅',mconc:'✅',mhist:'🕘',matencao:'⚠',mfat:'💰',mrel:'📈',espleads:'🧾',siteev:'🌐'};
+const NAV_GRP={painel:'Operação',frota:'Operação',mot:'Operação',os:'Operação',sin:'Operação',pecas:'Operação',rel:'Gestão',oficina:'Administração',oficinas:'Administração',espleads:'Administração',siteev:'Administração',cfg:'Administração'};
 const nl=(k,l)=>`<span class="ic">${NAV_ICO[k]||''}</span>${l}`;
 // cadastrar motorista: master e gestão da Matriz · excluir motorista/placa: só o master (vale o acesso REAL, mesmo no "ver como"); o banco também recusa para os demais
 const motPodeCriar=()=>{ const p=(S.real&&S.real.perfil)||S.perfil||{}; return p.papel==='superadmin'||(p.papel==='gestor'&&(!p.oficinaId||p.oficinaId==='matriz')); };
 const motPodeExcluir=()=>souMaster();
 const souMaster=()=>!!(((S.real&&S.real.perfil)||S.perfil||{}).papel==='superadmin');
 // aba "Oficinas" (rede de oficinas parceiras) só aparece para o administrador geral
-function navAdm(){ if(!ehSuperadmin()) return NAV_ADM; const n=[...NAV_ADM]; n.splice(n.findIndex(x=>x[0]==='cfg'),0,['oficinas','Oficinas'],['espleads','Especialista']); return n; }
+function navAdm(){ if(!ehSuperadmin()) return NAV_ADM; const n=[...NAV_ADM]; n.splice(n.findIndex(x=>x[0]==='cfg'),0,['oficinas','Oficinas'],['espleads','Especialista'],['siteev','Site (cliques)']); return n; }
 const NAV_MEC=[['mnova','Nova OS'],['mabertas','OS abertas'],['magenda','Agendamentos'],['mconc','OS concluídas'],['mhist','Histórico por placa']];
 // "Atenção" é uma cópia dos alertas do painel do administrador (manutenções vencidas/próximas),
 // só da frota Carsz — visível pro mecânico chefe e pro responsável de oficina parceira, não pro
@@ -851,7 +851,7 @@ function render(){
   const m=document.getElementById('main');
   if(!S.cfg){ m.innerHTML='<div class="empty">Carregando dados…</div>'; return; }
   const keep=preservar(m);
-  ({painel,rel:relView,frota,os:osView,sin,pecas:pecasView,oficina:oficinaView,cfg,mnova,mabertas,magenda,mconc,mhist,matencao,mfat,mrel:mrelView,oficinas:oficinasView,espleads:espLeadsView,mot:motoristasView,mmot:motoristasView})[S.view](m);
+  ({painel,rel:relView,frota,os:osView,sin,pecas:pecasView,oficina:oficinaView,cfg,mnova,mabertas,magenda,mconc,mhist,matencao,mfat,mrel:mrelView,oficinas:oficinasView,espleads:espLeadsView,siteev:siteStatsView,mot:motoristasView,mmot:motoristasView})[S.view](m);
   restaurar(keep);
   if(!S.mec){ const nb=S.veic.filter(v=>statusVeic(v)==='bad').length; const b=document.querySelector('nav [data-v=painel]'); if(b) b.innerHTML=nl('painel','Painel')+(nb?`<span class="n">${nb}</span>`:''); }
   else {
@@ -3766,6 +3766,51 @@ function espExportar(){
   const L=S.espLeads||[]; const c=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
   const csv='﻿'+['Data;Nome;WhatsApp;Codigo;Origem;Situacao;Situacao em'].concat(L.map(x=>[x.criadoEm,x.nome,x.celular,x.codigo,ESP_ORIG[x.origem]||x.origem,(ESP_ST[x.status||'novo']||[''])[0],x.statusEm||''].map(c).join(';'))).join('\r\n');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download='leads_especialista_'+new Date().toISOString().slice(0,10)+'.csv'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
+}
+// ---- Cliques e visitas do site carsz.com.br (só o administrador geral; dados do SQL site_eventos.sql, sem dados pessoais) ----
+const SITE_BOTOES=[['Alugar agora (menu do topo)','alugar_menu'],['Alugar agora (início)','alugar_topo'],['Alugar agora (faixa amarela)','alugar_cta'],['Área do Motorista (menu)','menu_motorista'],['Vantagens → Parceiros','vantagens_parceiros'],['Card Seguro Loovi','card_loovi'],['Card TrackingYou · Pedir cotação','card_trackingyou'],['Card Especialista tributário','card_especialista'],['Dúvidas sobre o seguro Loovi','faq_loovi'],['Dúvidas sobre o rastreamento','faq_trackingyou'],['Dúvidas sobre a reforma','faq_reforma']];
+const SITE_SECOES=[['Início (visitas)','pagina'],['Depoimentos','sec_depoimentos'],['Alugar agora (faixa amarela)','sec_contato'],['Parceiros Carsz','sec_parceiros'],['Perguntas frequentes','sec_faq']];
+async function siteStatsCarregar(){
+  try{ const {data,error}=await sb.rpc('site_eventos_resumo',{p_dias:400}); if(error) throw error; S.siteEv=data||[]; S.siteErro=''; }
+  catch(e){ S.siteEv=S.siteEv||[]; S.siteErro=String((e&&e.message)||e); }
+  S.siteQuando=new Date();
+}
+function siteStatsView(m){
+  if(!ehSuperadmin()){ m.innerHTML='<div class="empty">Esta tela é só do administrador geral.</div>'; return; }
+  const recarregar=()=>{ if(S._siteBusy) return; S._siteBusy=true; siteStatsCarregar().finally(()=>{ S._siteBusy=false; if(S.view==='siteev') render(); }); };
+  if(!S.siteEv&&!S._siteBusy) recarregar();
+  if(!S._siteIv){ S._siteIv=setInterval(()=>{ if(S.view==='siteev'&&document.visibilityState==='visible') recarregar(); },60000); }
+  window.siteStatsRecarregar=recarregar;
+  if(!S.espLeads&&!S._espBusy&&typeof espLeadsCarregar==='function'){ S._espBusy=true; espLeadsCarregar().finally(()=>{ S._espBusy=false; if(S.view==='siteev') render(); }); }
+  const per=S.sitePer||'7d', dsp=S.siteDisp||'todos';
+  const sp=d=>d.toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});
+  const hoje=sp(new Date()), ini7=sp(new Date(Date.now()-6*864e5)), mes=hoje.slice(0,7);
+  const noPer=r=>{ const d=String(r.dia||'').slice(0,10); return per==='hoje'?d===hoje:per==='7d'?d>=ini7:per==='mes'?d.slice(0,7)===mes:true; };
+  const R0=(S.siteEv||[]).filter(noPer);
+  const soma=(tipo,alvo,disp)=>R0.filter(r=>r.tipo===tipo&&r.alvo===alvo&&(!disp||r.disp===disp)).reduce((a,r)=>a+Number(r.total||0),0);
+  const somaD=(tipo,alvo)=>soma(tipo,alvo,dsp==='todos'?null:dsp);
+  const visitas=somaD('view','pagina'), visC=soma('view','pagina','celular'), visD=soma('view','pagina','desktop');
+  const alug=['alugar_menu','alugar_topo','alugar_cta'].reduce((a,k)=>a+somaD('click',k),0);
+  const parc=['card_loovi','card_trackingyou','card_especialista'].reduce((a,k)=>a+somaD('click',k),0);
+  const pc=(n,t)=>t?(Math.round(n*1000/t)/10).toLocaleString('pt-BR')+'%':'—';
+  const ini=per==='hoje'?'hoje':per==='7d'?'nos últimos 7 dias':per==='mes'?'este mês':'no total';
+  const L=S.espLeads||[]; const a0=per==='hoje'?new Date(new Date().setHours(0,0,0,0)):per==='7d'?new Date(Date.now()-7*864e5):per==='mes'?new Date(new Date().getFullYear(),new Date().getMonth(),1):null;
+  const leads=L.filter(x=>!a0||new Date(x.criadoEm)>=a0).length;
+  const pchip=(k,l)=>`<button type="button" class="mx-chip${per===k?' on':''}" onclick="S.sitePer='${k}';render()">${l}</button>`;
+  const dchip=(k,l,n)=>`<button type="button" class="mx-chip${dsp===k?' on':''}" onclick="S.siteDisp='${k}';render()">${l}${n?' <b>'+n+'</b>':''}</button>`;
+  const lin=([n,k])=>{ const t=somaD('click',k); return `<tr><td><b>${esc(n)}</b></td><td>${t}</td><td>${soma('click',k,'celular')}</td><td>${soma('click',k,'desktop')}</td><td>${pc(t,visitas)}</td></tr>`; };
+  const linS=([n,k])=>{ const v=somaD('view',k); const p=visitas?Math.min(100,Math.round(v*100/visitas)):0; return `<tr><td><b>${esc(n)}</b></td><td>${v}</td><td style="width:42%"><div style="height:10px;border-radius:6px;background:var(--line)"><div style="height:10px;border-radius:6px;background:var(--brand);width:${p}%"></div></div></td><td>${visitas?p+'%':'—'}</td></tr>`; };
+  const quando=S.siteQuando?S.siteQuando.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
+  m.innerHTML=`<div class="mx-pad"><div class="mx-barra"><h2>🌐 Cliques e visitas do site carsz.com.br</h2><span style="flex:1"></span>${quando?`<span class="muted sm">atualizado às ${quando}</span>`:''}<button class="sec" onclick="siteStatsRecarregar()">↻ Atualizar</button></div>
+    ${S.siteErro&&!(S.siteEv||[]).length?`<div class="alert warn">Não consegui carregar os números (${esc(S.siteErro)}). Rode o arquivo <b>site_eventos.sql</b> no Supabase e entre como administrador geral.</div>`:''}
+    <div class="esp-kp"><div><b>${visitas}</b><span>visitas ao site ${ini}</span></div><div><b>${alug}</b><span>cliques em “Alugar agora” · ${pc(alug,visitas)}</span></div><div><b>${parc}</b><span>cliques nos cards de parceiros</span></div><div><b>${leads}</b><span>leads (especialista + rastreio) · <a href="#" onclick="S.view='espleads';render();return false">ver leads</a></span></div></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">${pchip('hoje','Hoje')}${pchip('7d','7 dias')}${pchip('mes','Este mês')}${pchip('tudo','Tudo')}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">${dchip('todos','Todos os aparelhos')}${dchip('celular','Celular',pc(visC,visC+visD))}${dchip('desktop','Computador',pc(visD,visC+visD))}</div>
+    <h3 style="margin:6px 0">Cliques por botão</h3>
+    <div class="tbl"><table style="min-width:560px"><tr><th>Botão</th><th>Cliques</th><th>Celular</th><th>Computador</th><th>% das visitas</th></tr>${SITE_BOTOES.map(lin).join('')}</table></div>
+    <h3 style="margin:14px 0 6px">Até onde as pessoas rolam a página</h3>
+    <div class="tbl"><table style="min-width:560px"><tr><th>Seção vista</th><th>Visualizações</th><th></th><th>%</th></tr>${SITE_SECOES.map(linS).join('')}</table></div>
+    <div class="muted sm" style="margin-top:8px">Conta só cliques e visualizações, sem nome, telefone ou IP. Os números começam a contar depois que o site novo for publicado e o arquivo site_eventos.sql for rodado no Supabase. Cada visita conta uma vez por seção.</div></div>`;
 }
 function motMaisMenu(){
   const it=(f,t)=>`<button type="button" class="sec" style="display:block;width:100%;text-align:left;margin-bottom:6px;min-height:46px" onclick="fechar();setTimeout(function(){${f}},60)">${t}</button>`;
