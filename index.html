@@ -980,10 +980,13 @@ function osAbertaExterna(v){
 // lista de sugestão de placa) — nunca usar isto para decidir se bloqueia a criação de OS nova
 function osAbertaDe(v){ return osAbertaPropria(v)||osAbertaExterna(v); }
 const kmMinimo = v => +((v&&v.km)||0);
+// OS lançada com data passada (histórico/backfill): o km dela é de uma época anterior, então pode (e deve)
+// ser menor que o km atual do veículo — a checagem de "km mínimo" só vale pra OS de hoje em diante
+const osRetroativa = () => !!(nova&&nova.data&&String(nova.data).slice(0,10)<hoje());
 // agendamento: o km digitado aqui é só informativo (o carro pode nem ter sido inspecionado ainda),
 // então não trava o botão por km "menor que o último registro" — essa checagem de verdade acontece
 // só quando o atendimento começa (iniciarAgendamento)
-function kmRuim(){ if(ehGestor()||nova.agendamento) return false; const v=S.veic.find(x=>x.placa===normPlaca(nova.placa)); return !!(v&&+nova.km>0&&+nova.km<kmMinimo(v)); }
+function kmRuim(){ if(ehGestor()||nova.agendamento||osRetroativa()) return false; const v=S.veic.find(x=>x.placa===normPlaca(nova.placa)); return !!(v&&+nova.km>0&&+nova.km<kmMinimo(v)); }
 // bloco mostrado quando já existe uma OS aberta pra esta placa — só avisa, não bloqueia mais: dá
 // pra continuar editando a que já existe OU seguir preenchendo embaixo e abrir mais uma (ex.:
 // segunda visita no mesmo dia), a pedido do Valdeci (ver osAbertaPropria, que acha por placa e não
@@ -1354,7 +1357,7 @@ function bloqueado(){ return false; }
 function chkPlaca(){ const el=document.getElementById('n_info'); if(el) el.innerHTML=infoPlaca(); const b=document.getElementById('btn_abrir'); if(b) b.disabled=!nova.placa||nova.lendo||bloqueado(); const a=document.getElementById('n_kmaviso'); if(a) a.textContent=avisoKm(); if(b&&kmRuim()) b.disabled=true;
   const p=normPlaca(nova.placa); if(p.length>=7&&!S.veic.find(x=>x.placa===p)) checarPlacaExterna(p);
 }
-function avisoKm(){ const p=normPlaca(nova.placa); if(p.length<7) return ''; if(!(+nova.km>0)) return 'Km não informado — pode abrir a OS assim mesmo e corrigir depois em "✎ Corrigir placa/km desta OS".'; const v=S.veic.find(x=>x.placa===p); if(v&&+nova.km<kmMinimo(v)) return nova.agendamento?`Km informado é menor que o último registro desta placa (${fmtKm(kmMinimo(v))}) — sem problema pra agendar, é só uma referência; o km real é conferido quando o cliente voltar.`:(ehGestor()?`Km menor que o registro atual (${fmtKm(kmMinimo(v))}) — ok para lançar OS antiga, o km do veículo não será alterado.`:`Km menor que o último registro desta placa (${fmtKm(kmMinimo(v))}). O km atual precisa ser igual ou maior.`); return ''; }
+function avisoKm(){ const p=normPlaca(nova.placa); if(p.length<7) return ''; if(!(+nova.km>0)) return 'Km não informado — pode abrir a OS assim mesmo e corrigir depois em "✎ Corrigir placa/km desta OS".'; const v=S.veic.find(x=>x.placa===p); if(v&&+nova.km<kmMinimo(v)) return (nova.agendamento||osRetroativa())?(osRetroativa()&&!nova.agendamento?`OS com data passada: o km pode ser menor que o registro atual (${fmtKm(kmMinimo(v))}) — o km do veículo não será alterado e a OS entra na linha do tempo na data informada.`:`Km informado é menor que o último registro desta placa (${fmtKm(kmMinimo(v))}) — sem problema pra agendar, é só uma referência; o km real é conferido quando o cliente voltar.`):(ehGestor()?`Km menor que o registro atual (${fmtKm(kmMinimo(v))}) — ok para lançar OS antiga, o km do veículo não será alterado.`:`Km menor que o último registro desta placa (${fmtKm(kmMinimo(v))}). O km atual precisa ser igual ou maior.`); return ''; }
 async function redimensionar(file,max=1280){
   const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file);});
   const r=Math.min(1,max/Math.max(img.width,img.height)); const c=document.createElement('canvas'); c.width=Math.round(img.width*r); c.height=Math.round(img.height*r);
@@ -1389,7 +1392,7 @@ async function criarOs(){
   // placa/km desta OS") — mas se for informado, continua valendo a checagem de km mínimo abaixo
   const km=+nova.km||0;
   let v=S.veic.find(x=>x.placa===placa);
-  if(v&&km>0&&km<kmMinimo(v)&&!ehGestor()&&!agendada){toast(`Km inválido: o último registro desta placa é ${fmtKm(kmMinimo(v))}. O km atual não pode ser menor.`);return;}
+  if(v&&km>0&&km<kmMinimo(v)&&!ehGestor()&&!agendada&&!osRetroativa()){toast(`Km inválido: o último registro desta placa é ${fmtKm(kmMinimo(v))}. O km atual não pode ser menor.`);return;}
   // antes bloqueava e reabria a OS existente; agora só avisa — pode abrir outra OS na mesma placa
   // mesmo já tendo uma aberta (ex.: segunda visita no mesmo dia), a pedido do Valdeci
   const abertaExistente=osAbertaPropria(v,placa);
@@ -1408,8 +1411,9 @@ async function criarOs(){
   // Matriz, não pro login dele; os clientes particulares dele continuam normais, na oficina dele.
   // Regra só pra esta oficina (pelo nome) — não vale pras outras oficinas parceiras.
   if(!oficinaEsc&&v&&isFrota(v)&&slug(oficinaNomeFinal).includes('valdeci')){
-    const matriz=(S.oficinas||[]).find(o=>o.id==='matriz');
-    oficinaIdFinal='matriz'; oficinaNomeFinal=(matriz&&matriz.nome)||'Matriz';
+    // destino: "Oficina Carsz" (acesso separado do Valdeci só pra frota); se ela ainda não existir, cai na Matriz
+    const matriz=(S.oficinas||[]).find(o=>slug(o.nome||'')==='oficina-carsz')||(S.oficinas||[]).find(o=>o.id==='matriz');
+    oficinaIdFinal=matriz?matriz.id:'matriz'; oficinaNomeFinal=(matriz&&matriz.nome)||'Matriz';
   }
   const mecanicoFinal=(ehAdminGeral()&&nova.mecanicoNome)?nova.mecanicoNome:S.mecNome;
   if(!v){ const ref=await S.db.collection('veiculos').add({placa,modelo:val('n_modelo')||'(a definir)',ano:'',empresa:'',frotaPropria:false,oficinaId:oficinaIdFinal,km,status:'Em manutenção',criadoPor:mecanicoFinal,pendente:true}); v={id:ref.id,placa,km}; }
