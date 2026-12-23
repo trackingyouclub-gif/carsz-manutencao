@@ -692,7 +692,7 @@ function statusVeic(v){ const al=alertasVeic(v); return al.some(a=>a.lvl==='bad'
 
 // ============ navegação ============
 const NAV_ADM=[['painel','Painel'],['frota','Frota'],['mot','Motoristas'],['os','Ordens de serviço'],['sin','Sinistros'],['pecas','Peças'],['rel','Relatórios'],['oficina','Usuários'],['cfg','Configurações']];
-const NAV_ICO={painel:'📊',frota:'🚗',mot:'👥',mmot:'👥',os:'🛠',sin:'💥',pecas:'🔩',rel:'📈',oficina:'👤',oficinas:'🏢',cfg:'⚙',mnova:'➕',mabertas:'📋',magenda:'📅',mconc:'✅',mhist:'🕘',matencao:'⚠',mfat:'💰',mrel:'📈',espleads:'🧾',siteev:'🌐'};
+const NAV_ICO={painel:'📊',frota:'🚗',mot:'👥',mmot:'👥',os:'🛠',sin:'💥',pecas:'🔩',rel:'📈',oficina:'👥',oficinas:'🏢',cfg:'⚙',mnova:'➕',mabertas:'📋',magenda:'📅',mconc:'✅',mhist:'🕘',matencao:'⚠',mfat:'💰',mrel:'📈',espleads:'🧾',siteev:'🌐'};
 const NAV_GRP={painel:'Operação',frota:'Operação',mot:'Operação',os:'Operação',sin:'Operação',pecas:'Operação',rel:'Gestão',oficina:'Administração',oficinas:'Administração',espleads:'Administração',siteev:'Administração',cfg:'Administração'};
 const nl=(k,l)=>`<span class="ic">${NAV_ICO[k]||''}</span>${l}`;
 // cadastrar motorista: master e gestão da Matriz · excluir motorista/placa: só o master (vale o acesso REAL, mesmo no "ver como"); o banco também recusa para os demais
@@ -717,7 +717,7 @@ function navMec(){
     let nav=[];
     if(ehChefe()||donoOficina) nav.push(['matencao','Atenção']);
     nav.push(['mrel','Relatórios'],['mfat','Faturamento']);
-    if(ehChefe()||donoOficina) nav.push(['oficina','Usuários']);
+    if(ehChefe()||donoOficina) nav.push(['oficina','Minha equipe']);
     return nav;
   }
   // auxiliar administrativo não vê "OS concluídas" — só abre OS e preenche peças, não precisa (nem
@@ -729,6 +729,10 @@ function navMec(){
     if(ehChefe()||donoOficina) nav.push(['matencao','Atenção']);
     if(ehChefe()||ehGestor()) nav.push(['mrel','Relatórios'],['mfat','Faturamento']);
     if(ehChefe()||donoOficina) nav.push(['oficina','Usuários']);
+  } else if(ehChefe()||donoOficina){
+    // chefe/dono de oficina parceira: "Minha equipe" sempre visível no menu (antes só aparecia
+    // depois de ligar o "Modo gestão") — é por aqui que cria auxiliar/ajudante da própria oficina
+    nav.push(['oficina','Minha equipe']);
   }
   // equipe de cobrança (administrador geral, gestão da Matriz, auxiliar da Matriz): app do motorista
   if(podeMotoristas()) nav.push(['mmot','Motoristas']);
@@ -1165,7 +1169,7 @@ function oficinaView(m){
   const nInat=equipe.length-ativos.length;
   const hoje=ativos.filter(x=>usrAcesso(x).on).length;
   const grupos=[['adm','Administração e cobrança'],['mec','Mecânicos']];
-  let h=`<div class="bar"><h2>Usuários</h2><span class="sp"></span><button class="sec" onclick="abrirQrAcesso()">📱 Acesso do mecânico (QR code)</button><button class="pri" onclick="formMec()">+ ${souChefeSoh?'Criar cargo':'Cadastrar usuário'}</button></div>
+  let h=`<div class="bar"><h2>${ehAdminGeral()?'Usuários':'Minha equipe'}</h2><span class="sp"></span><button class="sec" onclick="abrirQrAcesso()">📱 Acesso do mecânico (QR code)</button><button class="pri" onclick="formMec()">+ ${souChefeSoh?'Criar cargo':'Cadastrar usuário'}</button></div>
   <div class="ustats"><div><b>${ativos.length}</b><span class="muted">Usuários ativos</span></div><div><b>${ativos.filter(x=>x.papel==='cobranca').length}</b><span class="muted">Auxiliares de cobrança</span></div><div><b>${ativos.filter(x=>usrGrupo(x)==='mec').length}</b><span class="muted">Mecânicos</span></div><div><b>🟢 ${hoje}</b><span class="muted">Acessaram hoje</span></div></div>
   <div class="row" style="flex-wrap:wrap;gap:8px;margin:8px 0"><input id="usr_busca" value="${esc(S.usrBusca||'')}" placeholder="🔍 Buscar por nome, e-mail, CPF ou telefone…" oninput="S.usrBusca=this.value;render()" style="flex:1;min-width:220px">${USR_FILTROS.filter(([k])=>k!=='inativos'||nInat).map(([k,l])=>`<button type="button" class="${fl===k?'pri':'sec'}" style="padding:4px 12px" onclick="S.usrFiltro='${k}';render()">${l}${k==='inativos'?' ('+nInat+')':''}</button>`).join('')}</div>`;
   if(fl==='todos'||fl==='inativos'||fl==='adm'||fl==='cobranca'||fl==='mec'){
