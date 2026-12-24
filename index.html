@@ -157,16 +157,9 @@ input.xl{font-size:26px;font-weight:600;text-align:center;letter-spacing:2px;pad
 .mx-seg button{flex:1 1 auto;white-space:nowrap;border:0;background:none;color:var(--muted);font:700 14px "IBM Plex Sans";padding:11px 6px;border-radius:9px;min-height:44px;cursor:pointer}
 .mx-seg button.on{background:var(--brand);color:var(--brand-ink)}
 .vk-card{border:1px solid var(--line);background:var(--card,var(--soft));border-radius:12px;padding:10px 12px;margin-bottom:8px}.vk-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.vk-tags{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.vk-km{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:8px}
-.cand-board{display:flex;gap:10px;align-items:flex-start;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px}
-.cand-col{flex:1 1 0;min-width:260px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px;scroll-snap-align:start}
-.cand-col h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-size:14px}.cand-col h3 em{font-style:normal;background:var(--line);border-radius:99px;padding:1px 9px;font-size:12px}
-.cand-card{flex-direction:column;align-items:stretch!important;gap:6px;margin-bottom:8px;cursor:pointer}.cand-card.pend{border-left:3px solid var(--warn)}
-.cand-act{display:flex;gap:6px}.cand-act button{flex:1;min-height:36px;font-size:13px;padding:4px 8px}.cand-bwa{border-color:#25d366!important;color:#16a34a!important}
-.cand-bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:center}.cand-bar input{flex:1 1 220px;min-width:0}.cand-bar select{flex:1 1 150px;max-width:230px;min-width:0}.cand-tri summary{cursor:pointer;color:var(--muted);font-weight:700;margin:4px 0 6px}
-.cr-back{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:59}.cr-drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);z-index:60;background:var(--panel);border-left:1px solid var(--line);padding:12px;display:flex;flex-direction:column;overflow:auto;box-shadow:-8px 0 24px rgba(0,0,0,.35)}
-.cr-sw{display:flex;gap:4px}.cr-sw button{flex:1;min-height:40px;border:1px solid var(--line);background:var(--soft);color:var(--muted);border-radius:9px;font-weight:700}.cr-sw .on{background:var(--brand);color:var(--brand-ink)}.cr-sw .on.wa{background:#25d366;color:#06231f}
+.cand-card{margin-bottom:8px;cursor:pointer}.cand-card.pend{border-left:3px solid var(--warn)}
 .mx-ic{font-style:normal;margin-right:4px}.mx-mais{display:none}
-@media(max-width:700px){.cand-col{flex:0 0 86vw}.mx-sec-btn{display:none!important}.mx-mais{display:inline-flex}.mx-seg button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10.5px;padding:6px 1px;flex:1 1 0;min-width:0}.mx-ic{display:block;font-size:18px;margin:0}.mx-seg b{margin-left:0}}
+@media(max-width:700px){.mx-sec-btn{display:none!important}.mx-mais{display:inline-flex}.mx-seg button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10.5px;padding:6px 1px;flex:1 1 0;min-width:0}.mx-ic{display:block;font-size:18px;margin:0}.mx-seg b{margin-left:0}}
 .mx-seg b{background:var(--bad);color:#fff;border-radius:99px;padding:1px 7px;font-size:12px;margin-left:4px}
 .atd{border-radius:50%;vertical-align:middle;margin-right:5px;flex:none}
 .mx-fil{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
@@ -428,6 +421,20 @@ details.step>summary::-webkit-details-marker{display:none}
   .mxm .mb{min-width:22px;height:22px;border-radius:99px;background:#e5484d;color:#fff;font:800 12px/22px system-ui,sans-serif;text-align:center;padding:0 6px}
   .mxm .ver{color:var(--muted);font-size:11px;text-align:center;margin-top:8px}
 }
+
+.cand-kpis{display:flex;gap:10px;margin:8px 0 10px;flex-wrap:wrap}.cand-kpi{flex:1 1 150px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.cand-kpi b{display:block;font-size:24px}.cand-kpi span{font-size:12px;color:var(--muted)}.cand-kpi.g{border-color:var(--mec,#14b8a6);background:rgba(20,184,166,.12)}
+.cand-sw{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-weight:700;font-size:13.5px;min-height:40px;cursor:pointer}.cand-sw .k{width:32px;height:19px;border-radius:99px;background:var(--line);position:relative;flex:none}.cand-sw .k:after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff}.cand-sw.on{background:rgba(20,184,166,.18);border-color:#14b8a6}.cand-sw.on .k{background:#14b8a6}.cand-sw.on .k:after{left:15px}
+.cand-bar{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px;align-items:center}.cand-bar input{flex:1 1 200px;min-width:0}.cand-bar select{flex:0 1 160px}
+.cand-grp{font:800 12px/1 inherit;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);margin:16px 2px 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cand-grp i{font-style:normal;background:var(--line);color:var(--ink);border-radius:99px;padding:3px 9px}.cand-grp.top{color:#14b8a6}.cand-grp.top i{background:#14b8a6;color:#04302c}
+.cand-card{flex-direction:row;align-items:center;gap:12px;flex-wrap:nowrap}.cand-card.cand-top{border-left:5px solid #14b8a6;background:rgba(20,184,166,.08)}.cand-card.cand-aval{border-left:5px solid #3b82f6}
+.cand-card .tag{white-space:normal;max-width:100%}.cand-card>div:first-child{min-width:0;max-width:100%}
+.cand-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}.cand-quando{font-size:12px;color:var(--warn);font-weight:700;white-space:nowrap}.cand-btns{display:flex;gap:6px}.cand-btns button{min-height:40px;font-size:13.5px;padding:6px 12px}.cand-bwa{border-color:#25d366!important;color:#16a34a!important;font-weight:800}
+.cand-oculto{margin-top:14px;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:10px;cursor:pointer}.cand-ver{color:var(--brand);font-weight:700;white-space:nowrap}
+.cand-wabar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px;align-items:center}.cand-wabig{flex:1 1 220px;min-height:48px;border:0;border-radius:12px;background:#25d366;color:#04230f;font-weight:800;font-size:16px;cursor:pointer}.cand-lig,.cand-wa2{color:var(--ink);min-height:48px;display:inline-flex;align-items:center;padding:0 14px;border-radius:12px;text-decoration:none;font-weight:700}.cand-wa2{border-color:#25d366!important;color:#16a34a!important}
+.cand-verd{border-radius:12px;padding:10px 14px;margin:10px 0;border:1px solid var(--line)}.cand-verd b{font-size:16px;display:block}.cand-verd.ok{background:rgba(20,184,166,.13);border-color:#14b8a6}.cand-verd.info{background:rgba(59,130,246,.14);border-color:#3b82f6}.cand-verd.bad{background:rgba(229,72,77,.14);border-color:#e5484d}.cand-verd.neu{background:var(--soft)}
+.cand-tabs{display:flex;border-bottom:1px solid var(--line);margin:8px 0 10px}.cand-tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:11px 4px;font-weight:700;color:var(--muted);font-size:14px;cursor:pointer;min-height:44px}.cand-tabs button.on{color:var(--brand);border-bottom-color:var(--brand)}
+.cand-ck{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.cand-ck:last-child{border:0}.cand-y{color:#16a34a}.cand-w{color:var(--warn)}.cand-n{color:var(--bad)}
+@media(max-width:700px){.cand-card{flex-wrap:wrap}.cand-card>div:first-child{flex:1 1 100%!important}.cand-side{width:100%;flex-direction:row;justify-content:space-between;align-items:center}.cand-btns{flex:1}.cand-btns button{flex:1}.cand-kpi{flex:1 1 90px}.cand-bar select{flex:1 1 45%}}
 </style>
 </head>
 <body>
@@ -994,7 +1001,7 @@ function mxMenu(){
   if(modo||conta) html+=`<div class="msec">${modo?'Modo e conta':'Conta'}</div>${modo}${conta}`;
   const p=S.perfil||{}; const quem=p.nome||S.mecNome||'Minha conta'; const ofn=(S.oficina&&S.oficina.nome)?S.oficina.nome:'';
   const sub=[p.papel?papelLabel(p.papel):'',ofn].filter(Boolean).join(' · ');
-  abrir(`<div class="mxm"><div class="grip"></div><div class="who"><div class="av">👤</div><div><b>${esc(quem)}</b><small>${esc(sub)}</small></div></div>${html}${sair}<div class="ver">Painel v18.27</div><div class="act"><button class="sec" onclick="fechar()">Fechar</button></div></div>`);
+  abrir(`<div class="mxm"><div class="grip"></div><div class="who"><div class="av">👤</div><div><b>${esc(quem)}</b><small>${esc(sub)}</small></div></div>${html}${sair}<div class="ver">Painel v18.28</div><div class="act"><button class="sec" onclick="fechar()">Fechar</button></div></div>`);
   document.querySelectorAll('#md .mxm .mit').forEach(t=>t.onclick=()=>{ const f=itens[+t.dataset.i]; fechar(); setTimeout(f,30); });
 }
 // cartão "Precisa de você agora" no Início (só celular, só quem atende motoristas)
@@ -3165,7 +3172,17 @@ function detVeic(id){
 }
 // ---- WhatsApp: o número que ENVIA é o do WhatsApp conectado no aparelho/navegador (links wa.me não escolhem o remetente).
 // O sistema avisa e pede conferência: tem que ser o (11) 96316-6971.
-const WA_SAIDA_NUM='11963166971', WA_SAIDA_TXT='(11) 96316-6971'; let waSaidaOk=false;
+const WA_NUM_CARSZ='11963166971', WA_NUM_FLAVIO='11975837457';
+let WA_SAIDA_NUM=WA_NUM_CARSZ, WA_SAIDA_TXT='(11) 96316-6971'; let waSaidaOk=false;
+const waFmt=n=>{ const d=String(n||'').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,''); return d.length===11?d.replace(/(\d{2})(\d{5})(\d{4})/,'($1) $2-$3'):d.replace(/(\d{2})(\d{4})(\d{4})/,'($1) $2-$3'); };
+// números disponíveis para enviar: Carsz (padrão), Flávio e cada auxiliar de cobrança com telefone cadastrado em Usuários
+function waNumeros(){
+  const l=[{num:WA_NUM_CARSZ,nome:'Carsz · número padrão'},{num:WA_NUM_FLAVIO,nome:'Flávio'}];
+  try{ (S.mecs||[]).filter(u=>u.papel==='cobranca'&&u.ativo!==false).forEach(u=>{ const d=String(u.telefone||'').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,''); if(d.length>=10&&!l.some(x=>x.num===d)) l.push({num:d,nome:(u.nome||'Auxiliar')+' · auxiliar de cobrança'}); }); }catch(e){}
+  return l;
+}
+function waSetNumero(n){ const d=String(n||'').replace(/\D/g,''); if(!d) return; WA_SAIDA_NUM=d; WA_SAIDA_TXT=waFmt(d); try{ localStorage.setItem('wa_num',d); }catch(e){} }
+(function(){ try{ const d=localStorage.getItem('wa_num'); if(d) { WA_SAIDA_NUM=d; WA_SAIDA_TXT=waFmt(d); } }catch(e){} })();
 const waAndroid=/android/i.test(navigator.userAgent);
 const waCelular=waAndroid||/iphone|ipad|ipod/i.test(navigator.userAgent);
 // qual WhatsApp abrir no celular: o número de saída é WhatsApp BUSINESS (app separado), então o padrão é o Business
@@ -3190,17 +3207,20 @@ function waAbrir(url){
 }
 function waDialogo(url){
   const old=document.getElementById('wa_conf'); if(old) old.remove();
-  const modo=waModo();
+  const modo=waModo(); const nums=waNumeros(); const multi=nums.length>1;
   const d=document.createElement('div'); d.id='wa_conf'; d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
-  d.innerHTML=`<div role="dialog" aria-modal="true" style="background:var(--card,#fff);color:var(--ink,#111);border-radius:14px;max-width:420px;width:100%;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.4)"><h3 style="margin:0 0 8px">📲 Enviar pelo número da Carsz</h3>
-    <p style="margin:0 0 8px">As mensagens precisam sair do número <b style="font-size:18px">${WA_SAIDA_TXT}</b> (WhatsApp Business).</p>
-    ${waCelular?`<div style="margin:0 0 10px"><label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="radio" name="wa_modo" value="biz" style="width:auto" ${modo==='biz'?'checked':''}> <span><b>WhatsApp Business</b> (o do ${WA_SAIDA_TXT})</span></label>
+  const lista=multi?`<div style="margin:0 0 10px">${nums.map(n=>`<label style="display:flex;gap:10px;align-items:center;margin:5px 0;padding:10px 12px;border:1px solid var(--line,#ccc);border-radius:10px;cursor:pointer"><input type="radio" name="wa_num" value="${n.num}" style="width:auto" ${n.num===WA_SAIDA_NUM?'checked':''}> <span><b style="font-size:16px">${waFmt(n.num)}</b><br><span class="muted" style="font-size:12px">${esc(n.nome)}</span></span></label>`).join('')}</div>`:'';
+  d.innerHTML=`<div role="dialog" aria-modal="true" style="background:var(--card,#fff);color:var(--ink,#111);border-radius:14px;max-width:420px;width:100%;max-height:90vh;overflow:auto;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.4)"><h3 style="margin:0 0 8px">📲 ${multi?'Enviar por qual número?':'Enviar pelo número da Carsz'}</h3>
+    ${multi?`<p style="margin:0 0 8px">A mensagem sai do número escolhido (WhatsApp Business).</p>${lista}`:`<p style="margin:0 0 8px">As mensagens precisam sair do número <b style="font-size:18px">${WA_SAIDA_TXT}</b> (WhatsApp Business).</p>`}
+    ${waCelular?`<div style="margin:0 0 10px"><label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="radio" name="wa_modo" value="biz" style="width:auto" ${modo==='biz'?'checked':''}> <span><b>WhatsApp Business</b> (o do número escolhido)</span></label>
       <label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="radio" name="wa_modo" value="std" style="width:auto" ${modo==='std'?'checked':''}> <span>WhatsApp comum</span></label></div>`
-    :`<p class="muted" style="margin:0 0 12px;font-size:13px">No computador, abre o WhatsApp Web: ele precisa estar conectado ao ${WA_SAIDA_TXT}. Se aparecer outro número, <b>não envie</b> — saia e conecte o ${WA_SAIDA_TXT}.</p>`}
+    :`<p class="muted" style="margin:0 0 12px;font-size:13px">No computador, abre o WhatsApp Web: ele precisa estar conectado ao número escolhido. Se aparecer outro número, <b>não envie</b> — saia e conecte o número certo.</p>`}
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="sec" id="wa_conf_nao" style="min-height:44px">${url?'Cancelar':'Fechar'}</button><button class="pri" id="wa_conf_ok" style="min-height:44px">${url?'✔ Abrir no '+WA_SAIDA_TXT:'Salvar'}</button></div></div>`;
   document.body.appendChild(d);
+  const okb=document.getElementById('wa_conf_ok');
+  d.querySelectorAll('input[name=wa_num]').forEach(r=>r.onchange=()=>{ if(url) okb.textContent='✔ Abrir no '+waFmt(r.value); });
   document.getElementById('wa_conf_nao').onclick=()=>d.remove();
-  document.getElementById('wa_conf_ok').onclick=()=>{ const r=d.querySelector('input[name=wa_modo]:checked'); if(r) waSetModo(r.value); waSaidaOk=true; d.remove(); if(url) waIr(url); else toast('WhatsApp: '+(waModo()==='biz'?'Business':'comum')); };
+  okb.onclick=()=>{ const n=d.querySelector('input[name=wa_num]:checked'); if(n) waSetNumero(n.value); const r=d.querySelector('input[name=wa_modo]:checked'); if(r) waSetModo(r.value); waSaidaOk=true; d.remove(); const b=document.getElementById('wa_saida'); if(b) render(); if(url) waIr(url); else toast('WhatsApp: '+WA_SAIDA_TXT+(waCelular?' · '+(waModo()==='biz'?'Business':'comum'):'')); };
 }
 function abrir(h){ const md=document.getElementById('md'); md.style.maxWidth=''; md.innerHTML=h; document.getElementById('ov').classList.add('on'); }
 function fechar(){ document.getElementById('ov').classList.remove('on'); }
@@ -4271,7 +4291,7 @@ function motoristasView(m){
   }
   m.innerHTML=`<div class="mx-pad"><div class="mx-barra"><h2>Motoristas</h2><button class="sec" onclick="motRankingModal()">🏆 Ranking</button><button class="sec mx-mais" id="mot_mais_btn" onclick="motMaisMenu()">⋯ Mais</button><button class="sec mx-sec-btn" onclick="motAvisoForm('')">📢 Aviso geral</button><button class="sec mx-sec-btn" id="mot_rel_btn" onclick="motRelForm()" title="Publica os relatórios mensais em PDF para cada motorista ver no app">📄 Relatórios</button><button class="sec mx-sec-btn" id="mot_cr_btn" onclick="motCorreiaLote()" title="Lançar o km da última troca da correia dentada de cada veículo">⚙ Correias</button><button class="sec mx-sec-btn" id="mot_reserva_btn" onclick="motReservaToggle()" title="Liga ou desliga o botão de carro reserva no app dos motoristas">${motReservaAtivo()?'🚗 Reserva: ligado':'🚗 Reserva: desligado'}</button>${ehSuperadmin()?'<button class="sec mx-sec-btn" onclick="motAtendModal()">👥 Atendentes</button>':''}${motPodeCriar()?`<button class="sec mx-sec-btn" onclick="impAbrir()" title="Cadastra vários motoristas e placas de uma vez a partir da planilha">📥 Importar planilha</button><button class="pri" onclick="motForm('')">+ Novo motorista</button>`:''}</div>
     ${S.motOk?'':`<div class="lastinfo" style="background:var(--warn-bg);color:var(--warn)"><b>As tabelas do app do motorista ainda não existem no banco.</b> Rode o arquivo <b>motoristas.sql</b> (versão mais recente) no SQL Editor do Supabase e recarregue esta página.</div>`}
-    <div class="muted" id="wa_saida" style="margin:0 0 8px;font-size:13px">📲 WhatsApp: as mensagens devem sair do número <b>${WA_SAIDA_TXT}</b> (conferimos antes de abrir) · <a href="#" onclick="waDialogo('');return false">escolher o app</a></div><div class="mx-seg" id="mx_seg"><button type="button" data-aba="fazer" class="${aba==='fazer'?'on':''}" onclick="motAba('fazer')"><i class="mx-ic">⚡</i>Fazer agora${tarefas.length?`<b>${tarefas.length}</b>`:''}</button><button type="button" data-aba="acomp" class="${aba==='acomp'?'on':''}" onclick="motAba('acomp')"><i class="mx-ic">👀</i>Acompanhar${nAcomp?`<b style="background:var(--warn)">${nAcomp}</b>`:''}</button><button type="button" data-aba="todos" class="${aba==='todos'?'on':''}" onclick="motAba('todos')"><i class="mx-ic">👥</i>Todos</button><button type="button" data-aba="cand" class="${aba==='cand'?'on':''}" onclick="motAba('cand')"><i class="mx-ic">🧑‍💼</i>Candidatos${candPendTotal()?`<b>${candPendTotal()}</b>`:''}</button><button type="button" data-aba="veic" class="${aba==='veic'?'on':''}" onclick="motAba('veic')"><i class="mx-ic">🚗</i>Veículos</button></div>
+    <div class="muted" id="wa_saida" style="margin:0 0 8px;font-size:13px">📲 WhatsApp: as mensagens devem sair do número <b>${WA_SAIDA_TXT}</b> (conferimos antes de abrir) · <a href="#" onclick="waDialogo('');return false">escolher número/app</a></div><div class="mx-seg" id="mx_seg"><button type="button" data-aba="fazer" class="${aba==='fazer'?'on':''}" onclick="motAba('fazer')"><i class="mx-ic">⚡</i>Fazer agora${tarefas.length?`<b>${tarefas.length}</b>`:''}</button><button type="button" data-aba="acomp" class="${aba==='acomp'?'on':''}" onclick="motAba('acomp')"><i class="mx-ic">👀</i>Acompanhar${nAcomp?`<b style="background:var(--warn)">${nAcomp}</b>`:''}</button><button type="button" data-aba="todos" class="${aba==='todos'?'on':''}" onclick="motAba('todos')"><i class="mx-ic">👥</i>Todos</button><button type="button" data-aba="cand" class="${aba==='cand'?'on':''}" onclick="motAba('cand')"><i class="mx-ic">🧑‍💼</i>Candidatos${candPendTotal()?`<b>${candPendTotal()}</b>`:''}</button><button type="button" data-aba="veic" class="${aba==='veic'?'on':''}" onclick="motAba('veic')"><i class="mx-ic">🚗</i>Veículos</button></div>
     ${corpo}</div><button type="button" class="mx-fab" id="mx_fab" onclick="motIniciarCobranca()">＋ Bloqueio / Cobrança</button>`;
   setTimeout(motCarregarThumbs,0);
 }
@@ -4673,24 +4693,6 @@ const CAND_DOC={cnh:['🪪','CNH ou RG'],residencia:['🏠','Conta no nome do ca
 const CAND_TRI={incompleta:['⏸ Triagem incompleta','neu'],aguardando_docs:['📎 Aguardando documentos','warn'],docs_completos:['✅ Documentos completos','ok'],nao_apto:['⛔ Não apto','bad'],reprovado:['⛔ Reprovado por processos','bad']};
 const CAND_CONTA={luz:'conta de luz',agua:'conta de água',internet_tv:'internet fixa/TV a cabo'};
 const candTri = c => c.triagem||'incompleta';
-// triagem: filtros combináveis (aba Candidatos)
-const CAND_FLT=[
-  ['apto','✅ Aptos',c=>['aguardando_docs','docs_completos'].includes(candTri(c))],
-  ['naoapto','⛔ Não aptos',c=>['nao_apto','reprovado'].includes(candTri(c))],
-  ['semrestr','✅ Sem restrição no nome',c=>c.restricao==='nao'],
-  ['proc','🚫 Reprovado por processos',c=>c.processos==='sim'],
-  ['semcomp','🏠 Sem comprovante no nome',c=>c.compNome==='nao'],
-  ['aval','👥 Com avalista',c=>!!c.precisaAval&&c.avTem==='sim'],
-  ['avpend','⏳ Avalista pendente',c=>!!c.precisaAval&&(c.avTem!=='sim'||(c.faltam||[]).some(k=>String(k).startsWith('aval_')))],
-  ['lgpd','🔒 LGPD aceito',c=>!!c.lgpdEm],
-  ['mais1','📅 Mora +1 ano',c=>c.moraTempo==='mais_1'],
-  ['menos1','📅 Mora −1 ano',c=>c.moraTempo==='menos_1'],
-  ['cs','💰 Caução: Sim',c=>c.caucao==='sim'],
-  ['cn','💰 Caução: Não',c=>c.caucao==='nao'],
-  ['inc','⏸ Triagem incompleta',c=>candTri(c)==='incompleta'],
-  ['ag','📎 Aguardando documentos',c=>candTri(c)==='aguardando_docs'],
-  ['ok','✅ Documentos completos',c=>candTri(c)==='docs_completos']];
-function candFiltrarTri(k){ const a=S.candFlt||[]; S.candFlt=a.includes(k)?a.filter(x=>x!==k):a.concat([k]); render(); }
 function candTriTags(c){
   const t=[]; const T=(x,cls)=>t.push(`<span class="tag ${cls}">${x}</span>`); const tri=candTri(c);
   T(CAND_TRI[tri][0],CAND_TRI[tri][1]);
@@ -4711,123 +4713,99 @@ const candMsgsDe = id => (S.candMsgs||[]).filter(m=>m.candidatoId===id).sort((a,
 const candDocsDe = id => (S.candDocs||[]).filter(d=>d.candidatoId===id).sort((a,b)=>(a.em||'').localeCompare(b.em||''));
 const candTempoTxt = t => t==='menos_1'?'cadastro há menos de 1 ano':t==='mais_1'?'cadastro há mais de 1 ano':'';
 const candInfoLinha = c => [CAND_REG[c.regiao]||c.regiao, CAND_APP[c.app]||c.app, candTempoTxt(c.tempo)].filter(Boolean).join(' · ');
-function candAbrir(id){ S.candRapido=null; S.motAba='cand'; S.candAtual=id; S.motAtual=null; if(S.view!=='mot'&&S.view!=='mmot'){ const v=document.querySelector('nav [data-v=mot],nav [data-v=mmot]'); S.view=(v&&v.dataset.v)||'mot'; } render(); window.scrollTo&&window.scrollTo(0,0); }
+function candAbrir(id){ S.candTab='analise'; S.motAba='cand'; S.candAtual=id; S.motAtual=null; if(S.view!=='mot'&&S.view!=='mmot'){ const v=document.querySelector('nav [data-v=mot],nav [data-v=mmot]'); S.view=(v&&v.dataset.v)||'mot'; } render(); window.scrollTo&&window.scrollTo(0,0); }
 function candFiltrar(f){ S.candFiltro=f; render(); }
+// ---- lista nova (sem CRM): quem pode ser analisado, em ordem de prioridade ----
+const candEhTop = c => c.restricao==='nao'&&c.processos==='nao';                       // nome limpo + sem processo
+const candAvOk = c => c.avTem==='sim'&&!!c.avNome&&!!c.avCelular&&c.avLgpd==='sim';
+const candOculto = c => ['recusado','virou'].includes(c.status)||['nao_apto','reprovado'].includes(candTri(c));
+// grupos: top (nome limpo+sem processo, com ou sem documentos) · aval (restrição + avalista completo) · apr (aprovado) · prep (ainda preenchendo) · '' (fora da lista)
+const candGrupo = c => { if(c.status==='virou'||candOculto(c)||candForaArea(c)) return ''; if(c.status==='aprovado') return 'apr'; if(candEhTop(c)) return 'top'; if(c.restricao==='sim'&&c.processos==='nao'&&candAvOk(c)) return 'aval'; return 'prep'; };
+const candEspera = c => (candTri(c)==='docs_completos'&&c.completoEm)||c.criadoEm||'';
+const candOrd = (a,b)=>((candTri(b)==='docs_completos')-(candTri(a)==='docs_completos'))||String(candEspera(a)).localeCompare(String(candEspera(b)));
+const CAND_MOTIVO_AUTO={processos:'Processos na justiça',caucao:'Sem a caução de R$ 1.500',aval_familiar:'Sem avalista familiar (restrição, sem comprovante no nome ou menos de 1 ano no endereço)',aval_conta:'Avalista sem conta no nome dele'};
+const candMotivoOculto = c => c.status==='recusado'?(c.motivoRecusa||'Recusado pela equipe'):(['nao_apto','reprovado'].includes(candTri(c))?(CAND_MOTIVO_AUTO[c.bloqueio]||'Triagem: não apto')+' (automático)':(candForaArea(c)?'Fora da área atendida':''));
+function candDocsLinha(c){
+  const tri=candTri(c), n=candDocsDe(c.id).length;
+  if(tri==='docs_completos') return '<span class="tag ok">📎 Documentos completos</span>';
+  if(tri==='aguardando_docs'){ const f=(c.faltam||[]).map(k=>(CAND_DOC[k]||['','?'])[1]); return `<span class="tag warn">📎 ${n?'Falta: ':'Sem documentos ainda · falta '}${esc(f.join(', '))}</span>`; }
+  return `<span class="tag neu">⏸ Preenchendo · etapa ${c.etapa||1} de 7</span>`;
+}
 function candCardHtml(c){
-  const st=CAND_ST[c.status]||CAND_ST.novo, ms=candMsgsDe(c.id), ult=ms.filter(m=>m.de==='candidato').pop(), nd=candDocsDe(c.id).filter(d=>!d.visto).length;
-  return `<div class="osrow mx-row cand-card${candPend(c)?' pend':''}" data-cand="${c.id}" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${c.id}')" onclick="candAbrir('${c.id}')"><div style="flex:1;min-width:0"><b>${esc(c.nome||'')}</b>${c.repetido?' <span class="tag neu">já falou antes</span>':''}${candForaArea(c)?' <span class="tag bad">fora da área</span>':''}<div class="muted">${esc(mascaraTel(c.celular||''))}${c.email?' · '+esc(c.email):''} · ${esc(candInfoLinha(c))}</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">${candTriTags(c)}</div>${ult?`<div class="muted" style="margin-top:2px">“${esc(String(ult.texto||'').slice(0,90))}”</div>`:''}</div><div class="mx-tags"><span class="tag ${st[1]}">${st[0]}</span>${candPend(c)?'<span class="tag warn">💬 responder</span>':''}${nd?`<span class="tag warn">📎 ${nd} novo${nd>1?'s':''}</span>`:(c.docs?`<span class="tag neu">📎 ${c.docs}</span>`:'')}<span class="tag neu">${esc(motAgo(c.ultMsgCand||c.criadoEm))}</span></div>
-    <div class="cand-act" onclick="event.stopPropagation()"><button type="button" class="sec cand-bchat" onclick="candRapidoAbrir('${c.id}','chat')">💬 Chat</button><button type="button" class="sec cand-bwa" onclick="candRapidoAbrir('${c.id}','whatsapp')">📲 WhatsApp</button></div></div>`;
+  const g=candGrupo(c), wa=telWa(c.celular), espera=candEspera(c), ult=candMsgsDe(c.id).filter(m=>m.de==='candidato').pop();
+  const tags=[ c.restricao==='nao'?'<span class="tag ok">✅ Nome limpo</span>':(c.restricao==='sim'?'<span class="tag warn">Restrição no nome</span>':''),
+    c.processos==='nao'?'<span class="tag ok">⚖ Sem processo</span>':'',
+    candDocsLinha(c),
+    c.precisaAval&&c.avTem==='sim'?`<span class="tag ${candAvOk(c)?'info':'warn'}">Avalista: ${esc((c.avNome||'').split(' ')[0])}${c.avParentesco?' ('+esc(c.avParentesco)+')':''}${candAvOk(c)?' ✔':' · incompleto'}</span>`:(c.precisaAval?'<span class="tag warn">Avalista pendente</span>':''),
+    c.status==='aprovado'?'<span class="tag ok">👍 Aprovado</span>':'', c.repetido?'<span class="tag neu">já falou antes</span>':'' ].filter(Boolean).join('');
+  const aguarda=candTri(c)==='docs_completos'?'aguarda '+motAgo(espera).replace(/^há /,'há '):'cadastrou '+motAgo(espera);
+  return `<div class="osrow mx-row cand-card${g==='top'?' cand-top':''}${g==='aval'?' cand-aval':''}${candPend(c)?' pend':''}" data-cand="${c.id}" onclick="candAbrir('${c.id}')"><div style="flex:1;min-width:0"><b>${esc(c.nome||'')}</b><div class="muted">${esc(candInfoLinha(c))}${c.moraTempo?' · mora '+(c.moraTempo==='mais_1'?'+1 ano':'−1 ano'):''}</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">${tags}</div>${ult?`<div class="muted" style="margin-top:3px">“${esc(String(ult.texto||'').slice(0,80))}”</div>`:''}</div>
+    <div class="cand-side" onclick="event.stopPropagation()"><span class="cand-quando">${esc(aguarda)}</span><div class="cand-btns">${wa?`<button type="button" class="sec cand-bwa" onclick="candWa('${c.id}')">💬 WhatsApp</button>`:''}<button type="button" class="${candTri(c)==='docs_completos'?'pri':'sec'}" onclick="candAbrir('${c.id}')">${candTri(c)==='docs_completos'?'Analisar':'Abrir'}</button></div></div></div>`;
 }
-const CAND_COLS=[['novo','🆕 Novos'],['analise','🔎 Em análise'],['aprovado','👍 Aprovados'],['virou','🚗 Viraram motorista']];
-function candMover(id,st){
-  const c=(S.cands||[]).find(y=>y.id===id); if(!c||c.status===st) return;
-  if(st==='virou'){ toast('Use "Virar motorista" dentro do candidato'); return; }
-  if(c.status==='virou'){ toast('Quem já virou motorista não volta para o quadro'); return; }
-  candStatus(id,st);
-}
+function candToggle(k){ S[k]=!S[k]; render(); }
 function candListaHtml(){
-  const f=S.candFiltro||'ativos', fl=S.candFlt||[];
   const all=S.cands||[]; const q=(S.candBusca||'').trim()?slug(S.candBusca):'';
-  const nFora=all.filter(c=>candForaArea(c)&&c.status!=='recusado').length;
-  const chipsTri=`<div class="mx-fil" id="cand_filtros_tri" style="flex-wrap:wrap;overflow:visible">${CAND_FLT.map(([k,r,fn])=>`<button type="button" class="mx-chip${fl.includes(k)?' on':''}" data-flt="${k}" aria-pressed="${fl.includes(k)}" onclick="candFiltrarTri('${k}')">${r} <b>${all.filter(c=>c.status!=='recusado'&&fn(c)).length}</b></button>`).join('')}${fl.length?`<button type="button" class="mx-chip" onclick="S.candFlt=[];render()">✕ Limpar filtros</button>`:''}</div>`;
-  if(f==='recusado'){
-    const lista=all.filter(c=>c.status==='recusado').sort((a,b)=>String(b.ultMsgCand||b.criadoEm||'').localeCompare(String(a.ultMsgCand||a.criadoEm||'')));
-    return `<div class="mx-fil" id="cand_filtros"><button type="button" class="mx-chip" onclick="candFiltrar('ativos')">← Voltar ao quadro</button><span class="muted" style="align-self:center">Recusados (${lista.length})</span></div><div id="mot_lista"></div>`+(lista.map(candCardHtml).join('')||'<div class="empty">Nenhum candidato recusado.</div>');
-  }
-  let base=all.filter(c=>c.status!=='recusado'&&(S.candFora||!candForaArea(c)));
-  if(S.candReg) base=base.filter(c=>c.regiao===S.candReg);
-  if(S.candApp) base=base.filter(c=>c.app===S.candApp);
-  if(S.candSo) base=base.filter(c=>candPend(c));
-  if(q) base=base.filter(c=>slug([c.nome,c.celular,c.email].join(' ')).includes(q));
-  base=base.filter(c=>fl.every(k=>(CAND_FLT.find(x=>x[0]===k)||[0,0,()=>true])[2](c)));
-  const ord=(a,b)=>(candPend(b)-candPend(a))||String(b.ultMsgCand||b.criadoEm||'').localeCompare(String(a.ultMsgCand||a.criadoEm||''));
-  const cols=CAND_COLS.map(([k,r])=>({k,r,l:base.filter(c=>c.status===k).sort(ord)}));
-  const resumo=`<div class="mx-fil" id="cand_filtros">${cols.map(c=>`<button type="button" class="mx-chip" onclick="candIrCol('${c.k}')">${c.r.split(' ').slice(1).join(' ')} <b>${c.l.length}</b></button>`).join('')}${nFora?`<button type="button" class="mx-chip${S.candFora?' on':''}" title="Candidatos antigos de Zona Sul, Zona Oeste e ABC (não atendemos mais)" onclick="S.candFora=!S.candFora;render()">Fora da área <b>${nFora}</b></button>`:''}${candNaoAptos().length?`<button type="button" class="mx-chip" id="cand_elim_btn" style="border-color:var(--bad);color:var(--bad)" onclick="candEliminarNaoAptos()">🗑 Eliminar não aptos <b>${candNaoAptos().length}</b></button>`:''}<button type="button" class="mx-chip" style="opacity:.7" onclick="candFiltrar('recusado')">Recusados <b>${all.filter(c=>c.status==='recusado').length}</b></button></div>`;
+  const grupo=all.map(c=>[c,candGrupo(c)]);
+  const vis=grupo.filter(([c,g])=>g);
+  const cnt=g=>vis.filter(x=>x[1]===g).length;
+  const topN=cnt('top'), topCompl=vis.filter(([c,g])=>g==='top'&&candTri(c)==='docs_completos').length;
+  const ocultos=all.filter(c=>c.status!=='virou'&&!candGrupo(c));
+  const filtra=([c,g])=>{ if(g==='prep') return false; if(S.candNL&&c.restricao!=='nao') return false; if(S.candSP&&c.processos!=='nao') return false; if(S.candAv&&g!=='aval') return false;
+    if(S.candReg&&c.regiao!==S.candReg) return false; if(S.candApp&&c.app!==S.candApp) return false; if(q&&!slug([c.nome,c.celular,c.email].join(' ')).includes(q)) return false; return true; };
+  const lista=vis.filter(filtra);
+  const G=(k,tit,cls,extra)=>{ const l=lista.filter(x=>x[1]===k).map(x=>x[0]).sort(candOrd); return l.length?`<div class="cand-grp ${cls||''}">${tit} <i>${l.length}</i>${extra||''}</div>`+l.map(candCardHtml).join(''):''; };
+  const corpo=G('top','⭐ Nome limpo + sem processo','top',' <span class="muted" style="font-weight:500;text-transform:none;letter-spacing:0">· no topo, com ou sem documentos · quem tem tudo completo vem primeiro</span>')+G('aval','👥 Com avalista','')+G('apr','👍 Aprovados · aguardando virar motorista','');
+  const prep=vis.filter(x=>x[1]==='prep').map(x=>x[0]).sort((a,b)=>String(b.ultimoAcesso||b.criadoEm||'').localeCompare(String(a.ultimoAcesso||a.criadoEm||'')));
   const regs=`<option value="">Todas as regiões</option>`+CAND_REG_ATENDE.map(k=>`<option value="${k}"${S.candReg===k?' selected':''}>${CAND_REG[k]}</option>`).join('');
   const apps=`<option value="">Todos os apps</option>`+Object.keys(CAND_APP).map(k=>`<option value="${k}"${S.candApp===k?' selected':''}>${CAND_APP[k]}</option>`).join('');
-  const barra=`<div class="cand-bar"><input id="cand_busca" placeholder="🔍 Buscar nome, telefone ou e-mail" value="${esc(S.candBusca||'')}" oninput="S.candBusca=this.value;render();(function(){var e=document.getElementById('cand_busca');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}})()"><select onchange="S.candReg=this.value;render()">${regs}</select><select onchange="S.candApp=this.value;render()">${apps}</select><button type="button" class="mx-chip${S.candSo?' on':''}" onclick="S.candSo=!S.candSo;render()">💬 Só com mensagem nova</button></div>`;
-  const board=`<div class="cand-board" id="cand_board">${cols.map(c=>`<div class="cand-col" id="cand_col_${c.k}" ondragover="event.preventDefault()" ondrop="event.preventDefault();candMover(event.dataTransfer.getData('text/plain'),'${c.k}')"><h3>${c.r}<em>${c.l.length}</em></h3>${c.l.length?c.l.slice(0,c.k==='virou'?15:100).map(candCardHtml).join(''):'<div class="muted" style="text-align:center;padding:14px 0">Ninguém aqui</div>'}${c.k==='virou'&&c.l.length>15?`<div class="muted" style="text-align:center">+ ${c.l.length-15} na aba Todos</div>`:''}</div>`).join('')}</div>`;
-  const triBox=`<details class="cand-tri" ${fl.length||(window.innerWidth||1200)>700?'open':''}><summary>🔎 Filtros da triagem${fl.length?` (${fl.length} ativo${fl.length>1?'s':''})`:''}</summary>${chipsTri}</details>`;
-  return resumo+barra+triBox+`<div id="mot_lista"></div>`+board+candRapidoHtml();
+  const sw=(k,t)=>`<button type="button" class="cand-sw${S[k]?' on':''}" aria-pressed="${!!S[k]}" onclick="candToggle('${k}')"><span class="k"></span>${t}</button>`;
+  const algumFiltro=S.candNL||S.candSP||S.candAv||S.candReg||S.candApp||q;
+  return `<div class="cand-kpis"><div class="cand-kpi g"><b>${topN}</b><span>⭐ Nome limpo e sem processo${topN?` (${topCompl} com docs completos)`:''}</span></div><div class="cand-kpi"><b>${cnt('aval')}</b><span>👥 Com avalista</span></div><div class="cand-kpi" onclick="candToggle('candPrep')" style="cursor:pointer"><b>${prep.length}</b><span>⏸ Ainda preenchendo (fora da lista)</span></div></div>
+    <div class="cand-bar">${sw('candNL','✅ Nome limpo')}${sw('candSP','⚖ Sem processo')}${sw('candAv','👥 Com avalista')}<input id="cand_busca" placeholder="🔍 Buscar nome, telefone ou e-mail" value="${esc(S.candBusca||'')}" oninput="S.candBusca=this.value;render();(function(){var e=document.getElementById('cand_busca');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}})()"><select onchange="S.candReg=this.value;render()">${regs}</select><select onchange="S.candApp=this.value;render()">${apps}</select>${algumFiltro?`<button type="button" class="ghost" onclick="S.candNL=S.candSP=S.candAv=false;S.candReg=S.candApp=S.candBusca='';render()">✕ Limpar</button>`:''}</div>
+    <div id="mot_lista"></div>${corpo||`<div class="empty">${algumFiltro?'Nenhum candidato com esses filtros.':'Nenhum candidato para analisar agora. 🎉'}</div>`}
+    ${S.candPrep?`<div class="cand-grp">⏸ Ainda preenchendo <i>${prep.length}</i> <span class="muted" style="font-weight:500;text-transform:none;letter-spacing:0">· ainda não respondeu restrição/processos ou falta o avalista</span></div>`+(prep.map(candCardHtml).join('')||'<div class="muted">Ninguém.</div>'):''}
+    <div class="cand-oculto" onclick="candOcultosAbrir()"><span>🚫 Recusados e fora da lista: <b>${ocultos.length}</b> <span class="muted">(não aptos na triagem, recusados e fora da área)</span></span><span class="cand-ver">ver motivos ›</span></div>`;
 }
-function candIrCol(k){ const e=document.getElementById('cand_col_'+k); if(e&&e.scrollIntoView) e.scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'}); }
-// ---- painel rápido: conversa + resposta por Chat do app ou WhatsApp, sem sair do quadro ----
-const CAND_RAPIDAS=['Recebemos seus documentos e já estamos analisando.','Pode reenviar a CNH (frente e verso) com mais nitidez?','Falta o print do seu perfil no aplicativo (nota, tempo de cadastro e ganhos).'];
-function candRapidoAbrir(id,canal){ S.candRapido=id; S.candCanal=canal||'chat'; S.candRapidoTxt=undefined; render(); setTimeout(()=>{ const t=document.getElementById('cr_txt'); if(t){ t.focus(); const w=document.getElementById('cr_chat'); if(w) w.scrollTop=w.scrollHeight; } },50); }
-function candRapidoFechar(){ S.candRapido=null; S.candRapidoTxt=undefined; render(); }
-function candRapidoCanal(k){ const t=document.getElementById('cr_txt'); if(t) S.candRapidoTxt=t.value; S.candCanal=k; render(); const n=document.getElementById('cr_txt'); if(n) n.focus(); }
-function candRapidoHtml(){
-  const id=S.candRapido; if(!id) return ''; const c=(S.cands||[]).find(y=>y.id===id); if(!c) return '';
-  const old=document.getElementById('cr_txt'); const keep=old?old.value:(S.candRapidoTxt||'');
-  const canal=S.candCanal==='whatsapp'?'whatsapp':'chat', wa=telWa(c.celular), ms=candMsgsDe(id), st=CAND_ST[c.status]||CAND_ST.novo;
-  const saud='Olá, '+String(c.nome||'').split(' ')[0]+'! Aqui é a equipe Carsz. ';
-  const ini=keep||(canal==='whatsapp'?saud:'');
-  const bol=t=>{ const eq=t.de==='equipe'; return `<div style="align-self:${eq?'flex-end':'flex-start'};max-width:88%;padding:7px 11px;border-radius:12px;background:${eq?'var(--brand)':'var(--soft)'};color:${eq?'#fff':'var(--ink)'};white-space:pre-wrap;word-wrap:break-word"><div style="font-size:11px;opacity:.85">${eq?'Equipe Carsz'+(t.canal==='whatsapp'?' · enviado por WhatsApp':''):esc((c.nome||'').split(' ')[0])} · ${esc(motDiaHoraSP(t.em))}</div>${esc(t.texto||'')}</div>`; };
-  const prox=c.status==='novo'?['analise','🔎 Mover para Em análise']:c.status==='analise'?['aprovado','👍 Mover para Aprovados']:null;
-  return `<div class="cr-back" onclick="candRapidoFechar()"></div><aside class="cr-drawer" id="cand_rapido" role="dialog" aria-label="Atendimento do candidato">
-    <div class="row" style="align-items:flex-start;gap:8px"><div style="flex:1;min-width:0"><b style="font-size:16px">${esc(c.nome||'')}</b><div class="muted">${esc(mascaraTel(c.celular||''))} · ${esc(candInfoLinha(c))}</div></div><span class="tag ${st[1]}">${st[0]}</span><button type="button" class="ghost" onclick="candRapidoFechar()" aria-label="Fechar">✕</button></div>
-    <div style="display:flex;flex-wrap:wrap;gap:4px;margin:6px 0">${candTriTags(c)}</div>
-    <div id="cr_chat" style="flex:1;min-height:120px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:6px 0">${ms.length?ms.map(bol).join(''):'<div class="muted">Nenhuma mensagem ainda.</div>'}</div>
-    <div class="cr-sw"><button type="button" class="${canal==='chat'?'on':''}" id="cr_canal_chat" onclick="candRapidoCanal('chat')">💬 Chat do app</button><button type="button" class="${canal==='whatsapp'?'on wa':''}" id="cr_canal_wa" onclick="candRapidoCanal('whatsapp')">📲 WhatsApp</button></div>
-    <div style="margin:6px 0">${CAND_RAPIDAS.map(t=>`<button type="button" class="sec" style="padding:2px 10px;font-size:12px;margin:0 4px 4px 0" onclick="var e=document.getElementById('cr_txt');e.value=${esc(JSON.stringify((canal==='whatsapp'?saud:'')+t)).replace(/"/g,'&quot;')};e.focus()">${esc(t.slice(0,32))}…</button>`).join('')}</div>
-    <textarea id="cr_txt" placeholder="${canal==='whatsapp'?'Mensagem para abrir no WhatsApp…':'Responder como Equipe Carsz…'}" style="min-height:70px" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();candRapidoEnviar('${id}')}">${esc(ini)}</textarea>
-    <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="pri" id="cr_enviar" style="flex:1" ${canal==='whatsapp'&&!wa?'disabled':''} onclick="candRapidoEnviar('${id}')">${canal==='whatsapp'?'📲 Abrir no WhatsApp e registrar':'Enviar no chat'}</button></div>
-    <div class="muted sm" style="margin-top:4px">${canal==='whatsapp'?(wa?'Abre o WhatsApp com o texto pronto (saindo do número da Carsz depois da conferência) e guarda na conversa como “enviado por WhatsApp”.':'Candidato sem celular válido.'):'O candidato vê a mensagem no app como “Equipe Carsz”.'}</div>
-    <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button type="button" class="sec" onclick="candAbrir('${id}')">📂 Abrir ficha completa</button>${prox?`<button type="button" class="sec" onclick="candStatus('${id}','${prox[0]}')">${prox[1]}</button>`:''}${c.status!=='recusado'&&c.status!=='virou'?`<button type="button" class="sec" onclick="candRecusar('${id}')">Recusar</button>`:''}</div></aside>`;
+function candOcultosAbrir(){
+  const l=(S.cands||[]).filter(c=>c.status!=='virou'&&!candGrupo(c)).sort((a,b)=>String(b.triagemEm||b.criadoEm||'').localeCompare(String(a.triagemEm||a.criadoEm||'')));
+  abrir(`<h3>🚫 Recusados e fora da lista</h3><p class="muted">Quem é barrado pela triagem (ou recusado) não aparece na lista. Se mudar a resposta ou trouxer um avalista, volta sozinho.</p>
+    <div style="max-height:55vh;overflow:auto">${l.length?l.map(c=>`<div class="osrow" style="cursor:pointer;flex-wrap:wrap" onclick="fechar();candAbrir('${c.id}')"><div style="flex:1;min-width:0"><b>${esc(c.nome||'')}</b><div class="muted">${esc(candInfoLinha(c))}</div></div><span class="tag bad" style="white-space:normal">${esc(candMotivoOculto(c))}</span></div>`).join(''):'<div class="empty">Nenhum.</div>'}</div>
+    <div class="act"><button class="pri" onclick="fechar()">Fechar</button></div>`);
 }
-async function candRapidoEnviar(id){
-  const t=document.getElementById('cr_txt'); const txt=(t&&t.value||'').trim(); if(!txt) return;
-  const c=(S.cands||[]).find(y=>y.id===id); if(!c) return; const canal=S.candCanal==='whatsapp'?'whatsapp':'chat'; const em=agoraIso();
-  const wa=telWa(c.celular); if(canal==='whatsapp'&&!wa){ toast('Candidato sem celular'); return; }
+// ---- WhatsApp com o candidato / avalista (mesmo padrão dos motoristas) ----
+function candWa(id,quem){
+  const c=(S.cands||[]).find(y=>y.id===id); if(!c) return; const aval=quem==='aval'; const wa=telWa(aval?c.avCelular:c.celular); if(!wa){ toast('Sem celular'); return; }
+  const nome=String((aval?c.avNome:c.nome)||'').split(' ')[0];
+  let txt='Olá, '+nome+'! Aqui é a equipe Carsz. ';
+  if(aval) txt+='Você foi indicado(a) por '+String(c.nome||'').split(' ')[0]+' como avalista na locação de um veículo. ';
+  else if(candTri(c)==='incompleta') txt='Olá, '+nome+'! Aqui é a equipe Carsz. Para continuar a análise da sua locação, abra a Área do Cliente e responda algumas perguntas rápidas (leva uns 2 minutos): '+CAND_URL+'\nA análise só começa quando todas as etapas e documentos estiverem completos.';
+  else if(candTri(c)==='aguardando_docs'&&(c.faltam||[]).length) txt+='Para continuar a análise falta enviar: '+(c.faltam||[]).map(k=>(CAND_DOC[k]||['','?'])[1]).join(', ')+'. Você envia pela Área do Cliente: '+CAND_URL;
+  waAbrir('https://wa.me/'+wa+'?text='+encodeURIComponent(txt),'_blank');
+}
+// ---- "Pedir algo": pedidos prontos, pelo chat do app ou pelo WhatsApp ----
+function candPedirAlgo(id){
+  const c=(S.cands||[]).find(y=>y.id===id); if(!c) return; const f=(c.faltam||[]).map(k=>(CAND_DOC[k]||['','?'])[1]);
+  const P=[]; if(f.length) P.push('Para continuar a análise falta enviar: '+f.join(', ')+'.');
+  P.push('Pode reenviar a CNH (frente e verso) com mais nitidez?','Falta o print do seu perfil no aplicativo (nota, tempo de cadastro e ganhos).','Falta a conta de luz, água, internet fixa ou TV a cabo no seu nome.');
+  if(c.precisaAval) P.push('Falta o RG ou CNH do avalista.','Falta a conta de luz, água, internet fixa ou TV a cabo no nome do avalista.');
+  P.push('Recebemos seus documentos e já estamos analisando.');
+  S._pedP=P;
+  abrir(`<h3>💬 Pedir algo a ${esc((c.nome||'').split(' ')[0])}</h3><div style="display:flex;flex-direction:column;gap:6px;margin:6px 0">${P.map((t,i)=>`<button type="button" class="sec" style="text-align:left;white-space:normal;padding:9px 12px" onclick="var e=document.getElementById('pa_txt');e.value=S._pedP[${i}];e.focus()">${esc(t)}</button>`).join('')}</div>
+    <label>Mensagem (pode editar)</label><textarea id="pa_txt" style="min-height:80px" placeholder="Escolha um pedido acima ou escreva…"></textarea>
+    <div class="act"><button class="sec" onclick="fechar()">Cancelar</button><button class="sec" onclick="candPedirEnviar('${id}','chat')">Enviar no chat do app</button>${telWa(c.celular)?`<button class="pri" onclick="candPedirEnviar('${id}','whatsapp')">💬 Abrir no WhatsApp</button>`:''}</div>`);
+}
+async function candPedirEnviar(id,canal){
+  const txt=val('pa_txt').trim(); if(!txt){ toast('Escolha ou escreva a mensagem'); return; }
+  const c=(S.cands||[]).find(y=>y.id===id); if(!c) return; const wa=telWa(c.celular); const em=agoraIso(); const me=(S.perfil&&S.perfil.nome)||'';
   try{
-    const msg={candidatoId:id,de:'equipe',autor:'Equipe Carsz',por:(S.perfil&&S.perfil.nome)||'',texto:txt,em,...(canal==='whatsapp'?{canal:'whatsapp'}:{})};
+    const msg={candidatoId:id,de:'equipe',autor:'Equipe Carsz',por:me,texto:txt,em,...(canal==='whatsapp'?{canal:'whatsapp'}:{})};
     const ref=await S.db.collection('mot_cand_msgs').add(msg);
     S.candMsgs=(S.candMsgs||[]).concat([{id:ref.id,...msg}]);
-    await candAtualizar(id,{ultRespEquipe:em,...(c.status==='novo'?{status:'analise'}:{})}); S.candRapidoTxt=undefined; t.value='';
-    if(canal==='whatsapp') waAbrir('https://wa.me/'+wa+'?text='+encodeURIComponent(txt),'_blank');
-    render(); const w=document.getElementById('cr_chat'); if(w) w.scrollTop=w.scrollHeight; motRecarregar();
-  }catch(e){ erroSalvar('enviar a mensagem',e); }
-}
-function candDetalhe(m){
-  const c=(S.cands||[]).find(y=>y.id===S.candAtual); if(!c){ S.candAtual=null; return render(); }
-  const st=CAND_ST[c.status]||CAND_ST.novo, ms=candMsgsDe(c.id), ds=candDocsDe(c.id);
-  const old=document.getElementById('cand_txt'); const keep=old?{v:old.value,f:document.activeElement===old}:null;
-  const bol=t=>{ const eq=t.de==='equipe'; return `<div style="align-self:${eq?'flex-end':'flex-start'};max-width:85%;padding:7px 11px;border-radius:12px;background:${eq?'var(--brand)':'var(--soft)'};color:${eq?'#fff':'var(--ink)'};white-space:pre-wrap;word-wrap:break-word"><div style="font-size:11px;opacity:.85">${eq?atdImg(16)+'Equipe Carsz':esc((c.nome||'').split(' ')[0])} · ${esc(motDiaHoraSP(t.em))}${t.auto?' · automática':''}</div>${esc(t.texto||'')}</div>`; };
-  const docs=ds.length?ds.map(d=>{ const k=CAND_DOC[d.tipo]||['📄',d.tipo]; return `<div class="osrow" style="cursor:default" data-doc="${d.id}"><span style="font-size:20px">${k[0]}</span><div style="flex:1;min-width:0"><b>${esc(k[1])}</b>${d.nome?` <span class="muted">${esc(d.nome)}</span>`:''}<div class="muted">${esc(motDiaHoraSP(d.em))}${d.visto?'':' · <b style="color:var(--warn)">novo</b>'}</div></div><button class="sec" onclick="candVerDoc('${d.id}')">Ver</button></div>`; }).join(''):'<div class="muted">Nenhum documento enviado ainda.</div>';
-  const rapidas=['Recebemos seus documentos e já estamos analisando.','Pode reenviar a CNH (frente e verso) com mais nitidez?','Falta o print do seu perfil no aplicativo (nota, tempo de cadastro e ganhos).'];
-  const pode=c.status!=='virou';
-  const barra=`<div style="height:84px"></div><div class="mx-acoes" id="cand_acoes">${pode&&c.status!=='recusado'?`<button type="button" class="pri" onclick="candVirar('${c.id}')">${motPodeCriar()?'✔ Virar motorista':'✔ Aprovar'}</button>`:''}${c.status==='novo'||c.status==='aprovado'?`<button type="button" class="sec" onclick="candStatus('${c.id}','analise')">Em análise</button>`:''}${pode&&c.status!=='recusado'?`<button type="button" class="sec" onclick="candRecusar('${c.id}')">Recusar</button>`:''}${pode?`<button type="button" class="sec" onclick="candJaVirou('${c.id}')">🚗 Já é motorista</button>`:''}${c.status==='recusado'?`<button type="button" class="pri" onclick="candStatus('${c.id}','analise')">Reabrir</button>`:''}</div>`;
-  m.innerHTML=`<div class="bar"><button class="ghost" onclick="S.candAtual=null;render()">← Candidatos</button><h2 style="margin:0">${esc(c.nome||'')}</h2><span class="sp"></span><span class="tag ${st[1]}">${st[0]}</span></div>
-    <div class="step"><div class="row" style="flex-wrap:wrap;gap:6px"><b>📞 ${esc(mascaraTel(c.celular||''))}</b><span class="muted">${esc(candInfoLinha(c))}</span>${c.repetido?'<span class="tag neu">já falou antes</span>':''}<span class="sp"></span><span class="muted">desde ${esc(motDiaHoraSP(c.criadoEm))}</span></div>
-      ${c.status==='recusado'&&c.motivoRecusa?`<div class="muted" style="margin-top:6px">Motivo da recusa: ${esc(c.motivoRecusa)}</div>`:''}${c.status==='virou'?`<div class="muted" style="margin-top:6px">Já virou motorista${c.motoristaId?' — acompanhe na aba Todos.':''}</div>`:''}
-      <div class="hint" style="margin-top:6px">A conversa é só pelo chat: o candidato não recebe seu número e vê você como “Equipe Carsz”.</div></div>
-    ${candTriagemHtml(c)}
-    <div class="step" id="cand_docs"><h3>📎 Documentos para análise <span class="muted" style="font-weight:400">· ${ds.length}</span></h3>${docs}</div>
-    <div class="step" id="cand_chat_box"><h3>💬 Conversa</h3>
-      <div id="cand_chat" style="max-height:360px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px 0">${ms.map(bol).join('')}</div>
-      <div style="margin:6px 0">${rapidas.map(t=>`<button type="button" class="sec" style="padding:2px 10px;font-size:12px;margin:0 4px 4px 0" onclick="document.getElementById('cand_txt').value=${esc(JSON.stringify(t)).replace(/"/g,'&quot;')};document.getElementById('cand_txt').focus()">${esc(t.slice(0,34))}…</button>`).join('')}</div>
-      <div class="row mx-chat-comp" style="align-items:flex-end"><textarea id="cand_txt" placeholder="Responder como Equipe Carsz…" style="flex:1;min-height:46px" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();candEnviar('${c.id}')}"></textarea><button class="pri" onclick="candEnviar('${c.id}')">Enviar</button></div></div>
-    ${motPodeExcluir()?`<div style="text-align:center;margin:8px"><button class="ghost danger" onclick="candExcluir('${c.id}')">Excluir candidato e documentos</button></div>`:''}${barra}`;
-  const n=document.getElementById('cand_txt'); if(n&&keep){ n.value=keep.v; if(keep.f) n.focus(); }
-  const ch=document.getElementById('cand_chat'); if(ch) ch.scrollTop=ch.scrollHeight;
-}
-function candTriagemHtml(c){
-  const tri=candTri(c), wa=telWa(c.celular), awa=telWa(c.avCelular);
-  const falta=(c.faltam||[]).map(k=>(CAND_DOC[k]||['','?'])[1]);
-  const MOTA={restricao:'restrição no nome',sem_comprovante:'sem comprovante no nome',menos_1_ano:'menos de 1 ano no endereço'};
-  const btns=[];
-  if(tri==='incompleta'&&wa) btns.push(`<button class="sec" onclick="candChamarContinuar('${c.id}')">💬 Chamar no WhatsApp para continuar</button>`);
-  if(c.encerradoEm||tri==='nao_apto'||tri==='reprovado') btns.push(`<button class="sec" onclick="candReabrirTriagem('${c.id}')">↩ Reabrir triagem</button>`);
-  return `<div class="step" id="cand_triagem"><h3>🧾 Triagem</h3>
-    <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px">${candTriTags(c)}</div>
-    ${c.encerradoEm?`<div class="muted">Candidato encerrou por agora (${esc(motDiaHoraSP(c.encerradoEm))}). Pode voltar e mudar a resposta.</div>`:''}
-    ${tri==='incompleta'?`<div class="muted">Parou na etapa ${c.etapa||1} de 7. Ainda não entra na fila "Fazer agora".${c.lembreteEm?' Mensagem para continuar enviada no chat.':''}</div>`:''}
-    ${c.motivosAval&&c.motivosAval.length?`<div class="muted">Pede avalista por: ${esc(c.motivosAval.map(m=>MOTA[m]||m).join(', '))}.</div>`:''}
-    <div class="muted" style="margin-top:6px">📱 ${esc(mascaraTel(c.celular||''))}${c.email?' · ✉ '+esc(c.email):' · <i>sem e-mail</i>'}${wa?` · <a href="#" style="color:var(--brand);font-weight:700" onclick="waAbrir('https://wa.me/${wa}','_blank');return false">abrir WhatsApp</a>`:''}</div>
-    ${c.avTem==='sim'&&c.avNome?`<div class="muted">👥 Avalista ${esc(c.avNome)}${c.avParentesco?' ('+esc(c.avParentesco)+')':''}: 📱 ${esc(mascaraTel(c.avCelular||''))}${c.avEmail?' · ✉ '+esc(c.avEmail):''}${awa?` · <a href="#" style="color:var(--brand);font-weight:700" onclick="waAbrir('https://wa.me/${awa}','_blank');return false">abrir WhatsApp</a>`:''}${c.avLgpd==='sim'?' · LGPD do avalista ✓':''}</div>`:''}
-    ${tri==='aguardando_docs'?`<div class="muted" style="margin-top:4px">Falta: <b>${esc(falta.join(', '))}</b> · só avaliamos com tudo anexado.</div>`:''}
-    ${c.lgpdVersao?`<div class="muted sm" style="margin-top:4px">LGPD aceita em ${esc(motDiaHoraSP(c.lgpdEm))} · texto v${esc(c.lgpdVersao)}</div>`:''}
-    ${btns.length?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">${btns.join('')}</div>`:''}</div>`;
+    await candAtualizar(id,{ultRespEquipe:em});
+    fechar(); toast(canal==='whatsapp'?'Registrado na conversa. Abrindo o WhatsApp…':'Enviado no chat do app');
+    if(canal==='whatsapp'&&wa) waAbrir('https://wa.me/'+wa+'?text='+encodeURIComponent('Olá, '+String(c.nome||'').split(' ')[0]+'! Aqui é a equipe Carsz. '+txt),'_blank');
+    render(); motRecarregar();
+  }catch(e){ erroSalvar('enviar o pedido',e); }
 }
 const CAND_URL='https://manutencao.carsz.com.br/cliente.html';
 function candChamarContinuar(id){
@@ -4837,6 +4815,58 @@ function candChamarContinuar(id){
 }
 async function candReabrirTriagem(id){ try{ await candAtualizar(id,{encerradoEm:''}); toast('Triagem reaberta: o candidato pode mudar a resposta'); render(); }catch(e){ erroSalvar('reabrir a triagem',e); } }
 async function candAtualizar(id,d){ await S.db.doc('mot_candidatos/'+id).update(d); const c=(S.cands||[]).find(y=>y.id===id); if(c) Object.assign(c,d); }
+
+const candTabsDef=[['analise','📋 Análise'],['docs','📎 Documentos'],['conversa','💬 Conversa']];
+function candTab(k){ S.candTab=k; render(); }
+function candDetalhe(m){
+  const c=(S.cands||[]).find(y=>y.id===S.candAtual); if(!c){ S.candAtual=null; return render(); }
+  const st=CAND_ST[c.status]||CAND_ST.novo, ms=candMsgsDe(c.id), ds=candDocsDe(c.id), g=candGrupo(c), wa=telWa(c.celular), awa=telWa(c.avCelular);
+  const tab=S.candTab||'analise';
+  const old=document.getElementById('cand_txt'); const keep=old?{v:old.value,f:document.activeElement===old}:null;
+  const bol=t=>{ const eq=t.de==='equipe'; return `<div style="align-self:${eq?'flex-end':'flex-start'};max-width:85%;padding:7px 11px;border-radius:12px;background:${eq?'var(--brand)':'var(--soft)'};color:${eq?'#fff':'var(--ink)'};white-space:pre-wrap;word-wrap:break-word"><div style="font-size:11px;opacity:.85">${eq?atdImg(16)+'Equipe Carsz'+(t.canal==='whatsapp'?' · por WhatsApp':''):esc((c.nome||'').split(' ')[0])} · ${esc(motDiaHoraSP(t.em))}${t.auto?' · automática':''}</div>${esc(t.texto||'')}</div>`; };
+  const docsHtml=ds.length?ds.map(d=>{ const k=CAND_DOC[d.tipo]||['📄',d.tipo]; return `<div class="osrow" style="cursor:default" data-doc="${d.id}"><span style="font-size:20px">${k[0]}</span><div style="flex:1;min-width:0"><b>${esc(k[1])}</b>${d.nome?` <span class="muted">${esc(d.nome)}</span>`:''}<div class="muted">${esc(motDiaHoraSP(d.em))}${d.visto?'':' · <b style="color:var(--warn)">novo</b>'}</div></div><button class="sec" onclick="candVerDoc('${d.id}')">Ver</button></div>`; }).join(''):'<div class="muted">Nenhum documento enviado ainda.</div>';
+  const SN=v=>v==='sim'?'Sim':v==='nao'?'Não':'—';
+  const row=(r,v,cls)=>`<div class="cand-ck"><span>${r}</span><b class="${cls||''}">${v}</b></div>`;
+  const falta=(c.faltam||[]).map(k=>(CAND_DOC[k]||['','?'])[1]);
+  const verd=g==='top'?['ok','⭐ Nome limpo e sem processo',candTri(c)==='docs_completos'?'Documentos completos — pode seguir para análise.':(ds.length?'Faltam documentos: '+esc(falta.join(', ')||'—')+'.':'Ainda sem documentos anexados — você já pode chamar no WhatsApp.')]
+    :g==='aval'?['info','👥 Com avalista','Restrição no nome · avalista completo'+(candTri(c)==='docs_completos'?' · documentos completos.':' · faltam documentos.')]
+    :g==='apr'?['ok','👍 Aprovado','Aguardando virar motorista.']
+    :c.status==='recusado'?['bad','Recusado',esc(c.motivoRecusa||'')]
+    :['neu','Fora da lista',esc(candMotivoOculto(c)||'Triagem em andamento (etapa '+(c.etapa||1)+' de 7).')];
+  const analise=`<div class="step"><h3>Triagem</h3>
+      ${row('Restrição no nome',SN(c.restricao),c.restricao==='nao'?'cand-y':c.restricao==='sim'?'cand-w':'')}${row('Processos na justiça',SN(c.processos),c.processos==='nao'?'cand-y':c.processos==='sim'?'cand-n':'')}
+      ${row('Endereço no nome'+(c.compNome==='sim'&&c.compTipo?' ('+esc(CAND_CONTA[c.compTipo]||c.compTipo)+')':''),c.compNome?(c.compNome==='sim'?'Sim':'Não'):'—',c.compNome==='sim'?'cand-y':c.compNome==='nao'?'cand-w':'')}${row('Mora no endereço',c.moraTempo==='mais_1'?'+1 ano':c.moraTempo==='menos_1'?'−1 ano':'—',c.moraTempo==='mais_1'?'cand-y':c.moraTempo?'cand-w':'')}
+      ${row('Caução R$ 1.500',SN(c.caucao),c.caucao==='sim'?'cand-y':c.caucao==='nao'?'cand-n':'')}${row('LGPD aceita',c.lgpdEm?esc(motDiaHoraSP(c.lgpdEm)):'—',c.lgpdEm?'cand-y':'')}</div>
+    ${c.precisaAval?`<div class="step"><h3>👥 Avalista${c.avNome?' · '+esc(c.avNome)+(c.avParentesco?' ('+esc(c.avParentesco)+')':''):''}</h3>${c.motivosAval&&c.motivosAval.length?`<div class="muted">Pedido por: ${esc(c.motivosAval.map(x=>({restricao:'restrição no nome',sem_comprovante:'sem comprovante no nome',menos_1_ano:'menos de 1 ano no endereço'}[x]||x)).join(', '))}.</div>`:''}
+      ${c.avTem==='sim'?`${row('Celular · e-mail',c.avCelular&&c.avEmail?'informados':'incompleto',c.avCelular&&c.avEmail?'cand-y':'cand-w')}${row('Conta no nome dele',SN(c.avCompNome),c.avCompNome==='sim'?'cand-y':'cand-w')}${row('LGPD do avalista',c.avLgpd==='sim'?'aceita':'—',c.avLgpd==='sim'?'cand-y':'')}${row('RG/CNH e conta anexados',['aval_doc','aval_conta'].every(k=>!(c.faltam||[]).includes(k))&&candTri(c)!=='incompleta'?'anexados':'pendente',['aval_doc','aval_conta'].every(k=>!(c.faltam||[]).includes(k))&&candTri(c)!=='incompleta'?'cand-y':'cand-w')}`:`<div class="muted">${c.avTem==='nao'?'Disse que não tem avalista.':'Ainda não informou o avalista.'}</div>`}</div>`:''}
+    <div class="step"><h3>📎 Documentos <span class="muted" style="font-weight:400">· ${ds.length}</span></h3><div class="muted">${candTri(c)==='docs_completos'?'Todos os obrigatórios foram enviados.':falta.length?'Falta: <b>'+esc(falta.join(', '))+'</b>':'Em preenchimento.'} <a href="#" onclick="candTab('docs');return false" style="color:var(--brand);font-weight:700">ver arquivos</a></div></div>
+    <div class="muted sm">As respostas são declaradas pelo candidato; confira pelos documentos antes de aprovar.${c.lgpdVersao?` · LGPD v${esc(c.lgpdVersao)}`:''}</div>
+    ${c.encerradoEm||['nao_apto','reprovado'].includes(candTri(c))?`<div class="row" style="margin-top:8px"><button class="sec" onclick="candReabrirTriagem('${c.id}')">↩ Reabrir triagem</button></div>`:''}`;
+  const conversa=`<div class="step" id="cand_chat_box"><div id="cand_chat" style="max-height:360px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px 0">${ms.length?ms.map(bol).join(''):'<div class="muted">Nenhuma mensagem ainda.</div>'}</div>
+      <div class="hint" style="margin:6px 0">No chat o candidato vê você como “Equipe Carsz” e não recebe seu número.</div>
+      <div class="row mx-chat-comp" style="align-items:flex-end"><textarea id="cand_txt" placeholder="Responder como Equipe Carsz…" style="flex:1;min-height:46px" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();candEnviar('${c.id}')}"></textarea><button class="pri" onclick="candEnviar('${c.id}')">Enviar</button></div></div>`;
+  const pode=c.status!=='virou', ativo=pode&&c.status!=='recusado';
+  const barra=`<div style="height:84px"></div><div class="mx-acoes" id="cand_acoes">${ativo?`<button type="button" class="pri" onclick="candVirar('${c.id}')">${motPodeCriar()?'✔ Aprovar':'✔ Aprovar'}</button><button type="button" class="sec" onclick="candPedirAlgo('${c.id}')">💬 Pedir algo</button><button type="button" class="sec" onclick="candRecusar('${c.id}')">Recusar</button>`:''}<button type="button" class="sec mx-m" style="display:inline-flex" onclick="candMenu('${c.id}')" aria-label="Mais">⋯</button></div>`;
+  m.innerHTML=`<div class="bar"><button class="ghost" onclick="S.candAtual=null;S.candTab='analise';render()">← Candidatos</button><h2 style="margin:0">${esc(c.nome||'')}</h2><span class="sp"></span><span class="tag ${st[1]}">${st[0]}</span></div>
+    <div class="step cand-contato"><div class="muted">📱 ${esc(mascaraTel(c.celular||''))}${c.email?' · ✉ '+esc(c.email):''} · ${esc(candInfoLinha(c))}${c.repetido?' · <span class="tag neu">já falou antes</span>':''} · desde ${esc(motDiaHoraSP(c.criadoEm))}</div>
+      <div class="cand-wabar">${wa?`<button type="button" class="cand-wabig" onclick="candWa('${c.id}')">💬 WhatsApp</button>`:'<span class="muted">Sem celular válido</span>'}${wa?`<a class="sec cand-lig" href="tel:+${wa}">📞 ligar</a>`:''}${awa?`<button type="button" class="sec cand-wa2" onclick="candWa('${c.id}','aval')">👥 WhatsApp de ${esc(String(c.avNome||'avalista').split(' ')[0])}</button>`:''}</div>
+      <div class="muted sm">sai pelo <b>${WA_SAIDA_TXT}</b> · <a href="#" onclick="waDialogo('');return false" style="color:var(--brand)">trocar número</a></div>
+      ${c.status==='recusado'&&c.motivoRecusa?`<div class="muted" style="margin-top:6px">Motivo da recusa: ${esc(c.motivoRecusa)}</div>`:''}${c.status==='virou'?`<div class="muted" style="margin-top:6px">Já virou motorista${c.motoristaId?' — acompanhe na aba Todos.':''}</div>`:''}</div>
+    <div class="cand-verd ${verd[0]}"><b>${verd[1]}</b><div>${verd[2]}</div></div>
+    <div class="cand-tabs">${candTabsDef.map(([k,r])=>`<button type="button" class="${tab===k?'on':''}" onclick="candTab('${k}')">${r}${k==='docs'&&ds.length?' '+ds.length:''}</button>`).join('')}</div>
+    ${tab==='analise'?analise:tab==='docs'?`<div class="step" id="cand_docs">${docsHtml}</div>`:conversa}${barra}`;
+  const n=document.getElementById('cand_txt'); if(n&&keep){ n.value=keep.v; if(keep.f) n.focus(); }
+  const ch=document.getElementById('cand_chat'); if(ch) ch.scrollTop=ch.scrollHeight;
+}
+function candMenu(id){
+  const c=(S.cands||[]).find(y=>y.id===id); if(!c) return; const it=(ic,t,fn,cls)=>`<button type="button" class="mx-mi ${cls||''}" onclick="fechar();${fn}"><span>${ic}</span>${t}</button>`;
+  abrir(`<h3 style="margin-bottom:6px">${esc(c.nome||'')}</h3><div class="mx-menu">
+    ${c.status!=='virou'?it('🚗','Já é motorista (tirar da análise)',`candJaVirou('${id}')`):''}
+    ${(c.encerradoEm||['nao_apto','reprovado'].includes(candTri(c)))?it('↩','Reabrir triagem',`candReabrirTriagem('${id}')`):''}
+    ${c.status==='recusado'?it('↩','Voltar para a análise',`candStatus('${id}','analise')`):''}
+    ${motPodeExcluir()?it('🗑','Excluir candidato e documentos',`candExcluir('${id}')`,'danger'):''}
+    </div><div class="act"><button class="sec" onclick="fechar()">Fechar</button></div>`);
+}
 async function candEnviar(id){
   const t=document.getElementById('cand_txt'); const txt=(t&&t.value||'').trim(); if(!txt) return;
   const c=(S.cands||[]).find(y=>y.id===id); if(!c) return; const em=agoraIso();
@@ -4867,8 +4897,8 @@ async function candMarcarVirou(c,m,manual){
 async function candJaVirou(id){
   const c=(S.cands||[]).find(y=>y.id===id); if(!c) return;
   const m=candAcharMotorista(c);
-  if(!confirm((m?c.nome+' já está cadastrado como motorista ('+(m.placa||'sem placa')+').\n\n':'')+'Tirar '+(c.nome||'este candidato')+' da área de candidatos? Ele fica em "Viraram motorista" e a conversa e os documentos são mantidos.')) return;
-  try{ await candMarcarVirou(c,m,true); S.candAtual=null; S.candFiltro='virou'; toast('Pronto: saiu da análise e ficou em "Viraram motorista"'); render(); }catch(e){ erroSalvar('marcar o candidato como motorista',e); }
+  if(!confirm((m?c.nome+' já está cadastrado como motorista ('+(m.placa||'sem placa')+').\n\n':'')+'Tirar '+(c.nome||'este candidato')+' da área de candidatos? A conversa e os documentos são mantidos.')) return;
+  try{ await candMarcarVirou(c,m,true); S.candAtual=null; toast('Pronto: saiu da análise (conversa e documentos mantidos)'); render(); }catch(e){ erroSalvar('marcar o candidato como motorista',e); }
 }
 // o sistema percebe sozinho: se já existe motorista com o mesmo celular ou nome completo, o candidato sai da análise
 const candSyncFalhou={};
@@ -4913,26 +4943,6 @@ async function candVerDoc(did){
     abrir(`<h3>${esc(t)}</h3><p class="muted">${esc(d.nome||'')} · enviado ${esc(motDiaHoraSP(d.em))}</p>${corpo}<div class="act">${baixar}<button class="pri" onclick="fechar()">Fechar</button></div>`);
     if(!d.visto){ try{ await S.db.doc('mot_cand_docs/'+did).update({visto:true,vistoPor:(S.perfil&&S.perfil.nome)||'',vistoEm:agoraIso()}); d.visto=true; }catch(e){ console.warn(e); } }
   }catch(e){ abrir(`<h3>${esc(t)}</h3><p class="muted">Não consegui abrir o arquivo agora.</p><div class="act"><button class="pri" onclick="fechar()">Fechar</button></div>`); }
-}
-// candidatos considerados NÃO APTOS na triagem (não conta quem já virou motorista)
-const candNaoAptos = () => (S.cands||[]).filter(c=>c.status!=='virou'&&['nao_apto','reprovado'].includes(candTri(c)));
-function candEliminarNaoAptos(){
-  const l=candNaoAptos(); if(!l.length){ toast('Nenhum candidato não apto'); return; }
-  abrir(`<h3>🗑 Eliminar candidatos não aptos</h3><p>Serão apagados <b>${l.length}</b> cadastro${l.length>1?'s':''}, com a conversa e todos os documentos enviados:</p>
-    <div class="muted" style="max-height:30vh;overflow:auto;margin:6px 0">${l.map(c=>`• ${esc(c.nome||'')} · ${esc(CAND_TRI[candTri(c)][0].replace(/^[^ ]+ /,''))}`).join('<br>')}</div>
-    <div class="alert bad" style="margin:8px 0"><b>Não dá para desfazer.</b> Quem for apagado perde o acesso à Área do Cliente.</div>
-    <div class="act"><button class="sec" onclick="fechar()">Cancelar</button><button class="pri danger" id="cand_elim_ok" onclick="candEliminarNaoAptosOk()">Eliminar ${l.length}</button></div>`);
-}
-async function candEliminarNaoAptosOk(){
-  const l=candNaoAptos(), b=document.getElementById('cand_elim_ok'); if(b) b.disabled=true; let ok=0;
-  try{
-    for(const c of l){
-      for(const d of candDocsDe(c.id)){ if(d.fileId){ const {error}=await sb.from('mot_cand_img').delete().eq('id',d.fileId); if(error) throw error; } await S.db.doc('mot_cand_docs/'+d.id).delete(); }
-      for(const x of candMsgsDe(c.id)) await S.db.doc('mot_cand_msgs/'+x.id).delete();
-      await S.db.doc('mot_candidatos/'+c.id).delete(); ok++;
-    }
-    S.candAtual=null; S.candRapido=null; fechar(); toast(ok+' candidato'+(ok>1?'s':'')+' não apto'+(ok>1?'s':'')+' eliminado'+(ok>1?'s':'')); await motRecarregar(); render();
-  }catch(e){ if(b) b.disabled=false; erroSalvar('eliminar os candidatos não aptos',e); await motRecarregar(); }
 }
 async function candExcluir(id){
   const c=(S.cands||[]).find(y=>y.id===id); if(!c) return;
@@ -5374,7 +5384,7 @@ if('serviceWorker' in navigator){
 </script>
 <script>
 /* selo de versão (canto da tela) — serve só para conferir qual versão está no ar */
-(function(){ var v='Painel v18.27'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='Painel v18.28'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 </script>

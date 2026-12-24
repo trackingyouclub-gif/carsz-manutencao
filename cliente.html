@@ -379,7 +379,7 @@ function telaE(){
   const r=S.r, t=S.dados.tri;
   const mot=(t.motivosAval||[]).map(m=>`<span class="chip2 p">${esc(MOT_AVAL[m]||m)}</span>`).join('');
   return `${cab("irTela('d2')")}<main>${faixa('Etapa 6 de 7',6)}
-    <h2 style="margin:6px 0 6px">Avalista</h2><div class="chips2" style="margin:0 0 10px">${mot}</div>
+    ${S.avDepois?`<div class="alert warn" style="margin-top:6px"><b class="t">Falta só o avalista</b><div class="txt" style="margin:0">Suas outras respostas já estão salvas.</div></div>`:''}<h2 style="margin:6px 0 6px">Avalista</h2><div class="chips2" style="margin:0 0 10px">${mot}</div>
     <div class="card"><b>Tem um familiar que pode ser seu avalista e se responsabilizar financeiramente pelo veículo?</b>${yn('avTem',r.avTem)}</div>
     ${r.avTem==='sim'?`<div class="card">
       <label for="a_nome" style="margin-top:0">Nome completo do avalista</label><input id="a_nome" autocomplete="off" value="${esc(r.avNome||'')}" oninput="S.r.avNome=this.value">
@@ -419,7 +419,7 @@ async function salvarTela(tela){
   S.erro=''; S.ocupado=true; render(false);
   try{ const x=await rpc('cand_triagem',{p_token:S.token,p_resp:p}); S.ocupado=false;
     if(x&&x.erro){ S.erro=x.erro; return render(false); }
-    S.tela=null; S.rIni=false; await carregar(true); window.scrollTo&&window.scrollTo(0,0); }
+    S.tela=null; S.avDepois=false; S.rIni=false; await carregar(true); window.scrollTo&&window.scrollTo(0,0); }
   catch(e){ S.ocupado=false; render(false); erroGenerico(e); }
 }
 
@@ -431,17 +431,29 @@ const MOTIVO = {
   aval_conta:['O avalista não tem conta de luz, água, internet fixa ou TV a cabo no nome dele.','Precisamos de um avalista com comprovante de endereço no nome dele.']};
 function telaAviso(t){
   const m=MOTIVO[t.bloqueio]||['Não seguiu o fluxo.',''];
-  return `${cab()}<main>${faixa('Etapa '+(t.etapa)+' de 7',t.etapa)}
-    <h2 style="margin:6px 0 10px">Por enquanto você não está apto</h2>
+  const podeAval=t.bloqueio==='aval_familiar'||t.bloqueio==='aval_conta';
+  const podeChat=t.triagem!=='reprovado';
+  return `${cab()}<main>
+    <h2 style="margin:6px 0 10px">Cadastro não aprovado por enquanto</h2>
     <div class="alert bad"><b class="t">Motivo: ${esc(m[0])}</b><div class="txt" style="margin:0">${esc(m[1])}</div></div>
-    <h3 style="margin:14px 0 8px">Quer mudar a opção e continuar?</h3>
-    <button class="btn" id="av_mudar" onclick="irTela('${telaDoBloqueio(t.bloqueio)}')">Mudar minha resposta</button>
-    <button class="btn sec" style="margin-top:8px" id="av_fim" onclick="encerrarTriagem()">Encerrar por agora</button>
-    <p class="muted sm" style="margin-top:10px">O mesmo aviso aparece em cada item que não segue o fluxo.</p></main>`;
+    ${podeAval?`<div class="card"><b>Por que pedimos avalista?</b><div class="muted sm" style="margin-top:4px">Com restrição no nome, sem comprovante de endereço no seu nome ou com menos de 1 ano no endereço, a locação é possível <b>com avalista</b>: um familiar responsável financeiramente, com conta de luz, água, internet fixa ou TV a cabo no nome dele.</div></div>
+    <div class="alert warn"><b class="t">Ainda dá tempo</b><div class="txt" style="margin:0">Encontrou alguém que possa ser seu avalista? Volte aqui a qualquer momento e informe os dados. Seu cadastro volta para a análise.</div></div>
+    <button class="btn" id="av_depois" onclick="encontreiAvalista()">👥 Encontrei um avalista</button>`
+    :`<h3 style="margin:14px 0 8px">Quer mudar a opção e continuar?</h3><button class="btn" id="av_mudar" onclick="irTela('${telaDoBloqueio(t.bloqueio)}')">Mudar minha resposta</button>`}
+    ${podeChat?`<button class="btn sec" style="margin-top:8px" id="av_chat" onclick="S.chat=true;render()">💬 Falar com a equipe</button>`:''}
+    ${podeAval?`<button class="btn ghost" style="margin-top:8px" id="av_mudar2" onclick="irTela('${telaDoBloqueio(t.bloqueio)}')">Mudar outra resposta</button>`:''}
+    <p class="muted sm" style="margin-top:10px">Este aviso fica salvo aqui no seu painel. Quando você completar o que falta, a equipe volta a analisar.</p></main>`;
+}
+// recusado por falta de avalista: volta depois, já com "Sim" marcado, e informa os dados
+async function encontreiAvalista(){
+  try{ if(S.dados&&S.dados.tri&&S.dados.tri.encerrado) await rpc('cand_triagem',{p_token:S.token,p_resp:{},p_acao:'reabrir'});
+    S.r=S.r||{}; S.r.avTem='sim'; S.avDepois=true; S.tela='e'; S.erro=''; S.rIni=false; await carregar(true); S.r.avTem='sim'; S.tela='e'; render(); window.scrollTo&&window.scrollTo(0,0);
+  }catch(e){ erroGenerico(e); }
 }
 async function encerrarTriagem(){ try{ await rpc('cand_triagem',{p_token:S.token,p_resp:{},p_acao:'encerrar'}); S.tela=null; await carregar(true); }catch(e){ erroGenerico(e); } }
 async function reabrirTriagem(){ try{ await rpc('cand_triagem',{p_token:S.token,p_resp:{},p_acao:'reabrir'}); S.tela=telaDoBloqueio(S.dados.tri.bloqueio); S.rIni=false; await carregar(true); }catch(e){ erroGenerico(e); } }
 function telaEncerrado(t){
+  if(t.bloqueio) return telaAviso(t);
   return `${cab()}<main><div class="alert warn" style="margin-top:6px"><b class="t">Atendimento encerrado por enquanto</b><div class="txt" style="margin:0">Você pode voltar quando quiser e mudar a resposta.</div></div>
     <button class="btn" id="enc_mudar" onclick="reabrirTriagem()">Quero mudar uma resposta</button></main>`;
 }
@@ -564,7 +576,7 @@ setInterval(()=>{ if(S.token&&document.visibilityState==='visible') carregar(fal
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') carregar(false); });
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(e=>console.warn('service worker não registrado:',e)); }); }
 render(); if(S.token) carregar(true);
-(function(){ var v='Cliente v1.3-C'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='Cliente v1.4-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 
