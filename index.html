@@ -3905,6 +3905,7 @@ const telWa = t => { const d=String(t||'').replace(/\D/g,''); return d?(d.length
 const MOT_FILTROS=[
   // prioridade: chat, tudo de pagamento e de bloqueio (4º item = grupo: 1 = no topo)
   ['pedbloq','🔒 Pedidos de bloqueio','bad',x=>motBloqPend(x.id).length>0,1],
+  ['acordo','🤝 Ex-motoristas em acordo','warn',x=>x.situacao==='acordo'&&x.ativo!==false,1],
   ['msg','💬 Mensagens novas','warn',x=>motNaoLidas(x.id)>0,1],
   ['prom','🤝 Promessas p/ responder','warn',x=>motPromPend(x.id)>0,1],
   ['comp','🧾 Comprovantes p/ conferir','warn',x=>motCompPend(x.id)>0,1],
@@ -4090,7 +4091,7 @@ function motFiltrar(k){
   if(S.motFiltro){ const el=document.getElementById('mot_lista'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
 }
 function motRowHtml(x){
-  const b=MOT_BLOQ[(x.bloqueio||{}).status]||MOT_BLOQ.normal; const nl=motNaoLidas(x.id), pp=motPromPend(x.id), pa=motAgPend(x.id);
+  const b=x.situacao==='acordo'?['Ex-motorista · acordo','warn']:(MOT_BLOQ[(x.bloqueio||{}).status]||MOT_BLOQ.normal); const nl=motNaoLidas(x.id), pp=motPromPend(x.id), pa=motAgPend(x.id);
   const core=`${nl?`<span class="tag warn">💬 ${nl}</span>`:''}${pp?`<span class="tag warn">🤝 promessa</span>`:''}${pa?`<span class="tag warn">🛠 pedido</span>`:''}${motAgAdiados(x.id)?`<span class="tag neu" data-adiado="${x.id}">⏰ agendar depois</span>`:''}${motAgReal(x.id).slice(0,1).map(g=>`<span class="tag ${motAgSit(g)==='atrasada'?'bad':motAgSit(g)==='hoje'?'warn':'ok'}" data-real="${x.id}">🔧 ${motAgSit(g)==='atrasada'?'manutenção passou da data':'manutenção '+motAgQuando(g)}${motAgReal(x.id).length>1?' (+'+(motAgReal(x.id).length-1)+')':''}</span>`).join('')}${motCompPend(x.id)?`<span class="tag warn">🧾 comprovante</span>`:''}${motFotosPend(x.id).length?`<span class="tag warn">📷 ${motFotosPend(x.id).length} p/ conferir</span>`:''}`;
   const sub=`${x.reserva&&x.reserva.veiculoId?`<span class="tag neu">🚗 reserva ${esc(x.reserva.placa||'')}</span>`:''}${motWaPend(x.id)?`<span class="tag warn">💬 WhatsApp a enviar</span>`:''}${(S.motRank||[])[0]&&S.motRank[0].id===x.id?'<span class="tag ok">🏆 1º</span>':''}${motSemVerifHoje(x)?`<span class="tag warn">💧 sem verificação hoje</span>`:''}${motOleoTag(x)}${motCorreiaTag(x)}<span class="tag ${motPresenca(x).cls}" data-presenca="${x.id}">${motPresenca(x).ico} ${esc(motPresenca(x).txt)}</span>${motPedagioAtraso(x)?'<span class="tag warn">🛣 pedágio sem conferir</span>':''}${{atrasada:'<span class="tag bad">📷 fotos atrasadas</span>',pendente:'<span class="tag warn">📷 fotos hoje</span>',refazer:'<span class="tag warn">📷 foto recusada</span>'}[motFotoStatus(x)]||''}`;
   return `<div class="osrow mx-row" onclick="motAbrirFicha('${x.id}','pend')"><span class="plate lg">${esc(x.placa||'—')}</span><div style="flex:1;min-width:0"><b>${esc(x.nome||'')}</b>${x.ativo===false?' <span class="tag neu">desativado</span>':''}<div class="muted">${esc(x.telefone||'')}</div></div><span class="tag ${b[1]}">${b[0]}</span>${core?`<div class="mx-tags">${core}</div>`:''}<div class="mx-sub">${sub}</div>${x.ativo===false?'':motBtnAcesso(x)}</div>`;
@@ -4156,7 +4157,7 @@ async function motMarcarLidas(lista){
   motRecarregar();
 }
 function motDetalhe(m){
-  const x=S.mots.find(y=>y.id===S.motAtual); const bl=x.bloqueio||{status:'normal'}; const b=MOT_BLOQ[bl.status]||MOT_BLOQ.normal;
+  const x=S.mots.find(y=>y.id===S.motAtual); const bl=x.bloqueio||{status:'normal'}; const acordo=x.situacao==='acordo'; const b=acordo?['Ex-motorista · em acordo','warn']:(MOT_BLOQ[bl.status]||MOT_BLOQ.normal);
   const msgs=S.motMsgs.filter(t=>t.motoristaId===x.id).sort((a,c)=>(a.em||'').localeCompare(c.em||''));
   const naoLidas=msgs.filter(t=>t.de==='motorista'&&!t.lidaEquipe); if(naoLidas.length) motMarcarLidas(naoLidas);
   const fl=S.motChatFiltro||'todos'; const msgsVis=fl==='todos'?msgs:msgs.filter(t=>{ const a=motAssuntoMsg(t); return a===fl||(fl==='atendimento'&&(!a||a==='reserva')); });
@@ -4175,8 +4176,8 @@ function motDetalhe(m){
     ${nTarefas?tarefasX.filter(t=>t.k!=='real').map(t=>motTaskHtml(t,true)).join(''):`<div style="font-weight:700">✅ Nada pendente</div><div class="muted">Sem mensagens, promessas, comprovantes ou pedidos para responder.</div>`}</div>${agendaBloco}${tarefasX.some(t=>t.k==='real')?'':''}`;
   const tabsDef=[['pend','Pendências',nTarefas],['conv','Conversa',pend.msg],['pag','Pagamento',0],['veic','Veículo',0],['mais','Mais',0]];
   const tabsNav=`<div class="mx-tabs" id="mx_tabs">${tabsDef.map(([k,n,c])=>`<button type="button" data-tab="${k}" class="${tb===k?'on':''}" onclick="S.motTab='${k}';render()">${n}${c?`<b>${c}</b>`:''}</button>`).join('')}</div>`;
-  const barraAcoes=tb==='conv'?'':`<div style="height:84px"></div><div class="mx-acoes" id="mx_acoes"><button type="button" class="pri danger" onclick="motIniciarCobranca('${x.id}')">🔒 Bloqueio / Cobrança</button>${wa?`<button type="button" class="sec" onclick="waAbrir('https://wa.me/${wa}','_blank')">💬 WhatsApp</button>`:''}</div>`;
-  m.innerHTML=`<div class="bar"><button class="ghost" onclick="if(motPodeSair()){S.motAtual=null;render()}">← Motoristas</button><h2 style="margin:0">${esc(x.nome||'')}</h2><span class="sp"></span>${wa?`<button class="sec" onclick="waAbrir('https://wa.me/${wa}','_blank')">💬 WhatsApp</button>`:''}${souMaster()?`<button class="sec" onclick="motAbrirApp('${x.id}')" title="Abre o app deste motorista só para visualizar, sem a senha dele">👁 Ver app do motorista</button>`:''}${motPodeExcluir()?`<button class="ghost danger" onclick="motApagar('${x.id}')" title="Exclui o motorista (só o master)">🗑 Excluir motorista</button>`:''}<button class="sec" onclick="motForm('${x.id}')">✎ Editar</button></div>
+  const barraAcoes=tb==='conv'?'':`<div style="height:84px"></div><div class="mx-acoes" id="mx_acoes">${acordo?'':`<button type="button" class="pri danger" onclick="motIniciarCobranca('${x.id}')">🔒 Bloqueio / Cobrança</button>`}${wa?`<button type="button" class="sec" onclick="waAbrir('https://wa.me/${wa}','_blank')">💬 WhatsApp</button>`:''}</div>`;
+  m.innerHTML=`<div class="bar"><button class="ghost" onclick="if(motPodeSair()){S.motAtual=null;render()}">← Motoristas</button><h2 style="margin:0">${esc(x.nome||'')}</h2><span class="sp"></span>${wa?`<button class="sec" onclick="waAbrir('https://wa.me/${wa}','_blank')">💬 WhatsApp</button>`:''}${souMaster()?`<button class="sec" onclick="motAbrirApp('${x.id}')" title="Abre o app deste motorista só para visualizar, sem a senha dele">👁 Ver app do motorista</button>`:''}${motPodeExcluir()?`<button class="ghost danger" onclick="motApagar('${x.id}')" title="Exclui o motorista (só o master)">🗑 Excluir motorista</button>`:''}${(!acordo&&x.ativo!==false&&x.veiculoId)?`<button class="sec" onclick="motEncerrarContratoForm('${x.id}')" title="Devolução do veículo: libera a placa e mantém só o chat e o acordo no app dela">↩ Encerrar contrato</button>`:''}${(acordo&&x.ativo!==false)?`<button class="pri danger" onclick="motEncerrarAcordoForm('${x.id}')" title="Gera o arquivo das conversas e desativa o acesso">✔ Encerrar acordo</button>`:''}<button class="sec" onclick="motForm('${x.id}')">✎ Editar</button></div>
     <div class="step"><div class="row" style="flex-wrap:wrap"><span class="plate lg">${esc(x.placa||'—')}</span><span class="muted">CPF ${esc(mascaraCpf(x.cpf||''))} · ${esc(x.telefone||'sem telefone')}</span><span class="sp"></span><span class="tag ${b[1]}">${b[0]}</span>${x.ativo===false?'<span class="tag neu">acesso desativado</span>':''}<span class="tag ${motPresenca(x).cls}" data-presenca="${x.id}">${motPresenca(x).ico} ${esc(motPresenca(x).txt)}</span></div></div>
     ${tabsNav}<div class="mtab${tb==='pend'?' on':''}" data-t="pend">${precisa}</div><div class="mtab${tb==='conv'?' on':''}" data-t="conv">
     <div class="step${pend.msg?' hot':''}" id="sec_chat"><h3>💬 Conversa${pend.msg?` <span class="tag warn">${pend.msg} sem resposta</span>`:''}</h3>
@@ -4810,22 +4811,23 @@ function motForm(id,pre){
     <div class="full"><label>Nome</label><input id="mf_nome" value="${esc(x.nome||'')}"></div>
     <div><label>CPF (é o login do app)</label><input id="mf_cpf" inputmode="numeric" value="${esc(mascaraCpf(x.cpf||''))}" oninput="this.value=mascaraCpf(this.value)"></div>
     <div><label>WhatsApp</label><input id="mf_tel" value="${esc(x.telefone||'')}" placeholder="11987654321"></div>
-    <div class="full"><label>Veículo (placa principal)</label><select id="mf_veic"><option value="">— escolha o veículo —</option>${veics.map(v=>`<option value="${v.id}" ${x.veiculoId===v.id?'selected':''}>${esc(v.placa)} · ${esc(v.modelo||'')}</option>`).join('')}</select></div>
-    <div class="full hint">🔑 A <b>senha do app é sempre a placa principal</b> do veículo (sem traço, ex.: RZH5G46). O login é o CPF. Se trocar a placa principal aqui, a senha muda junto.</div>
+    ${x.situacao==='acordo'?`<div class="full hint">🤝 <b>Ex-motorista em acordo</b>: sem veículo vinculado. Ela continua entrando no app com o CPF e a senha antiga (placa ${esc(x.placaAcesso||'—')}), só no chat e no acordo.</div>`:`<div class="full"><label>Veículo (placa principal)</label><select id="mf_veic"><option value="">— escolha o veículo —</option>${veics.map(v=>`<option value="${v.id}" ${x.veiculoId===v.id?'selected':''}>${esc(v.placa)} · ${esc(v.modelo||'')}</option>`).join('')}</select></div>
+    <div class="full hint">🔑 A <b>senha do app é sempre a placa principal</b> do veículo (sem traço, ex.: RZH5G46). O login é o CPF. Se trocar a placa principal aqui, a senha muda junto.</div>`}
     <div class="full"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="mf_ativo" ${x.ativo!==false?'checked':''} style="width:auto"> Acesso ativo</label></div></div>
     <div class="act">${id&&motPodeExcluir()?`<button class="ghost danger" onclick="motApagar('${id}')">Excluir</button><span class="sp"></span>`:''}<button class="sec" onclick="fechar()">Cancelar</button><button class="pri" onclick="motSalvar('${id}')">Salvar</button></div>`);
 }
 async function motSalvar(id){
   if(!id&&!motPodeCriar()){ toast('Só o administrador cadastra motorista novo.'); return; }
-  const nome=val('mf_nome'), cpf=val('mf_cpf').replace(/\D/g,''), tel=val('mf_tel').replace(/\D/g,''), veicId=val('mf_veic'), ativo=document.getElementById('mf_ativo').checked;
+  const exAcordo=!!(id&&(S.mots.find(m=>m.id===id)||{}).situacao==='acordo');
+  const nome=val('mf_nome'), cpf=val('mf_cpf').replace(/\D/g,''), tel=val('mf_tel').replace(/\D/g,''), veicId=exAcordo?'':val('mf_veic'), ativo=document.getElementById('mf_ativo').checked;
   if(!nome){ toast('Informe o nome'); return; }
   if(!cpfValido(cpf)){ toast('CPF inválido'); return; }
-  if(!veicId){ toast('Escolha o veículo: a senha do app é a placa'); return; }
-  const ocupa=ativo?S.mots.find(m=>m.id!==id&&m.ativo!==false&&(m.veiculoId===veicId||(m.reserva&&m.reserva.veiculoId===veicId))):null;
+  if(!veicId&&!exAcordo){ toast('Escolha o veículo: a senha do app é a placa'); return; }
+  const ocupa=(ativo&&veicId)?S.mots.find(m=>m.id!==id&&m.ativo!==false&&(m.veiculoId===veicId||(m.reserva&&m.reserva.veiculoId===veicId))):null;
   if(ocupa){ toast('Esta placa já está com '+ocupa.nome+(ocupa.veiculoId===veicId?'':' (carro reserva)')); return; }
   const v=S.veic.find(y=>y.id===veicId);
   const base=id?{...(S.mots.find(m=>m.id===id)||{})}:{criadoEm:agoraIso(),criadoPor:S.mecNome};
-  const d={...base,nome,cpf,telefone:tel,veiculoId:veicId||'',placa:v?v.placa:'',ativo}; delete d.id;
+  const d=exAcordo?{...base,nome,cpf,telefone:tel,ativo}:{...base,nome,cpf,telefone:tel,veiculoId:veicId||'',placa:v?v.placa:'',ativo}; delete d.id;
   let docId=id;
   try{
     if(id) await S.db.doc('motoristas/'+id).set(d); else { const ref=await S.db.collection('motoristas').add(d); docId=ref.id; }
@@ -5035,6 +5037,97 @@ function impResultado(r){
     <div class="act"><button class="pri" onclick="fechar()">Fechar</button></div>`);
 }
 
+// ---- ENCERRAR CONTRATO (devolução do veículo) e ENCERRAR ACORDO (arquivo das conversas) ----
+// Encerrar contrato: o motorista vira "ex-motorista em acordo" (situacao='acordo'): a placa/veículo saem do cadastro
+// (o carro fica vago pra outro motorista) e a placa antiga fica em placaAcesso, que continua sendo a senha dela.
+// No app ela cai direto no chat e no acordo. Só o "Encerrar acordo" (abaixo) gera o arquivo e desativa o acesso.
+function motEncerrarContratoForm(id){
+  const x=S.mots.find(m=>m.id===id); if(!x) return;
+  abrir(`<h3>↩ Encerrar contrato — ${esc(x.nome||'')}</h3>
+    <p class="muted" style="margin-top:0">Veículo ${esc(x.placa||'—')}. Depois disto o carro fica <b>vago</b> e ela sai do ranking, do checklist e dos alertas. <b>Ela continua com acesso ao app</b> (mesmo CPF e senha), só ao chat e ao acordo, até você usar "Encerrar acordo".</p>
+    <div class="grid"><div><label>Data da devolução</label><input id="ec_data" type="date" value="${hoje()}"></div><div><label>Km na devolução (opcional)</label><input id="ec_km" inputmode="numeric" placeholder="Ex.: 85000"></div>
+    <div class="full"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ec_msg" checked style="width:auto"> Avisar no chat: contrato encerrado e a conversa segue aberta para o acordo</label></div></div>
+    <div class="act"><button class="sec" onclick="fechar()">Cancelar</button><button class="pri danger" id="ec_btn" onclick="motEncerrarContrato('${id}')">Encerrar contrato</button></div>`);
+}
+async function motEncerrarContrato(id){
+  const x=S.mots.find(m=>m.id===id); if(!x||x.situacao==='acordo') return;
+  const data=val('ec_data')||hoje(); const km=+String(val('ec_km')||'').replace(/\D/g,'')||0; const avisar=!!(document.getElementById('ec_msg')||{}).checked;
+  const btn=document.getElementById('ec_btn'); if(btn){ btn.disabled=true; btn.textContent='Encerrando…'; }
+  try{
+    const por=(S.perfil&&S.perfil.nome)||'';
+    await S.db.doc('motoristas/'+id).update({situacao:'acordo',encerradoEm:agoraIso(),encerradoPor:por,devolucaoData:data,devolucaoKm:km||null,
+      placaAcesso:x.placa||'',placaAnterior:x.placa||'',veiculoAnteriorId:x.veiculoId||'',veiculoId:'',placa:'',reserva:null,
+      bloqueio:{status:'normal',motivo:'',data:'',em:agoraIso(),por}});
+    let avisoVeic='';
+    if(x.veiculoId){ try{ const v=S.veic.find(y=>y.id===x.veiculoId); const upd={status:'Disponível'}; if(km>(+(v&&v.km)||0)) upd.km=km; await S.db.doc('veiculos/'+x.veiculoId).update(upd); }catch(e){ console.warn('veículo não atualizado',e); avisoVeic=' (não consegui marcar o carro como disponível: confira em Frota)'; } }
+    if(avisar){ try{ await motMsgEquipe(id,`Seu contrato foi encerrado e o veículo devolvido em ${fmtD(data)}. Esta conversa continua aberta para tratarmos do acordo por aqui.`,'cobranca'); }catch(e){ console.warn('aviso não enviado',e); } }
+    fechar(); toast('Contrato encerrado. Ela segue com acesso ao chat e ao acordo'+avisoVeic); motRecarregar();
+  }catch(e){ if(btn){ btn.disabled=false; btn.textContent='Encerrar contrato'; } erroSalvar('encerrar o contrato',e); }
+}
+function motEncerrarAcordoForm(id){
+  const x=S.mots.find(m=>m.id===id); if(!x) return;
+  abrir(`<h3>✔ Encerrar acordo — ${esc(x.nome||'')}</h3>
+    <p class="muted" style="margin-top:0">Vai <b>baixar um PDF com todas as conversas</b> (e promessas e comprovantes) e, em seguida, <b>desativar o acesso dela ao app</b>. As mensagens continuam guardadas no sistema.</p>
+    <div class="act"><button class="sec" onclick="fechar()">Cancelar</button><button class="pri danger" id="ea_btn" onclick="motEncerrarAcordo('${id}')">Gerar PDF e encerrar</button></div>`);
+}
+const motPdfTxt = t => String(t==null?'':t).replace(/[\u2013\u2014]/g,'-').replace(/[\u201C\u201D]/g,'"').replace(/[\u2018\u2019]/g,"'").replace(/\u2022/g,'-').replace(/[^\u0000-\u00FF\n]/g,'');
+async function motArquivoAcordoPdf(x){
+  if(!window.jspdf) throw new Error('Gerador de PDF ainda carregando, tente de novo em instantes');
+  const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'mm',format:'a4'}); const W=210,M=15,LW=W-2*M; let y=M;
+  const ensure=h=>{ if(y+h>287){ doc.addPage(); y=M; } };
+  const linhas=(t,size,bold,cor)=>{ doc.setFont('helvetica',bold?'bold':'normal'); doc.setFontSize(size); doc.setTextColor(...(cor||[20,20,20])); const L=doc.splitTextToSize(motPdfTxt(t),LW); for(const l of L){ ensure(size*0.45); doc.text(l,M,y); y+=size*0.42; } y+=1; };
+  const msgs=S.motMsgs.filter(t=>t.motoristaId===x.id).sort((a,b)=>(a.em||'').localeCompare(b.em||''));
+  const proms=S.motPromessas.filter(t=>t.motoristaId===x.id).sort((a,b)=>(a.criadoEm||'').localeCompare(b.criadoEm||''));
+  const comps=S.motComp.filter(t=>t.motoristaId===x.id).sort((a,b)=>(a.em||'').localeCompare(b.em||''));
+  linhas('Registro da conversa e do acordo',16,true); y+=1;
+  linhas(`Motorista: ${x.nome||''}`,11,true);
+  linhas(`CPF: ${mascaraCpf(x.cpf||'')}   Telefone: ${x.telefone||'-'}   Placa do contrato: ${x.placaAnterior||x.placaAcesso||x.placa||'-'}`,10);
+  linhas(`Contrato encerrado em: ${x.devolucaoData?fmtD(x.devolucaoData):'-'}${x.devolucaoKm?'   Km na devolucao: '+fmtKm(x.devolucaoKm):''}`,10);
+  linhas(`Arquivo gerado em ${motDiaHoraSP(agoraIso())} por ${(S.perfil&&S.perfil.nome)||''}. Mensagens: ${msgs.length} · Promessas: ${proms.length} · Comprovantes: ${comps.length}`,9,false,[90,90,90]);
+  y+=2; doc.setDrawColor(180); doc.line(M,y,W-M,y); y+=5;
+  linhas('Conversa',13,true); y+=1;
+  for(const t of msgs){
+    const quem=t.de==='motorista'?`${x.nome||'Motorista'} (motorista)`:`${t.autor||'Carsz'} (equipe${t.setor?' · '+(MOT_SETORES[t.setor]||t.setor):''}${t.enviadoPor?' · enviado por '+t.enviadoPor:''})`;
+    const ass=(MOT_ASSUNTOS[motAssuntoMsg(t)]||[''])[0];
+    ensure(12); linhas(`${motDiaHoraSP(t.em)} - ${quem}${ass?' - '+ass:''}`,8.5,true,t.de==='motorista'?[0,90,70]:[40,60,140]);
+    if(t.texto) linhas(t.texto,10);
+    if(t.imgId){
+      if(t.imgExpirada){ linhas('[imagem anexada, apagada apos 30 dias]',9,false,[120,120,120]); }
+      else {
+        try{
+          const src=await motImgBuscar(t.imgId);
+          if(src&&/^data:image\/(jpeg|png)/.test(src)){
+            const dim=await new Promise(res=>{ const im=new Image(); im.onload=()=>res([im.naturalWidth,im.naturalHeight]); im.onerror=()=>res(null); im.src=src; });
+            if(dim){ let w=Math.min(80,dim[0]*0.2645), h=w*dim[1]/dim[0]; if(h>110){ h=110; w=h*dim[0]/dim[1]; } ensure(h+2); doc.addImage(src,/png/.test(src.slice(0,20))?'PNG':'JPEG',M,y,w,h); y+=h+2; }
+            else linhas('[imagem anexada]',9,false,[120,120,120]);
+          } else linhas('[imagem anexada, nao incluida neste arquivo]',9,false,[120,120,120]);
+        }catch(e){ linhas('[imagem anexada, nao foi possivel incluir]',9,false,[120,120,120]); }
+      }
+    }
+    y+=2;
+  }
+  if(!msgs.length) linhas('Nenhuma mensagem.',10);
+  y+=2; ensure(20); doc.setDrawColor(180); doc.line(M,y,W-M,y); y+=5;
+  linhas('Promessas de pagamento',13,true);
+  if(proms.length) for(const p of proms) linhas(`Registrada em ${fmtD((p.criadoEm||'').slice(0,10))} - ate ${fmtD(p.dataPrometida)}${p.valor?' - '+fmtBRL(p.valor):''} - ${(MOT_PROM[p.status]||[p.status||'-'])[0]}${p.obs?' - '+p.obs:''}`,10);
+  else linhas('Nenhuma.',10);
+  y+=2; linhas('Comprovantes enviados',13,true);
+  if(comps.length) for(const c of comps) linhas(`${fmtD((c.em||'').slice(0,10))}${c.valor?' - '+fmtBRL(c.valor):''} - ${({pendente:'aguardando conferencia',pago:'confirmado',recusado:'recusado'})[c.status]||c.status||'-'}${c.obs?' - '+c.obs:''}`,10);
+  else linhas('Nenhum.',10);
+  const n=doc.getNumberOfPages(); for(let i=1;i<=n;i++){ doc.setPage(i); doc.setFontSize(8); doc.setTextColor(120); doc.text(`Pagina ${i} de ${n}`,W-M,292,{align:'right'}); }
+  const nome='acordo_'+slug(x.nome||'motorista')+'_'+hoje()+'.pdf';
+  return {doc,nome};
+}
+async function motEncerrarAcordo(id){
+  const x=S.mots.find(m=>m.id===id); if(!x||x.situacao!=='acordo') return;
+  const btn=document.getElementById('ea_btn'); if(btn){ btn.disabled=true; btn.textContent='Gerando PDF…'; }
+  try{
+    const {doc,nome}=await motArquivoAcordoPdf(x);
+    doc.save(nome);   // baixa o arquivo ANTES de desativar o acesso
+    await S.db.doc('motoristas/'+id).update({ativo:false,situacao:'encerrado',acordoEncerradoEm:agoraIso(),acordoEncerradoPor:(S.perfil&&S.perfil.nome)||''});
+    fechar(); toast('Acordo encerrado. PDF baixado: '+nome); motRecarregar();
+  }catch(e){ if(btn){ btn.disabled=false; btn.textContent='Gerar PDF e encerrar'; } erroSalvar('encerrar o acordo',e); }
+}
 async function motApagar(id){
   if(!motPodeExcluir()){ toast('Só o administrador geral (master) exclui motorista.'); return; }
   const x=S.mots.find(m=>m.id===id); if(!x) return;

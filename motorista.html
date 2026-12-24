@@ -268,7 +268,7 @@ async function atualizar(forcar){
     const r=await rpc('mot_resumo',{p_token:S.token});
     const js=JSON.stringify(r);
     const mudouR = js!==ultimoResumo; S.resumo=r; ultimoResumo=js;
-    cobrancaAuto(r);
+    if(r.acordo){ if(!['chat','acordo'].includes(S.tab)){ S.tab='chat'; S.msgs=null; ultimoMsgs=''; } } else cobrancaAuto(r);
     try{ const rl=await rpc('mot_relatorios',{p_token:S.token}); const jr=JSON.stringify(rl); if(jr!==ultimoRelat){ ultimoRelat=jr; S.relat=rl||[]; forcar=true; } }catch(e){ if(!S.relat) S.relat=[]; }
     let mudouM=false;
     if(S.tab==='chat'){
@@ -558,11 +558,37 @@ function cartaoPontos(r){
       <div style="margin-top:6px">${gan.map(g=>`<div class="row" style="margin:3px 0"><span>${rotGanho(g)} (${g.qtd}×)</span><span class="sp"></span><b style="color:var(--ok)">${fmtPts(g.pontos)}</b></div>`).join('')}${pen.map(linha).join('')}${(gan.length||pen.length)?'':'<div class="muted sm">Nada até agora. Verifique água e óleo todo dia e envie as fotos na segunda! 👏</div>'}</div></details></details></div>`;
 }
 
+// ---- ex-motorista em acordo: contrato encerrado, sem veículo. Só chat, comprovantes e avisos pessoais ----
+function telaAcordo(r){
+  const m=r.motorista||{}; const cs=r.comprovantes||[]; const av=(r.avisos||[]);
+  const ST_C={pendente:['Aguardando conferência','warn'],pago:['Confirmado','ok'],recusado:['Recusado','bad']};
+  const enc=m.devolucaoData||(m.encerradoEm||'').slice(0,10);
+  let h=`<div class="t1" style="margin:4px 2px 0">Acordo</div>
+    <div class="card"><div class="t2">🤝 Contrato encerrado${enc?' em '+fmtD(enc):''}</div><div class="t4" style="margin-top:6px">O veículo foi devolvido. Por aqui você conversa com a Carsz para combinar e acompanhar o acordo.</div>
+    <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px"><button class="btn" onclick="irPara('chat')">💬 Falar com a Carsz</button><button class="btn sec" onclick="formComprovante()">🧾 Enviar comprovante</button></div></div>`;
+  if(av.length) h+=`<div class="sec-t">Avisos</div>`+av.map(a=>`<div class="card"><div class="t3">${esc(a.titulo||'Aviso')}</div><div class="t4" style="margin-top:4px;white-space:pre-wrap">${esc(a.texto||a.msg||'')}</div></div>`).join('');
+  h+=`<div class="sec-t">Meus comprovantes</div><div class="card">${cs.length?cs.slice(0,8).map(c=>{ const [t,k]=ST_C[c.status]||[c.status||'—','neu']; return `<div class="list-i"><div class="row"><span class="t3">${fmtD((c.em||'').slice(0,10))}${c.valor?' · '+fmtBRL(c.valor):''}</span><span class="sp"></span><span class="tag ${k}">${t}</span></div></div>`; }).join(''):'<div class="t4">Nenhum comprovante enviado ainda.</div>'}</div>`;
+  return h;
+}
+function renderAcordo(rolarChat){
+  const app=document.getElementById('app'); const r=S.resumo; const nl=r.nao_lidas||0;
+  document.body.classList.remove('atraso','amarelo'); document.body.style.overflow='';
+  if(!['chat','acordo'].includes(S.tab)) S.tab='chat';
+  const keep=guardarCampos();
+  const conteudo=S.tab==='chat'?telaChat(r):telaAcordo(r);
+  app.innerHTML=`<header><h1>Carsz · Acordo</h1><button class="ic" aria-label="Menu" onclick="menu()">⋯</button></header><main>${conteudo}</main>
+    <nav class="tabs">${[['chat','💬','Chat',nl],['acordo','🤝','Acordo',0]].map(([k,i,l,n])=>`<button class="${S.tab===k?'on':''}" onclick="irPara('${k}')"><span class="i">${i}</span>${l}${n?`<span class="badge">${n}</span>`:''}</button>`).join('')}</nav>`;
+  restaurarCampos(keep);
+  if(S.tab==='chat'&&(rolarChat||keep.novo)){ const c=document.getElementById('chat_fim'); if(c) c.scrollIntoView({block:'end'}); }
+  imgsHidratar().then(()=>{ if(S.tab==='chat'&&(rolarChat||keep.novo)){ const c=document.getElementById('chat_fim'); if(c) c.scrollIntoView({block:'end'}); } });
+}
+
 // ---- telas ----
 function render(rolarChat){
   const app=document.getElementById('app');
   if(!S.token){ document.body.classList.remove('atraso','amarelo'); app.innerHTML=telaLogin(); return; }
   if(!S.resumo){ app.innerHTML=`<header><h1>Carsz Motorista</h1></header><main><div class="empty">Carregando…</div></main>`; return; }
+  if(S.resumo.acordo) return renderAcordo(rolarChat);
   const keep=guardarCampos();
   const r=S.resumo; const nl=r.nao_lidas||0;
   const novosAvisos=avisosVisiveis(r).filter(a=>!vistos.has(a.id)).length; const nRec=(r.comprovantes||[]).filter(c=>c.status==='recusado').length;
@@ -827,6 +853,7 @@ function telaCobranca(r){
 // ---- Chat: conversa única com a Carsz, vários assuntos (cada mensagem leva uma etiqueta) ----
 const ASSUNTOS={pagamento:['Pagamento','warn'],bloqueio:['Bloqueio','bad'],cobranca:['Cobrança','warn'],manutencao:['Manutenção','neu'],sinistro:['Sinistro','bad'],documentos:['Documentos','neu'],juridico:['Jurídico','bad'],atendimento:['Atendimento','neu'],reserva:['Reserva','neu']};
 const ASSUNTOS_ESC=['pagamento','bloqueio','cobranca','manutencao','sinistro','documentos','juridico','atendimento'];
+const ASSUNTOS_ESC_ACORDO=['cobranca','pagamento','juridico','documentos','atendimento'];
 const ASSUNTO_ALIAS={monitoramento:'cobranca',outros:'atendimento'}; const SETOR_ALIAS={monitoramento:'cobranca'};
 const SETORES={cobranca:'Cobrança',bloqueio:'Bloqueio',juridico:'Jurídico',atendimento:'Atendimento',operacoes:'Operações'};
 function assuntoMsg(m){ const al=ASSUNTO_ALIAS[m.assunto]||m.assunto; if(al&&ASSUNTOS[al]) return al; if(m.tipo==='bloqueio') return 'bloqueio'; if(m.tipo==='promessa') return 'pagamento'; if(m.tipo==='agendamento') return 'manutencao'; const x=String(m.texto||''); if(x.startsWith('🧾')) return 'pagamento'; if(x.startsWith('🚗')) return 'reserva'; return ''; }
@@ -872,19 +899,20 @@ async function relatAbrir(id){
   }catch(e){ erroGenerico(e); }
 }
 function telaChat(r){
+  const ESC_CHAT=r.acordo?ASSUNTOS_ESC_ACORDO:ASSUNTOS_ESC;
   const ms=S.msgs; const fl=S.chatFiltro||'todos';
   let h=`<div class="t1" style="margin:4px 2px 8px">Chat com a Carsz</div>`;
   if(ms===null) return h+`<div class="empty">Carregando mensagens…</div>`;
   const noFiltro=m=>{ const a=assuntoMsg(m); return fl==='todos'||a===fl||(fl==='atendimento'&&(!a||a==='reserva')); };
   const vis=ms.filter(noFiltro);
-  h+=`<div class="chips">${['todos'].concat(ASSUNTOS_ESC).map(k=>`<button type="button" class="chip ${fl===k?'on':''}" onclick="chatFiltrar('${k}')">${k==='todos'?'Todos':ASSUNTOS[k][0]}</button>`).join('')}</div>`;
+  h+=`<div class="chips">${['todos'].concat(ESC_CHAT).map(k=>`<button type="button" class="chip ${fl===k?'on':''}" onclick="chatFiltrar('${k}')">${k==='todos'?'Todos':ASSUNTOS[k][0]}</button>`).join('')}</div>`;
   let ult=''; const bol=m=>{ const a=assuntoMsg(m); const d=(m.em||'').slice(0,10); const sep=d&&d!==ult?`<div class="muted sm" style="text-align:center;margin:6px 0">— ${fmtD(d)} —</div>`:''; ult=d||ult;
     if(m.de!=='motorista'&&/^cobranca_(checklist|fotos)$/.test(m.tipo||'')) return sep+`<div class="msg eq auto-card ${(+m.nivel||1)>=2?'r':'y'}"><b class="sm">${atdImg(20)}Equipe Carsz · mensagem automática</b><br>${esc(m.texto)}${pendFoco(r,m.tipo==='cobranca_fotos'?'fotos':'check').length?`<button class="car-btn" onclick="abrirResolver('${m.tipo==='cobranca_fotos'?'fotos':'check'}')">Resolver agora ›</button>`:'<div class="h">✅ Já resolvido</div>'}<div class="h">${esc(fmtHora(m.em))}</div></div>`;
     return sep+`<div class="msg ${m.de==='motorista'?'eu':'eq'}">${m.de!=='motorista'?`<b class="sm">${atdImg(20)}${esc(m.setor?(/^deivid$/i.test(m.autor||'')?'Leonardo':(m.autor||'Carsz')):'Carsz')}</b>${m.setor&&SETORES[SETOR_ALIAS[m.setor]||m.setor]?` <span class="atag" data-setor="${SETOR_ALIAS[m.setor]||m.setor}">${SETORES[SETOR_ALIAS[m.setor]||m.setor]}</span>`:''}<br>`:''}${a?`<span class="atag" data-assunto="${a}">${esc(ASSUNTOS[a][0])}</span>`:''}${m.imgId&&m.texto==='📷 Imagem'?'':esc(m.texto)}${msgImgTag(m)}<div class="h">${esc(fmtHora(m.em))}</div></div>`; };
-  const padrao=S.chatAssunto&&ASSUNTOS_ESC.includes(S.chatAssunto)?S.chatAssunto:(fl!=='todos'&&ASSUNTOS_ESC.includes(fl)?fl:(()=>{ for(let i=ms.length-1;i>=0;i--){ const a=assuntoMsg(ms[i]); if(a&&a!=='reserva') return a; } return 'atendimento'; })());
+  const padrao=S.chatAssunto&&ESC_CHAT.includes(S.chatAssunto)?S.chatAssunto:(fl!=='todos'&&ESC_CHAT.includes(fl)?fl:(()=>{ for(let i=ms.length-1;i>=0;i--){ const a=assuntoMsg(ms[i]); if(a&&a!=='reserva') return a; } return 'atendimento'; })());
   if(padrao==='bloqueio') h+=formBloqueioChat(r);
   h+=`<div class="chat">${vis.length?vis.map(bol).join(''):`<div class="empty">${ms.length?'Nenhuma mensagem neste assunto.':'Nenhuma mensagem ainda. Escolha o assunto e escreva abaixo.'}</div>`}<div id="chat_fim"></div></div>
-    <div class="composer" style="flex-wrap:wrap"><select id="chat_ass" aria-label="Assunto" data-keep style="flex:0 0 100%;margin:0 0 6px;padding:8px 10px" onchange="S.chatAssunto=this.value;render(true)">${ASSUNTOS_ESC.map(k=>`<option value="${k}"${k===padrao?' selected':''}>Assunto: ${ASSUNTOS[k][0]}</option>`).join('')}</select>
+    <div class="composer" style="flex-wrap:wrap"><select id="chat_ass" aria-label="Assunto" data-keep style="flex:0 0 100%;margin:0 0 6px;padding:8px 10px" onchange="S.chatAssunto=this.value;render(true)">${ESC_CHAT.map(k=>`<option value="${k}"${k===padrao?' selected':''}>Assunto: ${ASSUNTOS[k][0]}</option>`).join('')}</select>
     <textarea id="chat_txt" data-keep placeholder="Escreva sua mensagem…" rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();enviarMsg()}"></textarea><button class="btn" onclick="enviarMsg()">Enviar</button></div>`;
   return h;
 }
@@ -1023,6 +1051,7 @@ async function enviarAgendamento(){
 
 // menu (⋯)
 function menu(){
+  if(S.resumo&&S.resumo.acordo){ sheet(`<h3>${esc(S.nome||'Minha conta')}</h3><p class="muted" style="margin:0 0 12px">Carsz · Acordo</p>${emApp?'':`<button class="btn sec" style="margin-bottom:8px" onclick="fecharSheet();instalar()">📲 Instalar o app</button>`}<button class="btn danger" style="margin-bottom:4px" onclick="fecharSheet();sair()">Sair</button><button class="btn ghost" onclick="fecharSheet()">Fechar</button>`); return; }
   sheet(`<h3>${esc(S.nome||'Minha conta')}</h3><p class="muted" style="margin:0 0 12px">Carsz Motorista</p>
     <button class="btn sec" style="margin-bottom:8px" onclick="treinoAbrir(false)">📖 Como usar o app (passo a passo)</button>
     ${emApp?'':`<button class="btn sec" style="margin-bottom:8px" onclick="fecharSheet();instalar()">📲 Instalar o app</button>`}
