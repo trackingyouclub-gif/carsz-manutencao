@@ -358,6 +358,56 @@ details.step>summary::-webkit-details-marker{display:none}
   .esp-kp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 12px}.esp-kp>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink)}.esp-kp b{display:block;font-size:26px;color:var(--ink)}.esp-kp span{font-size:12px;opacity:.7}
   @media(max-width:700px){.esp-kp{grid-template-columns:1fr 1fr}}
   .esp_sel{max-width:150px;min-height:34px}
+
+/* ===== padrão celular novo (≤700px) — computador não muda ===== */
+.mx-m{display:none}
+.mx-ti{display:none;font-style:normal}
+.mx-menu{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.mx-mi{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:52px;color:var(--ink);font:600 15px "IBM Plex Sans";cursor:pointer}
+.mx-mi span{font-size:20px;width:26px;text-align:center}.mx-mi.danger{color:var(--bad)}
+.mx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mx-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 4px;min-height:84px;color:var(--ink);font:600 12.5px "IBM Plex Sans";cursor:pointer;text-align:center}
+.mx-tic{font-size:26px}.mx-tile .n{position:absolute;top:6px;right:8px;background:var(--bad);color:#fff;border-radius:10px;padding:0 6px;font-size:11px}
+.mx-sub2{font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);margin:14px 2px 6px}
+.mx-agora{border-color:var(--warn)!important;background:var(--warn-bg)!important}
+.mx-agt{font:700 16px "IBM Plex Sans";margin-bottom:8px}
+.mx-lin{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 6px;min-height:48px;color:var(--ink);font:600 14px "IBM Plex Sans";cursor:pointer;text-align:left}
+.mx-lin i{font-style:normal;color:var(--brand);font-size:13px}.mx-lin.bad{border-left:4px solid var(--bad)}.mx-lin.warn{border-left:4px solid var(--warn)}
+.mx-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.mx-nums div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;color:var(--muted)}.mx-nums b{display:block;font-size:20px;color:var(--ink)}
+@media (max-width:700px){
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  header{padding:10px 14px;gap:8px}
+  header h1{font-size:18px}header .sub,#status,header .lnk{display:none!important}
+  main{padding:12px 12px 24px}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:9;border-top:1px solid var(--line);border-bottom:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));gap:0;overflow:visible;justify-content:space-around;box-shadow:0 -4px 14px rgba(0,0,0,.18)}
+  nav .sep,nav .gl{display:none}
+  nav button.mx-hide{display:none}
+  nav button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:56px;font-size:11px;white-space:normal;text-align:center;line-height:1.15;position:relative}
+  nav button .ic{margin:0;font-size:22px;display:block}
+  nav button.on{box-shadow:none;background:none;color:var(--brand)}body.mec nav button.on{color:var(--mec);box-shadow:none}body.ofgestao nav button.on{color:var(--gestao);box-shadow:none}
+  nav button .n{position:absolute;top:2px;left:calc(50% + 6px);margin:0;min-width:18px;font-size:10.5px;padding:0 5px}
+  #vcbar{padding:8px 12px;font-size:12.5px}
+  .mx-m{display:inline-flex}.mx-d{display:none!important}
+  .bar{flex-wrap:nowrap}.bar .ghost{white-space:nowrap;flex:none;padding:9px 12px}.bar h2{font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mx-quem .row{gap:8px}
+  .mx-tabs{gap:0;overflow:visible;position:sticky;top:0}
+  .mx-tabs button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11.5px;padding:8px 2px;min-width:0}
+  .mx-tabs .mx-ti{display:block;font-size:19px}
+  .mx-tabs button b{position:absolute;margin-left:18px;margin-top:-4px}
+  .mx-tabs button{position:relative}
+  .mx-acoes,.mx-fab{bottom:calc(64px + env(safe-area-inset-bottom))}
+  .mx-acoes{bottom:calc(64px + env(safe-area-inset-bottom));padding:8px 10px}
+  .mx-acoes button{font-size:13px;padding:8px 4px;min-height:46px}
+  .mx-pad{padding-bottom:140px}
+  .md{padding:16px;max-width:100%}
+  .ov{padding:0;align-items:flex-end}.ov .md{border-radius:18px 18px 0 0;max-height:88vh;overflow:auto}
+  .osrow:has(.tag.bad),.ar-row:has(.tag.bad){border-left:5px solid var(--bad)}
+  .osrow:has(.tag.warn):not(:has(.tag.bad)),.ar-row:has(.tag.warn):not(:has(.tag.bad)){border-left:5px solid var(--warn)}
+  .osrow:has(.tag.ok):not(:has(.tag.bad)):not(:has(.tag.warn)){border-left:5px solid var(--ok)}
+  .osrow{padding:14px 12px;min-height:56px}
+  button.big{padding:16px}
+  #selo_versao{bottom:auto!important;top:1px!important;left:auto!important;right:6px!important}
+}
 </style>
 </head>
 <body>
@@ -871,6 +921,64 @@ function render(){
     const nb2=S.veic.filter(v=>statusVeic(v)==='bad'&&(!isFrota(v)||!souParceiraNav||placasAtendidasNav.has(v.id))).length; const b2=document.querySelector('nav [data-v=matencao]'); if(b2) b2.innerHTML=nl('matencao','Atenção')+(nb2?`<span class="n">${nb2}</span>`:'');
   }
 }
+
+
+// ============ padrão celular (até 700 px): menu inferior + "Mais", ficha enxuta, painel "Precisa de você agora" ============
+const mxMobile=()=>window.matchMedia&&window.matchMedia('(max-width:700px)').matches;
+function motMenuFicha(id){
+  const x=S.mots.find(y=>y.id===id); if(!x) return; const acordo=x.situacao==='acordo'; const wa=telWa(x.telefone);
+  const it=(ic,t,fn,cls)=>`<button type="button" class="mx-mi ${cls||''}" onclick="fechar();${fn}"><span>${ic}</span>${t}</button>`;
+  abrir(`<h3 style="margin-bottom:6px">${esc(x.nome||'')}</h3><div class="mx-menu">
+    ${it('✎','Editar cadastro',`motForm('${id}')`)}
+    ${wa?it('💬','WhatsApp',`waAbrir('https://wa.me/${wa}','_blank')`):''}
+    ${souMaster()?it('👁','Ver app do motorista',`motAbrirApp('${id}')`):''}
+    ${(acordo&&x.protocolo)?it('🔖','Copiar protocolo',`motCopiarProtocolo('${id}')`):''}
+    ${(acordo&&!x.protocolo&&x.ativo!==false)?it('🔖','Gerar protocolo',`motGerarProtocolo('${id}')`):''}
+    ${(!acordo&&x.ativo!==false&&x.veiculoId)?it('↩','Encerrar contrato (devolução)',`motEncerrarContratoForm('${id}')`):''}
+    ${(acordo&&x.ativo!==false)?it('✔','Encerrar acordo + PDF das conversas',`motEncerrarAcordoForm('${id}')`):''}
+    ${motPodeExcluir()?it('🗑','Excluir motorista',`motApagar('${id}')`,'danger'):''}
+    </div><div class="act"><button class="sec" onclick="fechar()">Fechar</button></div>`);
+}
+const MX_PRIO_ADM=['painel','frota','mot','os'];
+const MX_PRIO_MEC=['mnova','mabertas','magenda','mconc','mhist','mmot','mfat','mrel','oficina'];
+function mxAjustarNav(){
+  const nav=document.getElementById('nav'); if(!nav||!S.user) return;
+  nav.querySelectorAll('.mx-maisb').forEach(b=>b.remove());
+  const bs=[...nav.querySelectorAll('button[data-v]')]; if(!bs.length) return;
+  const prio=S.mec?MX_PRIO_MEC:MX_PRIO_ADM; const mostra=new Set();
+  const ordem=bs.slice().sort((a,b)=>{ const pa=prio.indexOf(a.dataset.v), pb=prio.indexOf(b.dataset.v); return (pa<0?99:pa)-(pb<0?99:pb); });
+  const limite=bs.length<=4?bs.length:4; ordem.slice(0,limite).forEach(b=>mostra.add(b));
+  bs.forEach(b=>b.classList.toggle('mx-hide',!mostra.has(b)));
+  const mb=document.createElement('button'); mb.type='button'; mb.className='mx-maisb'+(bs.some(b=>b.classList.contains('mx-hide')&&b.classList.contains('on'))?' on':'');
+  const nOc=bs.filter(b=>b.classList.contains('mx-hide')).reduce((t,b)=>t+(parseInt((b.querySelector('.n')||{}).textContent)||0),0);
+  mb.innerHTML='<span class="ic">☰</span>Mais'+(nOc?`<span class="n">${nOc}</span>`:''); mb.onclick=mxMais; nav.appendChild(mb);
+}
+function mxMais(){
+  const bs=[...document.querySelectorAll('#nav button[data-v]')].filter(b=>b.classList.contains('mx-hide'));
+  const hs=[...document.querySelectorAll('header .lnk')].filter(b=>b.style.display!=='none'&&b.id!=='qrBtn'||b.id==='qrBtn'&&b.style.display!=='none');
+  const tile=(ic,t,idx,n)=>`<button type="button" class="mx-tile" data-i="${idx}"><span class="mx-tic">${ic}</span>${t}${n?`<b class="n">${n}</b>`:''}</button>`;
+  const itens=[]; let html='';
+  bs.forEach(b=>{ const k=b.dataset.v; const n=(b.querySelector('.n')||{}).textContent||''; const lbl=b.textContent.replace(/\d+$/,'').replace(NAV_ICO[k]||'','').trim(); itens.push(()=>b.click()); html+=tile(NAV_ICO[k]||'•',esc(lbl),itens.length-1,n); });
+  const sepIdx=itens.length;
+  const ICO_H={arBtn:'⚡',instBtn:'📲',qrBtn:'📱',gBtn:'🔁',modeBtn:'🔁'};
+  let html2='';
+  hs.forEach(b=>{ itens.push(()=>b.click()); let t=b.textContent.trim(); let ic=ICO_H[b.id]||'•'; if(b.id==='modeBtn'&&/Sair/i.test(t)) ic='🚪'; if(b.id==='qrBtn') t='Abrir no celular'; t=t.replace(/^[^\wÀ-ú]+/,''); html2+=tile(ic,esc(t),itens.length-1,''); });
+  abrir(`<div class="mx-sheet"><h3 style="margin:0 0 10px">Mais</h3>${html?`<div class="mx-grid">${html}</div>`:''}${html2?`<div class="mx-sub2">Conta e modo</div><div class="mx-grid">${html2}</div>`:''}<div class="act"><button class="sec" onclick="fechar()">Fechar</button></div></div>`);
+  document.querySelectorAll('#md .mx-tile').forEach(t=>t.onclick=()=>{ fechar(); setTimeout(itens[+t.dataset.i],30); });
+}
+// cartão "Precisa de você agora" no Início (só celular, só quem atende motoristas)
+function mxAgoraCard(){
+  if(!mxMobile()||S.view!=='painel'||S.mec||!podeMotoristas()||!S.mots) return;
+  const m=document.getElementById('main'); if(!m||m.querySelector('#mx_agora')) return;
+  let T=[]; try{ T=motTarefas(); }catch(e){ return; }
+  const cnt=k=>T.filter(t=>t.k===k).length; const lin=[];
+  const add=(ic,n,txt,cls)=>{ if(n) lin.push(`<button type="button" class="mx-lin ${cls||''}" onclick="S.view='mot';S.motAba='fazer';S.motAtual=null;render()"><span>${ic} ${n} ${txt}</span><i>Ver ›</i></button>`); };
+  add('🔒',cnt('pedbloq'),'pedido(s) de bloqueio','bad'); add('💬',T.filter(t=>t.k==='msg').reduce((a,t)=>a+(t.n||1),0),'mensagem(ns) sem resposta','warn'); add('🧾',cnt('comp'),'comprovante(s) para conferir','warn'); add('🤝',cnt('prom'),'promessa(s) de pagamento','warn'); add('📷',cnt('foto'),'foto(s) para conferir','warn');
+  const total=T.length;
+  m.insertAdjacentHTML('afterbegin',`<div class="step mx-agora" id="mx_agora"><div class="mx-agt">${total?`Precisa de você agora (${total})`:'Tudo em dia ✅'}</div>${lin.join('')||'<div class="muted">Sem mensagens, comprovantes ou pedidos para responder.</div>'}</div>`);
+}
+(function(){ const _r=render; render=function(){ _r.apply(this,arguments); try{ mxAjustarNav(); mxAgoraCard(); }catch(e){ console.warn('mx',e); } }; })();
+window.addEventListener('resize',()=>{ try{ mxAjustarNav(); }catch(e){} });
 
 // ============ histórico visual por placa ============
 function timelineHtml(v, opts={}){
@@ -4172,13 +4280,15 @@ function motDetalhe(m){
   const reais=motAgReal(x.id);
   const cardReal=g=>{ const sit=motAgSit(g); return `<div class="osrow" style="cursor:default;flex-wrap:wrap" data-real-id="${g.id}"><div style="flex:1;min-width:200px"><b>${motAgQuando(g)}</b> <span class="tag ${sit==='atrasada'?'bad':sit==='hoje'?'warn':'ok'}">${sit==='atrasada'?'passou da data':sit==='hoje'?'hoje':'agendada'}</span><div>${esc(g.descricao||'')}</div>${g.localConfirmado?`<div>📍 ${esc(g.localConfirmado)}</div>`:''}</div><button class="pri" style="min-height:44px" onclick="motBaixaManut('${g.id}')">✔ Dar baixa</button></div>`; };
   const agendaBloco=reais.length?`<div class="step" id="sec_real"><h3 style="margin-top:0">🔧 Manutenção a realizar</h3><div class="muted" style="margin-bottom:6px">Aparece no app do motorista. Depois de feita, dê baixa para o aviso sair.</div>${reais.map(cardReal).join('')}</div>`:'';
-  const precisa=`<div class="${nTarefas?'':'step '}" id="mot_precisa">${infos.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${infos.map(([c,t,id])=>`<button type="button" class="tag ${c}" style="cursor:pointer;border:0;font-size:13px;padding:7px 12px" onclick="motIr('${id}')">${t} ›</button>`).join('')}</div>`:''}
+  const compsX=S.motComp.filter(t=>t.motoristaId===x.id);
+  const acordoCard=acordo?`<div class="step mx-agora" id="mot_acordo"><div class="mx-agt">🤝 Acordo em andamento${x.protocolo?` <span class="tag info">🔖 ${esc(x.protocolo)}</span>`:''}</div><div class="muted">Contrato encerrado${x.encerradoEm?' em '+fmtD(String(x.encerradoEm).slice(0,10)):''}${x.devolucaoKm?' · devolvido com '+esc(String(x.devolucaoKm))+' km':''}</div><div class="mx-nums"><div><b>${proms.length}</b>promessas</div><div><b>${compsX.length}</b>comprovantes</div><div><b>${msgs.length}</b>mensagens</div></div></div>`:'';
+  const precisa=acordoCard+`<div class="${nTarefas?'mx-agora step':'step '}" id="mot_precisa">${nTarefas?`<div class="mx-agt">Precisa de você agora (${nTarefas})</div>`:''}${infos.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${infos.map(([c,t,id])=>`<button type="button" class="tag ${c}" style="cursor:pointer;border:0;font-size:13px;padding:7px 12px" onclick="motIr('${id}')">${t} ›</button>`).join('')}</div>`:''}
     ${nTarefas?tarefasX.filter(t=>t.k!=='real').map(t=>motTaskHtml(t,true)).join(''):`<div style="font-weight:700">✅ Nada pendente</div><div class="muted">Sem mensagens, promessas, comprovantes ou pedidos para responder.</div>`}</div>${agendaBloco}${tarefasX.some(t=>t.k==='real')?'':''}`;
-  const tabsDef=[['pend','Pendências',nTarefas],['conv','Conversa',pend.msg],['pag','Pagamento',0],['veic','Veículo',0],['mais','Mais',0]];
-  const tabsNav=`<div class="mx-tabs" id="mx_tabs">${tabsDef.map(([k,n,c])=>`<button type="button" data-tab="${k}" class="${tb===k?'on':''}" onclick="S.motTab='${k}';render()">${n}${c?`<b>${c}</b>`:''}</button>`).join('')}</div>`;
-  const barraAcoes=tb==='conv'?'':`<div style="height:84px"></div><div class="mx-acoes" id="mx_acoes">${acordo?'':`<button type="button" class="pri danger" onclick="motIniciarCobranca('${x.id}')">🔒 Bloqueio / Cobrança</button>`}${wa?`<button type="button" class="sec" onclick="waAbrir('https://wa.me/${wa}','_blank')">💬 WhatsApp</button>`:''}</div>`;
-  m.innerHTML=`<div class="bar"><button class="ghost" onclick="if(motPodeSair()){S.motAtual=null;render()}">← Motoristas</button><h2 style="margin:0">${esc(x.nome||'')}</h2><span class="sp"></span>${wa?`<button class="sec" onclick="waAbrir('https://wa.me/${wa}','_blank')">💬 WhatsApp</button>`:''}${souMaster()?`<button class="sec" onclick="motAbrirApp('${x.id}')" title="Abre o app deste motorista só para visualizar, sem a senha dele">👁 Ver app do motorista</button>`:''}${motPodeExcluir()?`<button class="ghost danger" onclick="motApagar('${x.id}')" title="Exclui o motorista (só o master)">🗑 Excluir motorista</button>`:''}${(!acordo&&x.ativo!==false&&x.veiculoId)?`<button class="sec" onclick="motEncerrarContratoForm('${x.id}')" title="Devolução do veículo: libera a placa e mantém só o chat e o acordo no app dela">↩ Encerrar contrato</button>`:''}${(acordo&&x.protocolo)?`<button class="sec" onclick="motCopiarProtocolo('${x.id}')" title="Copiar o protocolo do acordo">🔖 ${esc(x.protocolo)}</button>`:''}${(acordo&&!x.protocolo&&x.ativo!==false)?`<button class="sec" onclick="motGerarProtocolo('${x.id}')" title="Este acordo ainda não tem protocolo">🔖 Gerar protocolo</button>`:''}${(acordo&&x.ativo!==false)?`<button class="pri danger" onclick="motEncerrarAcordoForm('${x.id}')" title="Gera o arquivo das conversas e desativa o acesso">✔ Encerrar acordo</button>`:''}<button class="sec" onclick="motForm('${x.id}')">✎ Editar</button></div>
-    <div class="step"><div class="row" style="flex-wrap:wrap"><span class="plate lg">${esc(x.placa||'—')}</span><span class="muted">CPF ${esc(mascaraCpf(x.cpf||''))} · ${esc(x.telefone||'sem telefone')}</span><span class="sp"></span><span class="tag ${b[1]}">${b[0]}</span>${x.ativo===false?'<span class="tag neu">acesso desativado</span>':''}<span class="tag ${motPresenca(x).cls}" data-presenca="${x.id}">${motPresenca(x).ico} ${esc(motPresenca(x).txt)}</span></div></div>
+  const tabsDef=[['pend','Pendências',nTarefas,'📋'],['conv','Conversa',pend.msg,'💬'],['pag','Pagamento',0,'💳'],['veic','Veículo',0,'🚗'],['mais','Mais',0,'⋯']].filter(t=>!(acordo&&t[0]==='veic'));
+  const tabsNav=`<div class="mx-tabs" id="mx_tabs">${tabsDef.map(([k,n,c,ic])=>`<button type="button" data-tab="${k}" class="${tb===k?'on':''}" onclick="S.motTab='${k}';render()"><i class="mx-ti">${ic}</i>${n}${c?`<b>${c}</b>`:''}</button>`).join('')}</div>`;
+  const barraAcoes=tb==='conv'?'':`<div style="height:84px"></div><div class="mx-acoes" id="mx_acoes">${wa?`<button type="button" class="sec" onclick="waAbrir('https://wa.me/${wa}','_blank')">💬 WhatsApp</button>`:''}<button type="button" class="sec" onclick="S.motTab='conv';render()">${acordo?'✎ Responder':'💬 Chat'}</button>${acordo?((x.ativo!==false)?`<button type="button" class="pri danger" onclick="motEncerrarAcordoForm('${x.id}')">✔ Encerrar acordo</button>`:''):`<button type="button" class="pri danger" onclick="motIniciarCobranca('${x.id}')">🔒 Bloqueio / Cobrança</button>`}</div>`;
+  m.innerHTML=`<div class="bar"><button class="ghost" onclick="if(motPodeSair()){S.motAtual=null;render()}">← Motoristas</button><h2 style="margin:0">${esc(x.nome||'')}</h2><span class="sp"></span><span class="mx-d" style="display:contents">${wa?`<button class="sec" onclick="waAbrir('https://wa.me/${wa}','_blank')">💬 WhatsApp</button>`:''}${souMaster()?`<button class="sec" onclick="motAbrirApp('${x.id}')" title="Abre o app deste motorista só para visualizar, sem a senha dele">👁 Ver app do motorista</button>`:''}${motPodeExcluir()?`<button class="ghost danger" onclick="motApagar('${x.id}')" title="Exclui o motorista (só o master)">🗑 Excluir motorista</button>`:''}${(!acordo&&x.ativo!==false&&x.veiculoId)?`<button class="sec" onclick="motEncerrarContratoForm('${x.id}')" title="Devolução do veículo: libera a placa e mantém só o chat e o acordo no app dela">↩ Encerrar contrato</button>`:''}${(acordo&&x.protocolo)?`<button class="sec" onclick="motCopiarProtocolo('${x.id}')" title="Copiar o protocolo do acordo">🔖 ${esc(x.protocolo)}</button>`:''}${(acordo&&!x.protocolo&&x.ativo!==false)?`<button class="sec" onclick="motGerarProtocolo('${x.id}')" title="Este acordo ainda não tem protocolo">🔖 Gerar protocolo</button>`:''}${(acordo&&x.ativo!==false)?`<button class="pri danger" onclick="motEncerrarAcordoForm('${x.id}')" title="Gera o arquivo das conversas e desativa o acesso">✔ Encerrar acordo</button>`:''}<button class="sec" onclick="motForm('${x.id}')">✎ Editar</button></span><button class="sec mx-m" onclick="motMenuFicha('${x.id}')" aria-label="Mais ações">⋯</button></div>
+    <div class="step mx-quem"><div class="row" style="flex-wrap:wrap"><span class="plate lg">${esc(x.placa||'—')}</span><span class="muted">CPF ${esc(mascaraCpf(x.cpf||''))} · ${esc(x.telefone||'sem telefone')}</span><span class="sp"></span><span class="tag ${b[1]}">${b[0]}</span>${x.ativo===false?'<span class="tag neu">acesso desativado</span>':''}<span class="tag ${motPresenca(x).cls}" data-presenca="${x.id}">${motPresenca(x).ico} ${esc(motPresenca(x).txt)}</span></div></div>
     ${tabsNav}<div class="mtab${tb==='pend'?' on':''}" data-t="pend">${precisa}</div><div class="mtab${tb==='conv'?' on':''}" data-t="conv">
     <div class="step${pend.msg?' hot':''}" id="sec_chat"><h3>💬 Conversa${pend.msg?` <span class="tag warn">${pend.msg} sem resposta</span>`:''}</h3>
       ${msgs.length?`<div id="mot_chat_filtro" style="margin:2px 0 4px">${[['todos','Todos',msgs.length]].concat(Object.keys(MOT_ASSUNTOS).filter(k=>k!=='reserva').map(k=>[k,MOT_ASSUNTOS[k][0],msgs.filter(t=>{const a=motAssuntoMsg(t);return a===k||(k==='atendimento'&&(!a||a==='reserva'));}).length])).filter(([k,l,n])=>k==='todos'||n>0||S.motChatFiltro===k).map(([k,l,n])=>`<button type="button" class="${(S.motChatFiltro||'todos')===k?'pri':'sec'}" style="padding:2px 10px;font-size:12px;margin:0 4px 4px 0" onclick="motChatFiltrar('${k}')">${l} (${n})</button>`).join('')}</div>`:''}
@@ -5232,7 +5342,7 @@ if('serviceWorker' in navigator){
 </script>
 <script>
 /* selo de versão (canto da tela) — serve só para conferir qual versão está no ar */
-(function(){ var v='Painel v18.25'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='Painel v18.26'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 </script>
