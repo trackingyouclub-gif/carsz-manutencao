@@ -565,6 +565,7 @@ function telaAcordo(r){
   const enc=m.devolucaoData||(m.encerradoEm||'').slice(0,10);
   let h=`<div class="t1" style="margin:4px 2px 0">Acordo</div>
     <div class="card"><div class="t2">🤝 Contrato encerrado${enc?' em '+fmtD(enc):''}</div><div class="t4" style="margin-top:6px">O veículo foi devolvido. Por aqui você conversa com a Carsz para combinar e acompanhar o acordo.</div>
+    ${m.protocolo?`<div style="margin-top:10px"><span class="tag ok" style="font-size:14px;padding:6px 12px">🔖 Protocolo ${esc(m.protocolo)}</span><div class="t4" style="margin-top:4px">Use este número sempre que falar sobre o acordo.</div></div>`:''}
     <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px"><button class="btn" onclick="irPara('chat')">💬 Falar com a Carsz</button><button class="btn sec" onclick="formComprovante()">🧾 Enviar comprovante</button></div></div>`;
   if(av.length) h+=`<div class="sec-t">Avisos</div>`+av.map(a=>`<div class="card"><div class="t3">${esc(a.titulo||'Aviso')}</div><div class="t4" style="margin-top:4px;white-space:pre-wrap">${esc(a.texto||a.msg||'')}</div></div>`).join('');
   h+=`<div class="sec-t">Meus comprovantes</div><div class="card">${cs.length?cs.slice(0,8).map(c=>{ const [t,k]=ST_C[c.status]||[c.status||'—','neu']; return `<div class="list-i"><div class="row"><span class="t3">${fmtD((c.em||'').slice(0,10))}${c.valor?' · '+fmtBRL(c.valor):''}</span><span class="sp"></span><span class="tag ${k}">${t}</span></div></div>`; }).join(''):'<div class="t4">Nenhum comprovante enviado ainda.</div>'}</div>`;
