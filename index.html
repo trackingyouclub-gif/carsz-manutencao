@@ -4722,7 +4722,7 @@ const candOculto = c => ['recusado','virou'].includes(c.status)||['nao_apto','re
 // grupos: top (nome limpo+sem processo, com ou sem documentos) · aval (restrição + avalista completo) · apr (aprovado) · prep (ainda preenchendo) · '' (fora da lista)
 const candGrupo = c => { if(c.status==='virou'||candOculto(c)||candForaArea(c)) return ''; if(c.status==='aprovado') return 'apr'; if(candEhTop(c)) return 'top'; if(c.restricao==='sim'&&c.processos==='nao'&&candAvOk(c)) return 'aval'; return 'prep'; };
 const candEspera = c => (candTri(c)==='docs_completos'&&c.completoEm)||c.criadoEm||'';
-const candOrd = (a,b)=>((candTri(b)==='docs_completos')-(candTri(a)==='docs_completos'))||String(candEspera(a)).localeCompare(String(candEspera(b)));
+const candOrd = (a,b)=>String(b.criadoEm||'').localeCompare(String(a.criadoEm||''));   // mais recentes primeiro (os antigos provavelmente já alugaram)
 const CAND_MOTIVO_AUTO={processos:'Processos na justiça',caucao:'Sem a caução de R$ 1.500',aval_familiar:'Sem avalista familiar (restrição, sem comprovante no nome ou menos de 1 ano no endereço)',aval_conta:'Avalista sem conta no nome dele'};
 const candMotivoOculto = c => c.status==='recusado'?(c.motivoRecusa||'Recusado pela equipe'):(['nao_apto','reprovado'].includes(candTri(c))?(CAND_MOTIVO_AUTO[c.bloqueio]||'Triagem: não apto')+' (automático)':(candForaArea(c)?'Fora da área atendida':''));
 function candDocsLinha(c){
@@ -4754,8 +4754,8 @@ function candListaHtml(){
     if(S.candReg&&c.regiao!==S.candReg) return false; if(S.candApp&&c.app!==S.candApp) return false; if(q&&!slug([c.nome,c.celular,c.email].join(' ')).includes(q)) return false; return true; };
   const lista=vis.filter(filtra);
   const G=(k,tit,cls,extra)=>{ const l=lista.filter(x=>x[1]===k).map(x=>x[0]).sort(candOrd); return l.length?`<div class="cand-grp ${cls||''}">${tit} <i>${l.length}</i>${extra||''}</div>`+l.map(candCardHtml).join(''):''; };
-  const corpo=G('top','⭐ Nome limpo + sem processo','top',' <span class="muted" style="font-weight:500;text-transform:none;letter-spacing:0">· no topo, com ou sem documentos · quem tem tudo completo vem primeiro</span>')+G('aval','👥 Com avalista','')+G('apr','👍 Aprovados · aguardando virar motorista','');
-  const prep=vis.filter(x=>x[1]==='prep').map(x=>x[0]).sort((a,b)=>String(b.ultimoAcesso||b.criadoEm||'').localeCompare(String(a.ultimoAcesso||a.criadoEm||'')));
+  const corpo=G('top','⭐ Nome limpo + sem processo','top',' <span class="muted" style="font-weight:500;text-transform:none;letter-spacing:0">· no topo, com ou sem documentos · mais recentes primeiro</span>')+G('aval','👥 Com avalista','')+G('apr','👍 Aprovados · aguardando virar motorista','');
+  const prep=vis.filter(x=>x[1]==='prep').map(x=>x[0]).sort(candOrd);
   const regs=`<option value="">Todas as regiões</option>`+CAND_REG_ATENDE.map(k=>`<option value="${k}"${S.candReg===k?' selected':''}>${CAND_REG[k]}</option>`).join('');
   const apps=`<option value="">Todos os apps</option>`+Object.keys(CAND_APP).map(k=>`<option value="${k}"${S.candApp===k?' selected':''}>${CAND_APP[k]}</option>`).join('');
   const sw=(k,t)=>`<button type="button" class="cand-sw${S[k]?' on':''}" aria-pressed="${!!S[k]}" onclick="candToggle('${k}')"><span class="k"></span>${t}</button>`;
