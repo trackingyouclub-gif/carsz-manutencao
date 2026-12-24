@@ -43,6 +43,20 @@ nav.tabs button .i{font-size:21px;line-height:1}
 nav.tabs button.on{color:var(--brand);font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.chip{background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:16px;padding:4px 11px;font-size:12.5px}.chip.on{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);font-weight:700}
 .atag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:5px;padding:0 6px;margin-right:6px;background:rgba(127,127,127,.25)}
+.icw{position:relative;flex:none;display:inline-flex}
+.mbadge{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:99px;background:#e5484d;color:#fff;font:800 11px/20px Inter,system-ui,sans-serif;text-align:center;padding:0 5px;border:2px solid var(--head);box-sizing:content-box;pointer-events:none}
+.mbadge:empty{display:none}
+.mnu .msec{font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.8px;color:var(--muted);margin:14px 4px 6px}
+.mnu .mit{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:12px;background:var(--soft);border:0;color:var(--ink);font-weight:700;font-size:15px;margin-bottom:5px;text-align:left;min-height:46px}
+.mnu .mit .mi{width:26px;text-align:center;font-size:19px;flex:none}.mnu .mit .sp{flex:1}
+.mnu .mit.on{background:#1f3f94;box-shadow:inset 3px 0 0 var(--brand)}
+.mnu .mit.sm{font-weight:600;font-size:14px;min-height:42px;padding:9px 12px}
+.mnu .mit.sair{background:var(--bad-bg);color:var(--bad);justify-content:center;margin-top:8px}
+.mnu .mb{min-width:22px;height:22px;border-radius:99px;background:#e5484d;color:#fff;font:800 12px/22px Inter,system-ui,sans-serif;text-align:center;padding:0 6px}
+.mnu .mb.y{background:var(--warn);color:#2a1d00}
+.mnu .who{display:flex;align-items:center;gap:10px;margin-bottom:2px}.mnu .who b{font-size:17px;display:block}.mnu .who small{color:var(--muted);font-size:12px}
+.mnu .av{width:38px;height:38px;border-radius:12px;background:var(--brand);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.mnu .grip{width:42px;height:4px;border-radius:9px;background:var(--line);margin:-6px auto 10px}
 .badge{position:absolute;top:3px;left:calc(50% + 8px);background:#e5484d;color:#fff;border-radius:99px;font-size:11px;font-weight:700;min-width:18px;height:18px;line-height:18px;padding:0 5px;text-align:center}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
 .card h2,.card h3{margin:0 0 6px;font-size:16px}
@@ -111,7 +125,7 @@ header h1{line-height:1.15;display:block}header h1 .hn b{display:block;font-size
 .msg.eu{align-self:flex-end;background:var(--mine);color:var(--mine-ink);border-bottom-right-radius:4px}
 .atd{border-radius:50%;vertical-align:middle;margin-right:5px;flex:none}
 .msg.eq{align-self:flex-start;background:var(--theirs);border-bottom-left-radius:4px}
-.composer{position:sticky;bottom:calc(58px + env(safe-area-inset-bottom));background:var(--bg);padding:8px 0 0;display:flex;gap:8px;align-items:flex-end}
+.composer{position:sticky;bottom:env(safe-area-inset-bottom);background:var(--bg);padding:8px 0 0;display:flex;gap:8px;align-items:flex-end}
 .composer textarea{min-height:46px;max-height:120px;flex:1;margin:0;padding:11px}
 .composer button{width:auto;padding:0 18px;height:46px}
 /* login */
@@ -604,8 +618,7 @@ function renderAcordo(rolarChat){
   if(!['chat','acordo'].includes(S.tab)) S.tab='chat';
   const keep=guardarCampos();
   const conteudo=S.tab==='chat'?telaChat(r):telaAcordo(r);
-  app.innerHTML=`<header><img class="hlogo" src="${LOGO}" alt="Carsz"><h1>Carsz · Acordo</h1><button class="ic" aria-label="Menu" onclick="menu()">⋯</button></header><main>${conteudo}</main>
-    <nav class="tabs">${[['chat','💬','Chat',nl],['acordo','🤝','Acordo',0]].map(([k,i,l,n])=>`<button class="${S.tab===k?'on':''}" onclick="irPara('${k}')"><span class="i">${i}</span>${l}${n?`<span class="badge">${n}</span>`:''}</button>`).join('')}</nav>`;
+  app.innerHTML=`<header><img class="hlogo" src="${LOGO}" alt="Carsz"><h1>Carsz · ${S.tab==='chat'?'Chat':'Acordo'}</h1>${btnMenu(r)}</header><main>${conteudo}</main>`;
   restaurarCampos(keep);
   if(S.tab==='chat'&&(rolarChat||keep.novo)){ const c=document.getElementById('chat_fim'); if(c) c.scrollIntoView({block:'end'}); }
   imgsHidratar().then(()=>{ if(S.tab==='chat'&&(rolarChat||keep.novo)){ const c=document.getElementById('chat_fim'); if(c) c.scrollIntoView({block:'end'}); } });
@@ -623,11 +636,8 @@ function render(rolarChat){
   if(S.resolver&&!pendFoco(r,S.resolverFoco).length){ S.resolver=false; S.resolverFoco=null; S.resolverForca=false; setTimeout(()=>toast('Feito ✅'),50); }
   document.body.classList.remove('atraso','amarelo');
   const conteudo={inicio:telaInicio,avisos:telaAvisos,cobranca:telaCobranca,chat:telaChat,manut:telaManut}[S.tab](r);
-  app.innerHTML=`<header><img class="hlogo" src="${LOGO}" alt="Carsz"><h1>${cabecalho(r)}</h1>${(r.ranking&&r.ranking.eu)?`<span class="hrank" title="Sua posição no ranking">🏆 ${r.ranking.eu.posicao}º</span>`:''}<button class="ic" aria-label="Menu" onclick="menu()">⋯</button></header>
-    <main>${conteudo}</main>
-    <nav class="tabs">
-      ${[['inicio','🏠','Início',0],['avisos','🔔','Avisos',novosAvisos],['cobranca','💳','Cobrança',nRec],['chat','💬','Chat',nl],['manut','🛠','Manutenção',0]].map(([k,i,l,n])=>`<button class="${S.tab===k?'on':''}" onclick="irPara('${k}')"><span class="i">${i}</span>${l}${n?`<span class="badge">${n}</span>`:''}</button>`).join('')}
-    </nav>${S.resolver?obrigHtml(r):''}`;
+  app.innerHTML=`<header><img class="hlogo" src="${LOGO}" alt="Carsz"><h1>${cabecalho(r)}</h1>${(r.ranking&&r.ranking.eu)?`<span class="hrank" title="Sua posição no ranking">🏆 ${r.ranking.eu.posicao}º</span>`:''}${btnMenu(r)}</header>
+    <main>${conteudo}</main>${S.resolver?obrigHtml(r):''}`;
   document.body.style.overflow=S.resolver&&pendFoco(r,S.resolverFoco).length?'hidden':''; { const cc=document.getElementById('carrossel'); if(cc) cc.scrollTop=(S.carIdx||0)*122; }
   restaurarCampos(keep);
   if(!S.mestre&&!S.treinoChecado&&r.motorista&&r.motorista.id){ S.treinoChecado=true; if(!treinoVisto()) treinoAbrir(true); }
@@ -867,7 +877,7 @@ function avisoDePagamento(a){ return a.tipo==='cobranca'||AV_PAG.test(a.titulo||
 function telaAvisos(r){
   const av=avisosVisiveis(r);
   // marca como vistos (guarda neste aparelho) — o selo "novo" some na próxima vez
-  setTimeout(()=>{ let mudou=false; for(const a of av){ if(!vistos.has(a.id)){ vistos.add(a.id); mudou=true; } } if(mudou){ LS.set('mot_avisos_vistos',JSON.stringify([...vistos].slice(-300))); const n=document.querySelector('nav.tabs button:nth-child(2) .badge'); if(n) n.remove(); } },2500);
+  setTimeout(()=>{ let mudou=false; for(const a of av){ if(!vistos.has(a.id)){ vistos.add(a.id); mudou=true; } } if(mudou){ LS.set('mot_avisos_vistos',JSON.stringify([...vistos].slice(-300))); mxBadge(); } },2500);
   const rec=(r.comprovantes||[]).filter(c=>c.status==='recusado');
   const g1=av.filter(avisoDePagamento), g2=av.filter(a=>!avisoDePagamento(a));
   const lab=(t,red)=>`<div class="sec-t${red?' red':''}">${t}</div>`;
@@ -1100,16 +1110,33 @@ async function enviarAgendamento(){
 }
 
 // menu (⋯)
+// contadores do menu ⋯ (substituem as bolinhas da antiga barra inferior)
+function menuCont(r){
+  if(!r) return {};
+  if(r.acordo) return {chat:r.nao_lidas||0};
+  return {avisos:avisosVisiveis(r).filter(a=>!vistos.has(a.id)).length, cobranca:(r.comprovantes||[]).filter(c=>c.status==='recusado').length, chat:r.nao_lidas||0};
+}
+function menuTotal(r){ const c=menuCont(r); return Object.values(c).reduce((a,b)=>a+b,0); }
+function btnMenu(r){ const n=menuTotal(r); return `<span class="icw"><button class="ic" aria-label="Menu${n?' ('+n+' novidade'+(n>1?'s':'')+')':''}" onclick="menu()">⋯</button><span class="mbadge" id="menu_badge">${n?(n>9?'9+':n):''}</span></span>`; }
+function mxBadge(){ const b=document.getElementById('menu_badge'); if(!b) return; const n=menuTotal(S.resumo); b.textContent=n?(n>9?'9+':n):''; }
+function menuIr(k){ fecharSheet(); irPara(k); }
 function menu(){
-  if(S.resumo&&S.resumo.acordo){ sheet(`<h3>${esc(S.nome||'Minha conta')}</h3><p class="muted" style="margin:0 0 12px">Carsz · Acordo</p>${emApp?'':`<button class="btn sec" style="margin-bottom:8px" onclick="fecharSheet();instalar()">📲 Instalar o app</button>`}<button class="btn danger" style="margin-bottom:4px" onclick="fecharSheet();sair()">Sair</button><button class="btn ghost" onclick="fecharSheet()">Fechar</button>`); return; }
-  sheet(`<h3>${esc(S.nome||'Minha conta')}</h3><p class="muted" style="margin:0 0 12px">Carsz Motorista</p>
-    <button class="btn sec" style="margin-bottom:8px" onclick="treinoAbrir(false)">📖 Como usar o app (passo a passo)</button>
-    ${emApp?'':`<button class="btn sec" style="margin-bottom:8px" onclick="fecharSheet();instalar()">📲 Instalar o app</button>`}
-    ${(S.relat||[]).length?`<button class="btn sec" style="margin-bottom:8px" onclick="relatLista()">📄 Meus relatórios mensais</button>`:''}
-    <button class="btn sec" style="margin-bottom:8px" onclick="fecharSheet();abrirPedagio()">🛣 Consultar pedágios (free flow)</button>
-    ${(S.resumo&&S.resumo.veiculo)?(S.resumo.reserva?`<button class="btn sec" style="margin-bottom:8px" onclick="fecharSheet();devolverReserva()">↩ Devolver carro reserva</button>`:(S.resumo.reservaAtivo===false?`<div class="muted sm" style="margin-bottom:8px">🚗 Carro reserva indisponível no momento.</div>`:`<button class="btn sec" style="margin-bottom:8px" onclick="fecharSheet();formTrocarPlaca()">🚗 Carro reserva</button>`)):''}
-    <button class="btn danger" style="margin-bottom:4px" onclick="fecharSheet();sair()">Sair</button>
-    <button class="btn ghost" onclick="fecharSheet()">Fechar</button>`);
+  const r=S.resumo||{}; const c=menuCont(r); const aco=!!r.acordo;
+  const nav=aco?[['chat','💬','Chat'],['acordo','🤝','Acordo']]:[['inicio','🏠','Início'],['avisos','🔔','Avisos'],['cobranca','💳','Cobrança'],['chat','💬','Chat'],['manut','🛠','Manutenção']];
+  const itN=nav.map(([k,i,l])=>{ const n=c[k]||0; return `<button class="mit${S.tab===k?' on':''}" onclick="menuIr('${k}')"><span class="mi">${i}</span>${l}<span class="sp"></span>${n?`<span class="mb${k==='avisos'?' y':''}">${n}</span>`:''}</button>`; }).join('');
+  const v=r.veiculo; const sub=aco?'Carsz · Acordo':(v?esc([v.placa,[v.modelo,v.ano].filter(Boolean).join(' ')].filter(Boolean).join(' · ')):'Carsz Motorista');
+  const ferr=aco?'':[
+    `<button class="mit sm" onclick="fecharSheet();abrirPedagio()"><span class="mi">🛣</span>Consultar pedágios (free flow)</button>`,
+    v?(r.reserva?`<button class="mit sm" onclick="fecharSheet();devolverReserva()"><span class="mi">↩</span>Devolver carro reserva</button>`:(r.reservaAtivo===false?`<div class="muted sm" style="margin:2px 4px 8px">🚗 Carro reserva indisponível no momento.</div>`:`<button class="mit sm" onclick="fecharSheet();formTrocarPlaca()"><span class="mi">🚗</span>Carro reserva</button>`)):'',
+    (S.relat||[]).length?`<button class="mit sm" onclick="relatLista()"><span class="mi">📄</span>Meus relatórios mensais</button>`:''
+  ].join('');
+  const conta=[aco?'':`<button class="mit sm" onclick="treinoAbrir(false)"><span class="mi">📖</span>Como usar o app</button>`, emApp?'':`<button class="mit sm" onclick="fecharSheet();instalar()"><span class="mi">📲</span>Instalar o app</button>`].join('');
+  sheet(`<div class="mnu"><div class="grip"></div>
+    <div class="who"><div class="av">🚗</div><div><b>${esc(S.nome||'Minha conta')}</b><small>${sub}</small></div></div>
+    <div class="msec">NAVEGAÇÃO</div>${itN}
+    ${ferr?`<div class="msec">FERRAMENTAS</div>${ferr}`:''}
+    ${conta?`<div class="msec">CONTA</div>${conta}`:''}
+    <button class="mit sair" onclick="fecharSheet();sair()">Sair</button></div>`);
 }
 // ---- carro reserva (a placa principal segue pontuando; o motorista só escolhe entre placas vagas) ----
 async function formTrocarPlaca(){
@@ -1158,7 +1185,7 @@ function treinoPassos(){
     x:'Você entra com o seu <b>CPF</b> e a senha é a <b>placa do seu veículo</b>, sem traço. Pelo site <b>www.carsz.com.br</b> é só tocar em <b>Área do Motorista</b>. O app lembra de você neste celular. Pegou o carro reserva ou trocou de carro? A senha continua sendo a placa principal.'});
   P.push({t:'Início e Avisos',
     ill:()=>`<div style="width:100%"><div class="card" style="margin-bottom:10px"><div class="row"><span class="plate">${placa}</span><div><b>${esc(v.modelo||'Seu veículo')}</b><div class="muted sm">${esc(v.ano||'')}</div></div></div></div><div class="alert ok"><b class="t" style="margin:0">✅ Tudo certo com o seu veículo</b></div></div>`,
-    x:'Na tela inicial você vê o seu veículo e se está tudo certo. Em <b>Avisos</b> ficam os recados da Carsz. A bolinha vermelha mostra o que é novo.'});
+    x:'Na tela inicial você vê o seu veículo e se está tudo certo. Em <b>Avisos</b> ficam os recados da Carsz. O número vermelho no <b>⋯</b> (canto de cima, à direita) mostra o que é novo. Toque no <b>⋯</b> para trocar de tela: Início, Avisos, Cobrança, Chat e Manutenção.'});
   P.push({t:'Todo dia: água, óleo e luzes',
     ill:()=>`<div style="width:100%">${ck('agua','💧','Água verificada')}${ck('oleo','🛢','Óleo verificado')}${ck('luz','💡','Lanternas e faróis')}<div class="muted sm" style="text-align:center;margin-top:8px">${(TR.ck.agua&&TR.ck.oleo&&TR.ck.luz)?'👏 Pronto! No app de verdade o horário fica registrado.':'👆 Toque nos itens para treinar'}</div></div>`,
     x:'Todo dia o app pede para você confirmar que <b>verificou água, óleo, lanternas e faróis</b>. Toque em "Já verifiquei" em cada item. Fica registrado o dia e o horário, e cada item rende pontos.'});
@@ -1167,10 +1194,10 @@ function treinoPassos(){
     x:'Toda <b>segunda-feira</b> o app pede duas fotos: do <b>painel</b> (digite o km igual ao que aparece nele) e da <b>etiqueta de troca de óleo</b>. Foto escura ou cortada pode ser recusada pela equipe. É só enviar de novo.'});
   P.push({t:'Cobrança e pagamento',
     ill:()=>`<div style="width:100%"><div class="alert warn"><b class="t">⚠ Bloqueio programado</b><div class="txt">Regularize ou informe quando vai pagar.</div><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px"><span class="btn" style="width:auto">🤝 Prometer pagamento</span><span class="btn sec" style="width:auto">🧾 Enviar comprovante</span></div></div></div>`,
-    x:'Na aba <b>Cobrança</b> você acompanha a sua situação. Pagou? Envie o <b>comprovante</b>. Vai atrasar? Use <b>Prometer pagamento</b> e diga a data. A Carsz responde pelo app. Os botões de promessa aparecem quando existe aviso de bloqueio.'});
+    x:'No menu <b>⋯</b>, em <b>Cobrança</b>, você acompanha a sua situação. Pagou? Envie o <b>comprovante</b>. Vai atrasar? Use <b>Prometer pagamento</b> e diga a data. A Carsz responde pelo app. Os botões de promessa aparecem quando existe aviso de bloqueio.'});
   P.push({t:'Chat e pedidos',
     ill:()=>`<div style="width:100%"><div class="chips" style="justify-content:center">${Object.entries(ASS).map(([k,[n]])=>`<span class="chip${TR.ass===k?' on':''}" onclick="treinoAss('${k}')" style="cursor:pointer">${n}</span>`).join('')}</div><div class="card" style="text-align:center"><b>${ASS[TR.ass][0]}</b><div class="muted sm" style="margin-top:4px">${ASS[TR.ass][1]}</div></div></div>`,
-    x:'No <b>Chat</b> você fala com a Carsz e escolhe o <b>assunto</b> da conversa. Na aba <b>Manutenção</b> você pede uma data para revisão ou conserto. Se o carro for <b>roubado ou furtado</b>, ligue <b>190</b> e depois avise pelo assunto Bloqueio.'});
+    x:'No <b>Chat</b> você fala com a Carsz e escolhe o <b>assunto</b> da conversa. Em <b>Manutenção</b> (também no menu ⋯) você pede uma data para revisão ou conserto. Se o carro for <b>roubado ou furtado</b>, ligue <b>190</b> e depois avise pelo assunto Bloqueio.'});
   P.push({t:'Pontos e ranking',
     ill:()=>`<div style="width:100%"><div class="card"><div class="row"><b>🏆 Melhores motoristas</b></div><div class="row" style="padding:6px 0"><span>🥇</span><b>ABC1D23</b><span class="sp"></span><b>+21,3</b></div><div class="row" style="padding:6px 0"><span>🥈</span><b>EFG4H56</b><span class="sp"></span><b>+12,1</b></div><div class="row" style="padding:6px 8px;border-radius:8px;background:var(--brand);color:var(--brand-ink)"><span>6º</span><b>${placa}</b><span class="sp"></span><b>você</b></div></div></div>`,
     x:'Você ganha pontos fazendo as verificações e mandando as fotos em dia. Atraso no pagamento e promessa de pagamento tiram pontos. O ranking começa do zero todo dia 1º do mês. <b>Pronto, é só usar!</b>'});
@@ -1203,7 +1230,7 @@ if(S.token) atualizar(true);
 </script>
 <script>
 /* selo de versão (canto da tela) — serve só para conferir qual versão está no ar */
-(function(){ var v='App v18.27-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
+(function(){ var v='App v18.28-A'; var d=document.createElement('div'); d.id='selo_versao'; d.textContent=v;
  d.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;text-shadow:0 0 3px #000';
  (document.body||document.documentElement).appendChild(d); })();
 </script>
